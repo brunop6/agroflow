@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidName(value) {
+      return value is string && value.size() >= 1 && value.size() <= 80;
+    }
+
+    function isValidAvatarUrl(value) {
+      return value is string
+        && value.size() <= 2048
+        && (value == '' || value.matches('^https://.*'));
+    }
+
+    function hasRequiredCreateFields() {
+      return request.resource.data.keys().hasAll([
+        'email',
+        'firstName',
+        'lastName',
+        'avatarUrl',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedCreateFields() {
+      return request.resource.data.keys().hasOnly([
+        'email',
+        'firstName',
+        'lastName',
+        'avatarUrl',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidUserCreate() {
+      return hasRequiredCreateFields()
+        && hasOnlyAllowedCreateFields()
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && isValidName(request.resource.data.firstName)
+        && isValidName(request.resource.data.lastName)
+        && isValidAvatarUrl(request.resource.data.avatarUrl)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+    }
+
+    function hasOnlyAllowedUpdateFields() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'firstName',
+        'lastName',
+        'avatarUrl',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidUserUpdate() {
+      return hasOnlyAllowedUpdateFields()
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidName(request.resource.data.firstName)
+        && isValidName(request.resource.data.lastName)
+        && isValidAvatarUrl(request.resource.data.avatarUrl)
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserCreate();
+      allow update: if isOwner(userId) && isValidUserUpdate();
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

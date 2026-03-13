@@ -1,0 +1,40 @@
+erDiagram
+  USERS {
+    avatarUrl string
+    email string UK
+    phone string
+    firstName string
+    lastName string
+    createdAt timestamp
+    updatedAt timestamp
+  }
+
+  PLANTATIONS {
+    irrigationType number
+    area geopoint[]
+    name string
+    kc number
+    humidityMin number
+    humidityMax number
+    user string FK
+    createdAt timestamp
+    updatedAt timestamp
+  }
+          
+  SENSORS {
+    plantationId string FK
+    position geopoint
+    createdAt timestamp
+    updatedAt timestamp
+  }
+
+  HISTORY {
+    uid string FK
+    irrigationNeeds number
+    effectiveRain number
+    date timestamp
+  }
+
+  USERS ||--o{ PLANTATIONS : has	
+  PLANTATIONS ||--o{ SENSORS : has
+  USERS ||--o{ HISTORY : has

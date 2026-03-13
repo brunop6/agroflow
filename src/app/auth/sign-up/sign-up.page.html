@@ -1,0 +1,173 @@
+<section class="auth-page app-form-shell" aria-labelledby="sign-up-title">
+	<div class="panel auth-card stack-lg">
+		<div class="auth-card__hero">
+			<div class="stack-sm">
+				<span class="eyebrow">Cadastro inicial</span>
+				<div>
+					<h2 id="sign-up-title">Criar conta da propriedade</h2>
+					<p class="text-muted">Configure responsável, operação agrícola e acesso ao painel em poucos passos.</p>
+				</div>
+			</div>
+
+			<img
+				class="auth-card__logo"
+				ngSrc="/logos/logo-mark-color.svg"
+				width="52"
+				height="52"
+				alt="Logo Agroflow"
+			/>
+		</div>
+
+		@if (errorMessage()) {
+			<div class="alert alert-error" role="alert">
+				<p>{{ errorMessage() }}</p>
+			</div>
+		}
+
+		<form [formGroup]="form" (ngSubmit)="onSubmit()" class="stack-md" novalidate>
+			<!-- Avatar Upload -->
+			<div class="form-group auth-card__avatar-upload">
+				<label for="sign-up-avatar">Foto de perfil (opcional)</label>
+				<div class="avatar-input-wrapper">
+					<input
+						id="sign-up-avatar"
+						type="file"
+						accept="image/*"
+						(change)="onAvatarChange($event)"
+						aria-label="Selecionar foto de perfil"
+					/>
+					@if (avatarPreview()) {
+						<div class="avatar-preview">
+							<img
+								[src]="avatarPreview()"
+								alt="Preview da foto de perfil"
+								width="80"
+								height="80"
+							/>
+							<small>Foto selecionada</small>
+						</div>
+					}
+				</div>
+			</div>
+
+			<div class="auth-card__grid">
+				<div class="form-group">
+					<label for="sign-up-firstName">Nome</label>
+					<input
+						id="sign-up-firstName"
+						type="text"
+						formControlName="firstName"
+						placeholder="Seu nome"
+						autocomplete="given-name"
+						[attr.aria-invalid]="form.get('firstName')?.invalid && form.get('firstName')?.touched"
+					/>
+					@if (getFieldError('firstName')) {
+						<span class="form-error">{{ getFieldError('firstName') }}</span>
+					}
+				</div>
+
+				<div class="form-group">
+					<label for="sign-up-lastName">Sobrenome</label>
+					<input
+						id="sign-up-lastName"
+						type="text"
+						formControlName="lastName"
+						placeholder="Seu sobrenome"
+						autocomplete="family-name"
+						[attr.aria-invalid]="form.get('lastName')?.invalid && form.get('lastName')?.touched"
+					/>
+					@if (getFieldError('lastName')) {
+						<span class="form-error">{{ getFieldError('lastName') }}</span>
+					}
+				</div>
+			</div>
+
+			<div class="auth-card__grid">
+				<div class="form-group">
+					<label for="sign-up-email">E-mail</label>
+					<input
+						id="sign-up-email"
+						type="email"
+						formControlName="email"
+						placeholder="gestao@fazenda.com.br"
+						autocomplete="email"
+						[attr.aria-invalid]="form.get('email')?.invalid && form.get('email')?.touched"
+					/>
+					@if (getFieldError('email')) {
+						<span class="form-error">{{ getFieldError('email') }}</span>
+					}
+				</div>
+
+				<div class="form-group">
+					<label for="sign-up-phone">Telefone</label>
+					<input
+						id="sign-up-phone"
+						type="tel"
+						formControlName="phone"
+						placeholder="(35) 99999-9999"
+						autocomplete="tel"
+						[attr.aria-invalid]="form.get('phone')?.invalid && form.get('phone')?.touched"
+					/>
+					@if (getFieldError('phone')) {
+						<span class="form-error">{{ getFieldError('phone') }}</span>
+					}
+				</div>
+			</div>
+
+			<div class="auth-card__grid">
+				<div class="form-group">
+					<label for="sign-up-password">Senha</label>
+					<input
+						id="sign-up-password"
+						type="password"
+						formControlName="password"
+						placeholder="Crie uma senha forte (min. 8 caracteres)"
+						autocomplete="new-password"
+						[attr.aria-invalid]="form.get('password')?.invalid && form.get('password')?.touched"
+					/>
+					@if (getFieldError('password')) {
+						<span class="form-error">{{ getFieldError('password') }}</span>
+					}
+				</div>
+
+				<div class="form-group">
+					<label for="sign-up-region">Região de operação</label>
+					<select
+						id="sign-up-region"
+						formControlName="region"
+						[attr.aria-invalid]="form.get('region')?.invalid && form.get('region')?.touched"
+					>
+						<option value="">Selecione a região</option>
+						<option value="sul-de-minas">Sul de Minas</option>
+						<option value="triangulo-mineiro">Triângulo Mineiro</option>
+						<option value="alta-mogiana">Alta Mogiana</option>
+					</select>
+					@if (getFieldError('region')) {
+						<span class="form-error">{{ getFieldError('region') }}</span>
+					}
+				</div>
+			</div>
+
+			<label class="auth-card__checkbox">
+				<input type="checkbox" formControlName="terms" [attr.aria-invalid]="form.get('terms')?.invalid && form.get('terms')?.touched" />
+				<span>Concordo com o uso dos dados operacionais para recomendações de irrigação.</span>
+			</label>
+			@if (getFieldError('terms')) {
+				<span class="form-error">{{ getFieldError('terms') }}</span>
+			}
+
+			<div class="stack-sm auth-card__actions">
+				<button
+					class="btn btn-primary"
+					type="submit"
+					[disabled]="form.invalid || isLoading()"
+					[attr.aria-busy]="isLoading()"
+					aria-label="Criar conta"
+				>
+					{{ isLoading() ? 'Criando conta...' : 'Criar conta' }}
+				</button>
+				<a class="btn btn-ghost" routerLink="/sign-in">Já tenho acesso</a>
+			</div>
+		</form>
+	</div>
+</section>
