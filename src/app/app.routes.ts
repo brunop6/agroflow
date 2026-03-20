@@ -18,7 +18,7 @@ export const routes: Routes = [
 	{
 		path: 'dashboard',
 		canActivate: [authGuard],
-		loadComponent: () => import('./core/dashboard/dashboard.page').then((module) => module.DashboardPage),
+		loadComponent: () => import('./dashboard/dashboard.page').then((module) => module.DashboardPage),
 	},
 	{
 		path: '**',

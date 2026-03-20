@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthSessionService } from '../auth/auth-session.service';
+import { AuthSessionService } from '../core/auth/auth-session.service';
 
 @Component({
   selector: 'app-dashboard.page',
