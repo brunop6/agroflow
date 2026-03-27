@@ -1,11 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
 import {
   DailyForecast,
   ExtractedRainData,
   LocationInterface,
   WeatherInterface,
+  WeatherPointRequest,
+  WeatherPointResult,
   WeatherState,
 } from './weather.interface';
 
@@ -44,10 +46,7 @@ export class WeatherService {
    * @see https://openweathermap.org/api/one-call-api
    */
   getWeatherData(lat: number, lon: number): Observable<WeatherInterface> {
-    const params = new HttpParams()
-      .set('lat', lat.toString())
-      .set('lon', lon.toString())
-      .set('exclude', 'current,minutely,hourly');
+    const params = this.buildWeatherParams(lat, lon);
 
     return this.http
       .get<WeatherInterface>(`${this.apiUrl}/getWeatherData`, { params })
@@ -60,6 +59,39 @@ export class WeatherService {
           }));
         })
       );
+  }
+
+  getWeatherDataForPoints(points: WeatherPointRequest[]): Observable<WeatherPointResult[]> {
+    if (points.length === 0) {
+      return of([]);
+    }
+
+    const requests = points.map((point, index) => {
+      const params = this.buildWeatherParams(point.lat, point.lon);
+      const pointId = point.id ?? `point-${index + 1}`;
+
+      return this.http.get<WeatherInterface>(`${this.apiUrl}/getWeatherData`, { params }).pipe(
+        map((weatherData) => ({
+          id: pointId,
+          lat: point.lat,
+          lon: point.lon,
+          status: 'ready',
+          weatherData,
+        }) as WeatherPointResult),
+        catchError(() =>
+          of({
+            id: pointId,
+            lat: point.lat,
+            lon: point.lon,
+            status: 'error',
+            weatherData: null,
+            errorMessage: 'Falha ao consultar previsao para este ponto.',
+          } satisfies WeatherPointResult)
+        )
+      );
+    });
+
+    return forkJoin(requests);
   }
 
   /**
@@ -105,5 +137,12 @@ export class WeatherService {
       (omegaS * Math.sin(phi) * Math.sin(delta) +
         Math.cos(phi) * Math.cos(delta) * Math.sin(omegaS))
     );
+  }
+
+  private buildWeatherParams(lat: number, lon: number): HttpParams {
+    return new HttpParams()
+      .set('lat', lat.toString())
+      .set('lon', lon.toString())
+      .set('exclude', 'current,minutely,hourly');
   }
 }

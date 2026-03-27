@@ -1,0 +1,14 @@
+<div class="map-selector stack-sm">
+  <div class="map-selector__toolbar cluster" role="group" aria-label="Controles de selecao da area">
+    <button class="btn btn-outline" type="button" (click)="onClearSelection()">Limpar area</button>
+    <p class="text-muted">Clique no mapa para adicionar vertices e formar o poligono da area.</p>
+  </div>
+
+  <div
+    #mapContainer
+    class="map-selector__canvas"
+    role="region"
+    aria-label="Mapa OpenStreetMap para desenhar area de plantio"
+    tabindex="0"
+  ></div>
+</div>

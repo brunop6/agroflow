@@ -8,6 +8,8 @@ export type {
   WeatherCondition,
   WeatherFeelsLike,
   WeatherInterface,
+  WeatherPointRequest,
+  WeatherPointResult,
   WeatherState,
   WeatherTemperature,
 } from './weather.interface';

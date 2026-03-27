@@ -46,6 +46,78 @@ describe('WeatherService', () => {
     expect(service.weatherState().status).toBe('ready');
   });
 
+  it('should fetch weather data for multiple points', () => {
+    service
+      .getWeatherDataForPoints([
+        { id: 'p1', lat: -22.43, lon: -45.45 },
+        { id: 'p2', lat: -22.5, lon: -45.4 },
+      ])
+      .subscribe((results) => {
+        expect(results.length).toBe(2);
+        expect(results[0].status).toBe('ready');
+        expect(results[1].status).toBe('ready');
+        expect(results[0].id).toBe('p1');
+        expect(results[1].id).toBe('p2');
+      });
+
+    const req1 = httpMock.expectOne((request) =>
+      request.url === 'https://api-6wadomprwa-uc.a.run.app/getWeatherData' &&
+      request.params.get('lat') === '-22.43' &&
+      request.params.get('lon') === '-45.45'
+    );
+    const req2 = httpMock.expectOne((request) =>
+      request.url === 'https://api-6wadomprwa-uc.a.run.app/getWeatherData' &&
+      request.params.get('lat') === '-22.5' &&
+      request.params.get('lon') === '-45.4'
+    );
+
+    req1.flush({ alerts: [], daily: [] });
+    req2.flush({ alerts: [], daily: [] });
+  });
+
+  it('should keep partial results when one point request fails', () => {
+    service
+      .getWeatherDataForPoints([
+        { id: 'ok-point', lat: -22.43, lon: -45.45 },
+        { id: 'error-point', lat: -22.4, lon: -45.42 },
+      ])
+      .subscribe((results) => {
+        expect(results.length).toBe(2);
+
+        const okResult = results.find((item) => item.id === 'ok-point');
+        const errorResult = results.find((item) => item.id === 'error-point');
+
+        expect(okResult?.status).toBe('ready');
+        expect(errorResult?.status).toBe('error');
+        expect(errorResult?.weatherData).toBeNull();
+      });
+
+    const req1 = httpMock.expectOne((request) =>
+      request.url === 'https://api-6wadomprwa-uc.a.run.app/getWeatherData' &&
+      request.params.get('lat') === '-22.43' &&
+      request.params.get('lon') === '-45.45'
+    );
+    const req2 = httpMock.expectOne((request) =>
+      request.url === 'https://api-6wadomprwa-uc.a.run.app/getWeatherData' &&
+      request.params.get('lat') === '-22.4' &&
+      request.params.get('lon') === '-45.42'
+    );
+
+    req1.flush({ alerts: [], daily: [] });
+    req2.flush('Erro interno', {
+      status: 500,
+      statusText: 'Internal Server Error',
+    });
+  });
+
+  it('should return empty array without issuing requests for empty point list', () => {
+    service.getWeatherDataForPoints([]).subscribe((results) => {
+      expect(results).toEqual([]);
+    });
+
+    httpMock.expectNone('https://api-6wadomprwa-uc.a.run.app/getWeatherData');
+  });
+
   it('should extract rain data correctly', () => {
     const dailyForecast = [
       {

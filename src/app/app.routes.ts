@@ -21,6 +21,11 @@ export const routes: Routes = [
 		loadComponent: () => import('./dashboard/dashboard.page').then((module) => module.DashboardPage),
 	},
 	{
+		path: 'map',
+		canActivate: [authGuard],
+		loadChildren: () => import('./map/map.routes').then((module) => module.MAP_ROUTES),
+	},
+	{
 		path: '**',
 		redirectTo: 'sign-in',
 	},
