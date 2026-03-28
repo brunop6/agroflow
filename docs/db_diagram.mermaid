@@ -10,12 +10,12 @@ erDiagram
   }
 
   PLANTATIONS {
-    irrigationType number
-    area geopoint[]
+    boundaryPoints geopoint[]
     name string
-    kc number
-    humidityMin number
-    humidityMax number
+    baseKc double
+    maxHeight double
+    minMoisture int64
+    maxMoisture int64
     user string FK
     createdAt timestamp
     updatedAt timestamp
@@ -28,13 +28,23 @@ erDiagram
     updatedAt timestamp
   }
 
+  IRRIGATIONS {
+    plantationId string FK
+    irrigationType string
+    coveragePoints geopoint[]
+    flowRate double
+    createdAt timestamp
+    updatedAt timestamp
+  }
+
   HISTORY {
     uid string FK
-    irrigationNeeds number
-    effectiveRain number
+    irrigationNeeds double
+    effectiveRain double
     date timestamp
   }
 
   USERS ||--o{ PLANTATIONS : has	
   PLANTATIONS ||--o{ SENSORS : has
+  PLANTATIONS ||--o{ IRRIGATIONS : has
   USERS ||--o{ HISTORY : has
