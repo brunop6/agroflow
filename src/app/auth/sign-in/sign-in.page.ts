@@ -1,5 +1,5 @@
 import { CommonModule, NgOptimizedImage } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -9,6 +9,7 @@ import { AuthService } from '../../core/auth/auth.service';
   imports: [CommonModule, NgOptimizedImage, RouterLink, ReactiveFormsModule],
   templateUrl: './sign-in.page.html',
   styleUrl: './sign-in.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SignInPage {
   private readonly authService = inject(AuthService);
@@ -27,6 +28,15 @@ export class SignInPage {
       password: ['', [Validators.required, Validators.minLength(8)]],
       remember: [false],
     });
+  }
+
+  scrollToLoginSection(): void {
+    const loginSection = document.getElementById('sign-in-login-section');
+    if (!loginSection) {
+      return;
+    }
+
+    loginSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   onSubmit(): void {
@@ -53,9 +63,7 @@ export class SignInPage {
           'auth/invalid-email': 'E-mail inválido.',
           'auth/user-disabled': 'Usuário desativado.',
         };
-        this.errorMessage.set(
-          errorMap[error.code] || 'Erro ao realizar login. Tente novamente.'
-        );
+        this.errorMessage.set(errorMap[error.code] || 'Erro ao realizar login. Tente novamente.');
       },
     });
   }
@@ -73,32 +81,39 @@ export class SignInPage {
       },
       error: (error) => {
         this.isLoading.set(false);
-        if (error.code === 'auth/account-exists-with-different-credential' && error.requiresPasswordLink) {
+        if (
+          error.code === 'auth/account-exists-with-different-credential' &&
+          error.requiresPasswordLink
+        ) {
           const email = error.email ?? this.form.get('email')?.value ?? '';
           this.form.patchValue({ email });
           this.pendingGoogleLinkEmail.set(email);
           this.errorMessage.set(
-            'Este e-mail já possui acesso com senha. Informe a senha atual e clique em Vincular Google.'
+            'Este e-mail já possui acesso com senha. Informe a senha atual e clique em Vincular Google.',
           );
           return;
         }
 
         if (error.code === 'auth/account-exists-with-different-credential' && error.providerLabel) {
           this.errorMessage.set(
-            `Este e-mail já usa outro método de acesso: ${error.providerLabel}. Entre com esse provedor primeiro e depois tente vincular o Google.`
+            `Este e-mail já usa outro método de acesso: ${error.providerLabel}. Entre com esse provedor primeiro e depois tente vincular o Google.`,
           );
           return;
         }
 
         const errorMap: { [key: string]: string } = {
-          'auth/account-exists-with-different-credential': 'Este e-mail já está vinculado a outro método de acesso.',
-          'auth/missing-email': 'Sua conta Google não retornou um e-mail válido para criação do acesso.',
+          'auth/account-exists-with-different-credential':
+            'Este e-mail já está vinculado a outro método de acesso.',
+          'auth/missing-email':
+            'Sua conta Google não retornou um e-mail válido para criação do acesso.',
           'auth/popup-blocked': 'O navegador bloqueou a janela de login do Google.',
-          'auth/popup-closed-by-user': 'A autenticação com Google foi cancelada antes da conclusão.',
-          'auth/unauthorized-domain': 'Este domínio não está autorizado no Firebase Authentication.',
+          'auth/popup-closed-by-user':
+            'A autenticação com Google foi cancelada antes da conclusão.',
+          'auth/unauthorized-domain':
+            'Este domínio não está autorizado no Firebase Authentication.',
         };
         this.errorMessage.set(
-          errorMap[error.code] || 'Erro ao entrar com Google. Tente novamente.'
+          errorMap[error.code] || 'Erro ao entrar com Google. Tente novamente.',
         );
       },
     });
@@ -126,10 +141,11 @@ export class SignInPage {
         const errorMap: { [key: string]: string } = {
           'auth/wrong-password': 'Senha incorreta. Não foi possível vincular a conta Google.',
           'auth/invalid-credential': 'Credenciais inválidas para concluir o vínculo da conta.',
-          'auth/no-pending-google-link': 'Inicie novamente o login com Google para concluir o vínculo.',
+          'auth/no-pending-google-link':
+            'Inicie novamente o login com Google para concluir o vínculo.',
         };
         this.errorMessage.set(
-          errorMap[error.code] || 'Erro ao vincular a conta Google. Tente novamente.'
+          errorMap[error.code] || 'Erro ao vincular a conta Google. Tente novamente.',
         );
       },
     });
@@ -163,7 +179,8 @@ export class SignInPage {
           'auth/too-many-requests': 'Muitas tentativas. Tente novamente mais tarde.',
         };
         this.errorMessage.set(
-          errorMap[error.code] || 'Não foi possível enviar o e-mail de redefinição. Tente novamente.'
+          errorMap[error.code] ||
+            'Não foi possível enviar o e-mail de redefinição. Tente novamente.',
         );
       },
     });
@@ -175,7 +192,8 @@ export class SignInPage {
 
     if (field.errors['required']) return `${this.getFieldLabel(fieldName)} é obrigatório.`;
     if (field.errors['email']) return 'E-mail inválido.';
-    if (field.errors['minlength']) return `${this.getFieldLabel(fieldName)} deve ter pelo menos ${field.errors['minlength'].requiredLength} caracteres.`;
+    if (field.errors['minlength'])
+      return `${this.getFieldLabel(fieldName)} deve ter pelo menos ${field.errors['minlength'].requiredLength} caracteres.`;
 
     return null;
   }

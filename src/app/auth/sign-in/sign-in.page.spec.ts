@@ -9,7 +9,10 @@ import { AuthService } from '../../core/auth/auth.service';
 describe('SignInPage', () => {
   let component: SignInPage;
   let fixture: ComponentFixture<SignInPage>;
-  let authService: Pick<AuthService, 'linkGoogleAccount' | 'resetPassword' | 'signIn' | 'signInWithGoogle'>;
+  let authService: Pick<
+    AuthService,
+    'linkGoogleAccount' | 'resetPassword' | 'signIn' | 'signInWithGoogle'
+  >;
   let router: Router;
 
   beforeEach(async () => {
@@ -22,10 +25,7 @@ describe('SignInPage', () => {
 
     await TestBed.configureTestingModule({
       imports: [SignInPage],
-      providers: [
-        provideRouter([]),
-        { provide: AuthService, useValue: authService },
-      ],
+      providers: [provideRouter([]), { provide: AuthService, useValue: authService }],
     }).compileComponents();
 
     router = TestBed.inject(Router);
@@ -68,7 +68,7 @@ describe('SignInPage', () => {
 
   it('should show a translated Google error message', () => {
     vi.mocked(authService.signInWithGoogle).mockReturnValue(
-      throwError(() => ({ code: 'auth/popup-blocked' }))
+      throwError(() => ({ code: 'auth/popup-blocked' })),
     );
 
     component.onGoogleSignIn();
@@ -83,7 +83,7 @@ describe('SignInPage', () => {
         email: 'vinculo@fazenda.com',
         requiresPasswordLink: true,
         signInMethods: ['password'],
-      }))
+      })),
     );
 
     component.onGoogleSignIn();
@@ -105,7 +105,7 @@ describe('SignInPage', () => {
     expect(authService.linkGoogleAccount).toHaveBeenCalledWith(
       'vinculo@fazenda.com',
       '12345678',
-      true
+      true,
     );
     expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
   });
@@ -116,7 +116,7 @@ describe('SignInPage', () => {
         code: 'auth/account-exists-with-different-credential',
         providerLabel: 'Google',
         requiresPasswordLink: false,
-      }))
+      })),
     );
 
     component.onGoogleSignIn();
@@ -140,5 +140,19 @@ describe('SignInPage', () => {
 
     expect(authService.resetPassword).not.toHaveBeenCalled();
     expect(component.errorMessage()).toBe('Informe um e-mail válido para redefinir sua senha.');
+  });
+
+  it('should scroll to the sign-in section when access panel is clicked', () => {
+    const scrollIntoView = vi.fn();
+    const getElementByIdSpy = vi.spyOn(document, 'getElementById').mockReturnValue({
+      scrollIntoView,
+    } as unknown as HTMLElement);
+
+    component.scrollToLoginSection();
+
+    expect(getElementByIdSpy).toHaveBeenCalledWith('sign-in-login-section');
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+
+    getElementByIdSpy.mockRestore();
   });
 });
