@@ -21,6 +21,11 @@ export const routes: Routes = [
 		loadComponent: () => import('./dashboard/dashboard.page').then((module) => module.DashboardPage),
 	},
 	{
+		path: 'profile',
+		canActivate: [authGuard],
+		loadComponent: () => import('./user/profile/profile.page').then((module) => module.ProfilePage),
+	},
+	{
 		path: 'map',
 		canActivate: [authGuard],
 		loadChildren: () => import('./map/map.routes').then((module) => module.MAP_ROUTES),

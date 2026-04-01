@@ -1,0 +1,36 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="plantations-title">
+  <div class="container stack-lg">
+    <header class="stack-sm">
+      <h1 id="plantations-title">Minhas plantações</h1>
+      <p class="text-muted">Gerencie suas áreas de cultivo e configurações de irrigação.</p>
+    </header>
+
+    <div class="panel stack-md">
+      <button class="btn btn-primary" (click)="goToCreate()">+ Criar nova plantação</button>
+
+      @if (isLoading()) {
+        <p class="text-muted">Carregando plantações...</p>
+      } @else if (plantations().length === 0) {
+        <div class="alert stack-sm">
+          <p>Nenhuma plantação cadastrada ainda.</p>
+          <button class="btn btn-outline" (click)="goToCreate()">Criar primeira plantação</button>
+        </div>
+      } @else {
+        <div class="plantations-grid">
+          @for (plantation of plantations(); track plantation.id) {
+            <div class="plantation-card">
+              <h3>{{ plantation.name }}</h3>
+              <p class="text-muted">{{ plantation.boundaryPoints.length }} vértices</p>
+              <p class="text-muted">Kc: {{ plantation.baseKc }}</p>
+              <p class="text-muted">Umidade: {{ plantation.minMoisture }}% - {{ plantation.maxMoisture }}%</p>
+              <div class="plantation-card__actions">
+                <button class="btn btn-outline" (click)="goToEdit(plantation)">Editar</button>
+                <button class="btn btn-alert" (click)="deletePlantation(plantation.id)">Deletar</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

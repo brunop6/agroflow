@@ -1,8 +1,32 @@
 import { Routes } from '@angular/router';
+import { MapLayoutComponent } from './map-layout.component';
 
 export const MAP_ROUTES: Routes = [
   {
     path: '',
-    loadComponent: () => import('./pages/view/map.page').then((module) => module.MapPage),
+    component: MapLayoutComponent,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'list',
+      },
+      {
+        path: 'list',
+        loadComponent: () => import('./pages/list/list.page').then((module) => module.MapListPage),
+      },
+      {
+        path: 'create',
+        loadComponent: () => import('./pages/create/create.page').then((module) => module.MapCreatePage),
+      },
+      {
+        path: 'edit/:id',
+        loadComponent: () => import('./pages/edit/edit.page').then((module) => module.MapEditPage),
+      },
+      {
+        path: 'view',
+        loadComponent: () => import('./pages/view/map.page').then((module) => module.MapPage),
+      },
+    ],
   },
 ];

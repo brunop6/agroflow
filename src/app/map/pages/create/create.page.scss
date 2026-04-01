@@ -1,0 +1,108 @@
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+
+  label {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-small);
+    color: var(--color-text-soft);
+    font-weight: 600;
+  }
+
+  input {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background: rgba(255, 255, 255, 0.92);
+    min-height: 2.75rem;
+
+    &:focus {
+      outline: 3px solid rgba(42, 157, 143, 0.24);
+      outline-offset: 3px;
+      border-color: var(--color-secondary);
+    }
+  }
+}
+
+.location-search {
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.location-search input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.location-search__results {
+  display: grid;
+  gap: var(--spacing-xs);
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: var(--spacing-xs);
+}
+
+.location-search__result-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+}
+
+.location-search__result-item:hover {
+  border-color: var(--color-secondary);
+  background: rgba(215, 241, 237, 0.45);
+}
+
+.map-params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--spacing-sm);
+}
+
+.form-error {
+  font-size: var(--font-size-small);
+  color: var(--color-danger);
+  font-family: var(--font-heading);
+}
+
+.map-info {
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.8);
+
+  p {
+    margin: 0;
+    font-size: var(--font-size-small);
+  }
+}
+
+.cluster {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+
+  button {
+    flex: 1;
+    min-width: 10rem;
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}

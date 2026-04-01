@@ -106,30 +106,13 @@ export class IrrigationService {
   }
 
   constructor() {
-    // Tenta recuperar a configuração salva no localStorage
-    const savedConfig = localStorage.getItem('irrigationConfig');
-    if (savedConfig) {
-      try {
-        const parsedConfig = JSON.parse(savedConfig);
-        const normalizedConfig = this.normalizeConfig(parsedConfig);
-
-        if (normalizedConfig) {
-          this.irrigationData.set({
-            status: 'ready',
-            config: normalizedConfig,
-            data: [],
-          });
-
-          localStorage.setItem('irrigationConfig', JSON.stringify(normalizedConfig));
-        }
-      } catch {
-        // Se o parsing falhar, mantém o estado inicial
-      }
-    }
+    // Estado inicial é carregado apenas em memória
+    // A persistência ocorre ao salvar uma plantação no Firestore
   }
 
   /**
-   * Atualiza a configuração de irrigação e persiste no localStorage
+   * Atualiza a configuração de irrigação em memória
+   * A persistência ocorre ao salvar uma plantação no Firestore
    * @param config Configuração parcial de irrigação a ser atualizada
    */
   updateConfig(config: Partial<IrrigationConfig>): void {
@@ -145,11 +128,6 @@ export class IrrigationService {
       config: nextConfig,
       status: 'ready',
     }));
-
-    localStorage.setItem(
-      'irrigationConfig',
-      JSON.stringify(this.irrigationData().config)
-    );
   }
 
   /**
@@ -164,12 +142,10 @@ export class IrrigationService {
   }
 
   /**
-   * Limpa toda a configuração e dados de irrigação
-   * Remove também a configuração salva no localStorage
+   * Limpa a configuração e dados de irrigação locais
    */
   clearData(): void {
     this.irrigationData.set(INITIAL_STATE);
-    localStorage.removeItem('irrigationConfig');
   }
 
   /**

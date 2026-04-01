@@ -20,6 +20,27 @@ service cloud.firestore {
         && (value == '' || value.matches('^https://.*'));
     }
 
+    // Validadores para plantações
+    function isValidPlantationName(value) {
+      return value is string && value.size() >= 3 && value.size() <= 120;
+    }
+
+    function isValidBoundaryPoints(value) {
+      return value is list && value.size() >= 3;
+    }
+
+    function isValidPlantationNumericFields() {
+      return request.resource.data.baseKc is number
+        && request.resource.data.maxHeight is number
+        && request.resource.data.minMoisture is int
+        && request.resource.data.maxMoisture is int
+        && request.resource.data.minMoisture >= 0
+        && request.resource.data.minMoisture <= 100
+        && request.resource.data.maxMoisture >= 0
+        && request.resource.data.maxMoisture <= 100
+        && request.resource.data.maxMoisture >= request.resource.data.minMoisture;
+    }
+
     function hasRequiredCreateFields() {
       return request.resource.data.keys().hasAll([
         'email',
@@ -75,12 +96,80 @@ service cloud.firestore {
         && request.resource.data.updatedAt > resource.data.updatedAt;
     }
 
+    function hasRequiredPlantationCreateFields() {
+      return request.resource.data.keys().hasAll([
+        'name',
+        'boundaryPoints',
+        'baseKc',
+        'maxHeight',
+        'minMoisture',
+        'maxMoisture',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedPlantationCreateFields() {
+      return request.resource.data.keys().hasOnly([
+        'name',
+        'boundaryPoints',
+        'baseKc',
+        'maxHeight',
+        'minMoisture',
+        'maxMoisture',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidPlantationCreate() {
+      return hasRequiredPlantationCreateFields()
+        && hasOnlyAllowedPlantationCreateFields()
+        && isValidPlantationName(request.resource.data.name)
+        && isValidBoundaryPoints(request.resource.data.boundaryPoints)
+        && isValidPlantationNumericFields()
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+    }
+
+    function hasOnlyAllowedPlantationUpdateFields() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'name',
+        'boundaryPoints',
+        'baseKc',
+        'maxHeight',
+        'minMoisture',
+        'maxMoisture',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidPlantationUpdate() {
+      return hasOnlyAllowedPlantationUpdateFields()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidPlantationName(request.resource.data.name)
+        && isValidBoundaryPoints(request.resource.data.boundaryPoints)
+        && isValidPlantationNumericFields()
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
       allow create: if isOwner(userId) && isValidUserCreate();
       allow update: if isOwner(userId) && isValidUserUpdate();
       allow delete: if false;
+
+      // Plantações do usuário (subcoleção)
+      match /plantations/{plantationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPlantationCreate();
+        allow update: if isOwner(userId) && isValidPlantationUpdate();
+        allow delete: if isOwner(userId);
+      }
     }
 
     match /{document=**} {
@@ -88,3 +177,4 @@ service cloud.firestore {
     }
   }
 }
+

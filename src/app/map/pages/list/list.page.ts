@@ -1,0 +1,54 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { PlantationService } from '../../../core/plantations/plantation.service';
+import { Plantation } from '../../../core/models/plantation.model';
+
+@Component({
+  selector: 'app-map-list-page',
+  imports: [],
+  templateUrl: './list.page.html',
+  styleUrl: './list.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MapListPage implements OnInit {
+  private readonly plantationService = inject(PlantationService);
+  private readonly router = inject(Router);
+
+  readonly plantations = this.plantationService.plantations;
+  readonly isLoading = this.plantationService.isLoading;
+
+  ngOnInit(): void {
+    this.loadPlantations();
+  }
+
+  loadPlantations(): void {
+    this.plantationService.loadUserPlantations().subscribe({
+      error: (error) => {
+        console.error('Erro ao carregar plantações:', error);
+      },
+    });
+  }
+
+  goToCreate(): void {
+    this.router.navigate(['/map', 'create']);
+  }
+
+  goToEdit(plantation: Plantation): void {
+    this.router.navigate(['/map', 'edit', plantation.id]);
+  }
+
+  deletePlantation(id: string): void {
+    if (!confirm('Tem certeza que deseja deletar esta plantação?')) {
+      return;
+    }
+
+    this.plantationService.deletePlantation(id).subscribe({
+      next: () => {
+        this.loadPlantations();
+      },
+      error: (error) => {
+        console.error('Erro ao deletar plantação:', error);
+      },
+    });
+  }
+}

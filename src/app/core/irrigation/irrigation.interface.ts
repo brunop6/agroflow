@@ -51,6 +51,10 @@ export interface IrrigationConfig {
   maxMoisture: number;
   /** Umidade mínima do solo (%) */
   minMoisture: number;
+  /** Timestamp de criação (opcional, usado para persistência) */
+  createdAt?: Date;
+  /** Timestamp de atualização (opcional, usado para persistência) */
+  updatedAt?: Date;
 }
 
 /**

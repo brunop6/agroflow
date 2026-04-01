@@ -1,7 +1,7 @@
 <section class="dashboard-page app-form-shell" aria-labelledby="map-title">
   <div class="container stack-lg">
     <header class="stack-sm">
-      <h1 id="map-title">Mapa de selecao da area de plantio</h1>
+      <h1 id="map-title">Mapa de seleção da area de plantio</h1>
       <p class="text-muted">
         Desenhe um poligono no OpenStreetMap, gere uma grade interna de pontos e extraia dados temporais
         de clima por latitude e longitude.
@@ -9,42 +9,6 @@
     </header>
 
     <div class="panel stack-md">
-      <form class="location-search stack-sm" (submit)="searchLocation($event)">
-        <label class="stack-2xs" for="locationQuery">
-          <span>Buscar localidade no mapa</span>
-          <input
-            id="locationQuery"
-            type="text"
-            [value]="locationQuery()"
-            (input)="onLocationQueryChanged($event)"
-            placeholder="Ex.: Itajuba, MG"
-          />
-        </label>
-
-        <div class="cluster">
-          <button class="btn btn-outline" type="submit" [disabled]="isSearchingLocation()">
-            Buscar localidade
-          </button>
-          @if (selectedLocation(); as selected) {
-            <p class="text-muted">Regiao selecionada: {{ selected.displayName }}</p>
-          }
-        </div>
-
-        @if (locationResults().length > 0) {
-          <div class="surface-card location-search__results" role="list" aria-label="Resultados da busca">
-            @for (result of locationResults(); track result.id) {
-              <button
-                class="location-search__result-item"
-                type="button"
-                role="listitem"
-                (click)="selectLocation(result)"
-              >
-                {{ result.displayName }}
-              </button>
-            }
-          </div>
-        }
-      </form>
 
       <div class="map-controls">
         <label class="stack-2xs" for="gridStepKm">
@@ -82,8 +46,8 @@
       <app-map-selector
         [vertices]="vertices()"
         [gridPoints]="gridPoints()"
-        [focusBounds]="mapFocusBounds()"
-        [focusCoordinate]="selectedLocation()"
+        [focusBounds]="null"
+        [focusCoordinate]="null"
         (vertexAdded)="onVertexAdded($event)"
         (clearRequested)="onClearPolygon()"
       />

@@ -3,13 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { finalize } from 'rxjs';
 import { WeatherPointResult, WeatherService } from '../../../core/weather';
 import { MapSelectorComponent } from '../../components/map-selector/map-selector.component';
-import {
-  GridPoint,
-  LocationSearchResult,
-  MapBoundingBox,
-  MapCoordinate,
-} from '../../models/map.models';
-import { NominatimService } from '../../services/nominatim.service';
+import { GridPoint, MapCoordinate } from '../../models/map.models';
 import { PlotAreaService } from '../../services/plot-area.service';
 
 @Component({
@@ -22,20 +16,14 @@ import { PlotAreaService } from '../../services/plot-area.service';
 export class MapPage {
   private readonly plotAreaService = inject(PlotAreaService);
   private readonly weatherService = inject(WeatherService);
-  private readonly nominatimService = inject(NominatimService);
 
   readonly vertices = signal<MapCoordinate[]>([]);
   readonly gridPoints = signal<GridPoint[]>([]);
   readonly weatherByPoint = signal<WeatherPointResult[]>([]);
-  readonly locationResults = signal<LocationSearchResult[]>([]);
-  readonly selectedLocation = signal<LocationSearchResult | null>(null);
-  readonly mapFocusBounds = signal<MapBoundingBox | null>(null);
-  readonly locationQuery = signal('');
 
   readonly gridStepKm = signal(1);
   readonly maxPoints = signal(60);
   readonly isLoading = signal(false);
-  readonly isSearchingLocation = signal(false);
   readonly feedbackMessage = signal<string | null>(null);
 
   readonly isPolygonValid = computed(() => this.plotAreaService.isValidPolygon(this.vertices()));
@@ -115,53 +103,6 @@ export class MapPage {
     this.feedbackMessage.set(
       `${points.length} pontos internos marcados no mapa para pre-visualizacao da consulta.`
     );
-  }
-
-  onLocationQueryChanged(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.locationQuery.set(input.value);
-  }
-
-  searchLocation(event?: Event): void {
-    event?.preventDefault();
-
-    const query = this.locationQuery().trim();
-    if (query.length < 2) {
-      this.locationResults.set([]);
-      this.feedbackMessage.set('Digite ao menos 2 caracteres para buscar uma localidade.');
-      return;
-    }
-
-    this.isSearchingLocation.set(true);
-    this.feedbackMessage.set('Buscando localidade no OpenStreetMap...');
-
-    this.nominatimService
-      .searchLocations(query)
-      .pipe(finalize(() => this.isSearchingLocation.set(false)))
-      .subscribe({
-        next: (results) => {
-          this.locationResults.set(results);
-
-          if (results.length === 0) {
-            this.feedbackMessage.set('Nenhuma localidade encontrada para este termo.');
-            return;
-          }
-
-          this.feedbackMessage.set(
-            `Foram encontrados ${results.length} resultados. Selecione uma localidade para ajustar o zoom.`
-          );
-        },
-        error: () => {
-          this.locationResults.set([]);
-          this.feedbackMessage.set('Nao foi possivel consultar a localidade agora.');
-        },
-      });
-  }
-
-  selectLocation(result: LocationSearchResult): void {
-    this.selectedLocation.set(result);
-    this.mapFocusBounds.set(result.boundingBox);
-    this.feedbackMessage.set(`Mapa reposicionado para: ${result.displayName}.`);
   }
 
   fetchWeatherData(): void {
