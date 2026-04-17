@@ -155,6 +155,86 @@ service cloud.firestore {
         && request.resource.data.updatedAt > resource.data.updatedAt;
     }
 
+    function isValidIrrigationType(value) {
+      return value is string && (
+        value == 'Bacias em nível'
+        || value == 'Sulcos'
+        || value == 'Pulso (Surge flow)'
+        || value == 'Faixas'
+        || value == 'Sulcos corrugados'
+        || value == 'Linear move'
+        || value == 'Pivô central de baixa pressão'
+        || value == 'Aspersão fixa'
+        || value == 'Pivô central de alta pressão'
+        || value == 'Aspersão portátil'
+        || value == 'Alto propulsão'
+        || value == 'Gotejamento superficial'
+        || value == 'Gotejamento enterrado'
+        || value == 'Microaspersão'
+        || value == 'Chuva'
+        || value == 'Chuva intensa'
+      );
+    }
+
+    function isValidCoveragePoints(value) {
+      return value is list && value.size() >= 3;
+    }
+
+    function isValidIrrigationNumericFields() {
+      return request.resource.data.flowRate is number
+        && request.resource.data.flowRate > 0;
+    }
+
+    function hasRequiredIrrigationCreateFields() {
+      return request.resource.data.keys().hasAll([
+        'irrigationType',
+        'coveragePoints',
+        'flowRate',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedIrrigationCreateFields() {
+      return request.resource.data.keys().hasOnly([
+        'irrigationType',
+        'coveragePoints',
+        'flowRate',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidIrrigationCreate() {
+      return hasRequiredIrrigationCreateFields()
+        && hasOnlyAllowedIrrigationCreateFields()
+        && isValidIrrigationType(request.resource.data.irrigationType)
+        && isValidCoveragePoints(request.resource.data.coveragePoints)
+        && isValidIrrigationNumericFields()
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+    }
+
+    function hasOnlyAllowedIrrigationUpdateFields() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'irrigationType',
+        'coveragePoints',
+        'flowRate',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidIrrigationUpdate() {
+      return hasOnlyAllowedIrrigationUpdateFields()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidIrrigationType(request.resource.data.irrigationType)
+        && isValidCoveragePoints(request.resource.data.coveragePoints)
+        && isValidIrrigationNumericFields()
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
@@ -169,6 +249,14 @@ service cloud.firestore {
         allow create: if isOwner(userId) && isValidPlantationCreate();
         allow update: if isOwner(userId) && isValidPlantationUpdate();
         allow delete: if isOwner(userId);
+
+        match /irrigations/{irrigationId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidIrrigationCreate();
+          allow update: if isOwner(userId) && isValidIrrigationUpdate();
+          allow delete: if isOwner(userId);
+        }
       }
     }
 

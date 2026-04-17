@@ -73,6 +73,38 @@ export class PlotAreaService {
     return [];
   }
 
+  isPolygonInsidePolygon(innerPolygon: MapCoordinate[], outerPolygon: MapCoordinate[]): boolean {
+    if (!this.isValidPolygon(innerPolygon) || !this.isValidPolygon(outerPolygon)) {
+      return false;
+    }
+
+    for (const point of innerPolygon) {
+      if (this.isPointOnPolygonBoundary(point, outerPolygon)) {
+        return false;
+      }
+
+      if (!this.isPointInsidePolygon(point, outerPolygon)) {
+        return false;
+      }
+    }
+
+    for (let innerIndex = 0; innerIndex < innerPolygon.length; innerIndex += 1) {
+      const innerCurrent = innerPolygon[innerIndex];
+      const innerNext = innerPolygon[(innerIndex + 1) % innerPolygon.length];
+
+      for (let outerIndex = 0; outerIndex < outerPolygon.length; outerIndex += 1) {
+        const outerCurrent = outerPolygon[outerIndex];
+        const outerNext = outerPolygon[(outerIndex + 1) % outerPolygon.length];
+
+        if (this.segmentsIntersect(innerCurrent, innerNext, outerCurrent, outerNext)) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
   private normalizeGridStepKm(gridStepKm: number): number {
     if (!Number.isFinite(gridStepKm)) {
       return 1;
@@ -157,5 +189,81 @@ export class PlotAreaService {
     }
 
     return inside;
+  }
+
+  private isPointOnPolygonBoundary(point: MapCoordinate, polygon: MapCoordinate[]): boolean {
+    for (let index = 0; index < polygon.length; index += 1) {
+      const current = polygon[index];
+      const next = polygon[(index + 1) % polygon.length];
+      if (this.isPointOnSegment(point, current, next)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private isPointOnSegment(point: MapCoordinate, start: MapCoordinate, end: MapCoordinate): boolean {
+    const crossProduct =
+      (point.lon - start.lon) * (end.lat - start.lat) -
+      (point.lat - start.lat) * (end.lon - start.lon);
+    if (Math.abs(crossProduct) > Number.EPSILON) {
+      return false;
+    }
+
+    const dotProduct =
+      (point.lat - start.lat) * (end.lat - start.lat) +
+      (point.lon - start.lon) * (end.lon - start.lon);
+    if (dotProduct < 0) {
+      return false;
+    }
+
+    const squaredLength =
+      (end.lat - start.lat) * (end.lat - start.lat) +
+      (end.lon - start.lon) * (end.lon - start.lon);
+    return dotProduct <= squaredLength;
+  }
+
+  private segmentsIntersect(
+    segmentAStart: MapCoordinate,
+    segmentAEnd: MapCoordinate,
+    segmentBStart: MapCoordinate,
+    segmentBEnd: MapCoordinate
+  ): boolean {
+    if (this.isPointOnSegment(segmentAStart, segmentBStart, segmentBEnd)) {
+      return true;
+    }
+    if (this.isPointOnSegment(segmentAEnd, segmentBStart, segmentBEnd)) {
+      return true;
+    }
+    if (this.isPointOnSegment(segmentBStart, segmentAStart, segmentAEnd)) {
+      return true;
+    }
+    if (this.isPointOnSegment(segmentBEnd, segmentAStart, segmentAEnd)) {
+      return true;
+    }
+
+    const orientationOne = this.getOrientation(segmentAStart, segmentAEnd, segmentBStart);
+    const orientationTwo = this.getOrientation(segmentAStart, segmentAEnd, segmentBEnd);
+    const orientationThree = this.getOrientation(segmentBStart, segmentBEnd, segmentAStart);
+    const orientationFour = this.getOrientation(segmentBStart, segmentBEnd, segmentAEnd);
+
+    return orientationOne !== orientationTwo && orientationThree !== orientationFour;
+  }
+
+  private getOrientation(
+    firstPoint: MapCoordinate,
+    secondPoint: MapCoordinate,
+    thirdPoint: MapCoordinate
+  ): number {
+    const value =
+      (secondPoint.lon - firstPoint.lon) * (thirdPoint.lat - secondPoint.lat) -
+      (secondPoint.lat - firstPoint.lat) * (thirdPoint.lon - secondPoint.lon);
+
+    if (Math.abs(value) <= Number.EPSILON) {
+      return 0;
+    }
+
+    return value > 0 ? 1 : 2;
   }
 }

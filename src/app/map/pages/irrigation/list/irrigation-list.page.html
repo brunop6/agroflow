@@ -1,0 +1,53 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="irrigation-list-title">
+  <div class="container stack-lg">
+    <header class="stack-sm">
+      <h1 id="irrigation-list-title">Sistemas de irrigacao</h1>
+      @if (plantation(); as plantation) {
+        <p class="text-muted">Plantacao: {{ plantation.name }}</p>
+      }
+    </header>
+
+    @if (errorMessage(); as error) {
+      <div class="alert alert-error" role="alert">
+        <p>{{ error }}</p>
+      </div>
+    }
+
+    <div class="panel stack-md">
+      <div class="cluster">
+        <button class="btn btn-primary" type="button" (click)="goToCreate()">+ Novo sistema</button>
+        <button class="btn btn-outline" type="button" (click)="backToPlantations()">Voltar</button>
+      </div>
+
+      @if (isLoading()) {
+        <p class="text-muted">Carregando sistemas de irrigacao...</p>
+      } @else if (irrigations().length === 0) {
+        <div class="alert stack-sm">
+          <p>Nenhum sistema de irrigacao cadastrado para esta plantacao.</p>
+          <button class="btn btn-outline" type="button" (click)="goToCreate()">
+            Cadastrar primeiro sistema
+          </button>
+        </div>
+      } @else {
+        <div class="irrigation-grid">
+          @for (irrigation of irrigations(); track irrigation.id) {
+            <div class="irrigation-card">
+              <h3>{{ irrigation.irrigationType }}</h3>
+              <p class="text-muted">Vazao: {{ irrigation.flowRate }} L/h</p>
+              <p class="text-muted">Area mapeada: {{ irrigation.coveragePoints.length }} vertices</p>
+
+              <div class="irrigation-card__actions">
+                <button class="btn btn-outline" type="button" (click)="goToEdit(irrigation.id)">
+                  Editar
+                </button>
+                <button class="btn btn-alert" type="button" (click)="deleteIrrigation(irrigation.id)">
+                  Deletar
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

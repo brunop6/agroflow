@@ -1,0 +1,33 @@
+<header class="authenticated-header" role="banner">
+  <div class="authenticated-header__content">
+    <a class="app-logo-lockup" routerLink="/dashboard" aria-label="Ir para o dashboard">
+      <img
+        src="/logos/logo-mark-color.svg"
+        alt="Logo Agroflow"
+        width="40"
+        height="40"
+        class="authenticated-header__logo"
+      />
+      <span class="brand-wordmark">Agro<span>flow</span></span>
+    </a>
+
+    @if (currentUserData(); as user) {
+      <a class="authenticated-header__profile" routerLink="/profile" aria-label="Acessar perfil do usuário">
+        @if (user.avatarUrl) {
+          <img
+            [src]="user.avatarUrl"
+            alt="Avatar de {{ user.firstName }}"
+            width="40"
+            height="40"
+            class="authenticated-header__avatar"
+          />
+        } @else {
+          <div class="authenticated-header__avatar authenticated-header__avatar--fallback">
+            {{ user.firstName.charAt(0) || '?' }}
+          </div>
+        }
+        <span class="authenticated-header__user-name">{{ user.firstName }}</span>
+      </a>
+    }
+  </div>
+</header>

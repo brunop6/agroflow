@@ -2,23 +2,26 @@
  * Tipos de irrigação suportados pelo sistema
  * @see https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/967585/1/Doc206DrEugenio.pdf
  */
-export type IrrigationType =
-  | 'Bacias em nível'
-  | 'Sulcos'
-  | 'Pulso (Surge flow)'
-  | 'Faixas'
-  | 'Sulcos corrugados'
-  | 'Linear move'
-  | 'Pivô central de baixa pressão'
-  | 'Aspersão fixa'
-  | 'Pivô central de alta pressão'
-  | 'Aspersão portátil'
-  | 'Alto propulsão'
-  | 'Gotejamento superficial'
-  | 'Gotejamento enterrado'
-  | 'Microaspersão'
-  | 'Chuva'
-  | 'Chuva intensa';
+export const IRRIGATION_TYPES = [
+  'Bacias em nível',
+  'Sulcos',
+  'Pulso (Surge flow)',
+  'Faixas',
+  'Sulcos corrugados',
+  'Linear move',
+  'Pivô central de baixa pressão',
+  'Aspersão fixa',
+  'Pivô central de alta pressão',
+  'Aspersão portátil',
+  'Alto propulsão',
+  'Gotejamento superficial',
+  'Gotejamento enterrado',
+  'Microaspersão',
+  'Chuva',
+  'Chuva intensa',
+] as const;
+
+export type IrrigationType = (typeof IRRIGATION_TYPES)[number];
 
 /**
  * Define a faixa de eficiência de um sistema de irrigação [mínima, máxima]

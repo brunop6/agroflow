@@ -6,12 +6,7 @@ describe('IrrigationService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    localStorage.clear();
     service = TestBed.inject(IrrigationService);
-  });
-
-  afterEach(() => {
-    localStorage.clear();
   });
 
   it('should be created', () => {
@@ -95,27 +90,15 @@ describe('IrrigationService', () => {
   });
 
   describe('Config Management', () => {
-    it('should load config from localStorage on init', () => {
-      const savedConfig = {
-        irrigationEfficiencyPercent: 80,
-        irrigationType: 'Gotejamento superficial' as const,
-        baseKc: 1.2,
-        maxHeight: 2.0,
-        maxMoisture: 30,
-        minMoisture: 15,
-      };
+    it('should initialize with empty status and default config', () => {
+      const state = service.irrigationState();
 
-      localStorage.setItem('irrigationConfig', JSON.stringify(savedConfig));
-      // Create a new TestBed and service to load from localStorage
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({});
-      const newService = TestBed.inject(IrrigationService);
-
-      expect(newService.irrigationState().config).toEqual(savedConfig);
-      expect(newService.irrigationState().status).toBe('ready');
+      expect(state.status).toBe('empty');
+      expect(state.config.irrigationEfficiencyPercent).toBe(0);
+      expect(state.config.irrigationType).toBe('Bacias em nível');
     });
 
-    it('should update config and save to localStorage', () => {
+    it('should update config in memory', () => {
       const newConfig = {
         irrigationEfficiencyPercent: 75,
         irrigationType: 'Pivô central de baixa pressão' as const,
@@ -127,18 +110,14 @@ describe('IrrigationService', () => {
       expect(state.config.irrigationEfficiencyPercent).toBe(75);
       expect(state.config.irrigationType).toBe('Pivô central de baixa pressão');
       expect(state.status).toBe('ready');
-
-      const savedConfig = JSON.parse(localStorage.getItem('irrigationConfig') || '{}');
-      expect(savedConfig.irrigationEfficiencyPercent).toBe(75);
-      expect(savedConfig.irrigationType).toBe('Pivô central de baixa pressão');
     });
 
-    it('should clear data and remove from localStorage', () => {
+    it('should clear data and reset state', () => {
       service.updateConfig({ irrigationEfficiencyPercent: 80 });
       service.clearData();
 
       expect(service.irrigationState().status).toBe('empty');
-      expect(localStorage.getItem('irrigationConfig')).toBeNull();
+      expect(service.irrigationState().config.irrigationEfficiencyPercent).toBe(0);
     });
   });
 });

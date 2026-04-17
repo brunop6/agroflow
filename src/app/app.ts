@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AuthenticatedLayoutComponent } from './shared/components/authenticated-layout.component';
+import { AuthenticatedLayoutComponent } from './shared/components/authenticated-layout/authenticated-layout.component';
 
 @Component({
   selector: 'app-root',

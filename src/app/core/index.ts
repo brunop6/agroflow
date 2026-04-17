@@ -5,6 +5,7 @@ export * from './auth/auth-session.service';
 
 // Models exports
 export * from './models/user.model';
+export * from './models/irrigation.model';
 
 // Irrigation exports
 export * from './irrigation';

@@ -22,6 +22,7 @@ import { GridPoint, MapBoundingBox, MapCoordinate } from '../../models/map.model
 })
 export class MapSelectorComponent implements AfterViewInit, OnDestroy {
   readonly vertices = input<MapCoordinate[]>([]);
+  readonly referenceVertices = input<MapCoordinate[]>([]);
   readonly gridPoints = input<GridPoint[]>([]);
   readonly focusBounds = input<MapBoundingBox | null>(null);
   readonly focusCoordinate = input<MapCoordinate | null>(null);
@@ -33,6 +34,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
   private mapContainer?: ElementRef<HTMLDivElement>;
 
   private map?: L.Map;
+  private readonly referenceLayer = L.featureGroup();
   private readonly polygonLayer = L.featureGroup();
   private readonly vertexLayer = L.featureGroup();
   private readonly gridLayer = L.featureGroup();
@@ -40,7 +42,12 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
 
   constructor() {
     effect(() => {
-      this.renderLayers(this.vertices(), this.gridPoints(), this.focusCoordinate());
+      this.renderLayers(
+        this.referenceVertices(),
+        this.vertices(),
+        this.gridPoints(),
+        this.focusCoordinate()
+      );
     });
 
     effect(() => {
@@ -64,6 +71,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
       maxZoom: 19,
     }).addTo(this.map);
 
+    this.referenceLayer.addTo(this.map);
     this.polygonLayer.addTo(this.map);
     this.vertexLayer.addTo(this.map);
     this.gridLayer.addTo(this.map);
@@ -76,7 +84,12 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
       });
     });
 
-    this.renderLayers(this.vertices(), this.gridPoints(), this.focusCoordinate());
+    this.renderLayers(
+      this.referenceVertices(),
+      this.vertices(),
+      this.gridPoints(),
+      this.focusCoordinate()
+    );
     this.applyFocusBounds(this.focusBounds());
   }
 
@@ -89,6 +102,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
   }
 
   private renderLayers(
+    referenceVertices: MapCoordinate[],
     vertices: MapCoordinate[],
     gridPoints: GridPoint[],
     focusCoordinate: MapCoordinate | null
@@ -97,10 +111,24 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
+    this.referenceLayer.clearLayers();
     this.polygonLayer.clearLayers();
     this.vertexLayer.clearLayers();
     this.gridLayer.clearLayers();
     this.focusLayer.clearLayers();
+
+    if (referenceVertices.length >= 3) {
+      L.polygon(
+        referenceVertices.map((vertex) => [vertex.lat, vertex.lon] as L.LatLngTuple),
+        {
+          color: 'var(--color-primary)',
+          fillColor: 'var(--color-primary)',
+          fillOpacity: 0.08,
+          weight: 2,
+          dashArray: '8 4',
+        }
+      ).addTo(this.referenceLayer);
+    }
 
     for (const vertex of vertices) {
       L.circleMarker([vertex.lat, vertex.lon], {
@@ -145,10 +173,16 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
     }
 
     const polygonBounds = this.polygonLayer.getBounds();
+    const referenceBounds = this.referenceLayer.getBounds();
     const gridBounds = this.gridLayer.getBounds();
 
     if (polygonBounds.isValid()) {
       this.map.fitBounds(polygonBounds.pad(0.2));
+      return;
+    }
+
+    if (referenceBounds.isValid()) {
+      this.map.fitBounds(referenceBounds.pad(0.2));
       return;
     }
 

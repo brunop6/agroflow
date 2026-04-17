@@ -37,6 +37,10 @@ export class MapListPage implements OnInit {
     this.router.navigate(['/map', 'edit', plantation.id]);
   }
 
+  goToIrrigation(plantation: Plantation): void {
+    this.router.navigate(['/map', 'irrigation', plantation.id]);
+  }
+
   deletePlantation(id: string): void {
     if (!confirm('Tem certeza que deseja deletar esta plantação?')) {
       return;
