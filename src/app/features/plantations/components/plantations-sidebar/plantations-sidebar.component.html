@@ -1,0 +1,42 @@
+<aside class="plantations-sidebar" role="complementary" aria-label="Menu de plantações">
+  <div class="plantations-sidebar__header">
+    <h2 class="plantations-sidebar__title">Plantações</h2>
+  </div>
+
+  <nav class="plantations-sidebar__nav">
+    @if (isLoading()) {
+      <p class="plantations-sidebar__empty">Carregando...</p>
+    } @else if (plantations().length === 0) {
+      <p class="plantations-sidebar__empty">Nenhuma plantação cadastrada</p>
+    } @else {
+      <ul class="plantations-sidebar__list">
+        @for (plantation of plantations(); track plantation.id) {
+          <li>
+            <div class="plantations-sidebar__entry">
+              <a
+                [routerLink]="['/plantations', 'edit', plantation.id]"
+                routerLinkActive="active"
+                class="plantations-sidebar__link"
+              >
+                <span class="plantations-sidebar__link-name">{{ plantation.name }}</span>
+                <span class="plantations-sidebar__link-type">
+                  Kc {{ plantation.baseKc }} | U {{ plantation.minMoisture }}%-{{ plantation.maxMoisture }}%
+                </span>
+              </a>
+
+              <a [routerLink]="['/plantations', 'irrigations', plantation.id]" class="plantations-sidebar__irrigation-link">
+                Irrigacao
+              </a>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+
+  <div class="plantations-sidebar__footer">
+    <a routerLink="/plantations/create" class="btn btn-primary" style="width: 100%">
+      + Novo
+    </a>
+  </div>
+</aside>

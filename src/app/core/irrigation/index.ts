@@ -1,5 +1,4 @@
-export { IrrigationService } from './irrigation.service';
-export { PlantationIrrigationService } from './plantation-irrigation.service';
+export { IrrigationService } from './irrigation-needs.service';
 export type {
   IrrigationInterface,
   IrrigationConfig,

@@ -39,6 +39,7 @@ erDiagram
 
   HISTORY {
     uid string FK
+    plantationId string FK
     irrigationNeeds double
     effectiveRain double
     date timestamp
@@ -47,4 +48,5 @@ erDiagram
   USERS ||--o{ PLANTATIONS : has	
   PLANTATIONS ||--o{ SENSORS : has
   PLANTATIONS ||--o{ IRRIGATIONS : has
+  HISTORY ||--o{ PLANTATIONS : has
   USERS ||--o{ HISTORY : has
