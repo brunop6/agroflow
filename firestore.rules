@@ -235,6 +235,71 @@ service cloud.firestore {
         && request.resource.data.updatedAt > resource.data.updatedAt;
     }
 
+    function isValidHistoryDataEntry(entry) {
+      return entry is map
+        && entry.keys().hasOnly(['irrigationId', 'irrigationNeeds', 'effectiveRain'])
+        && entry.keys().hasAll(['irrigationId', 'irrigationNeeds', 'effectiveRain'])
+        && entry.irrigationId is string
+        && entry.irrigationId.size() > 0
+        && entry.irrigationNeeds is number
+        && entry.effectiveRain is number;
+    }
+
+    function hasRequiredHistoryCreateFields() {
+      return request.resource.data.keys().hasAll([
+        'uid',
+        'plantationId',
+        'date',
+        'data',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedHistoryCreateFields() {
+      return request.resource.data.keys().hasOnly([
+        'uid',
+        'plantationId',
+        'date',
+        'data',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidHistoryCreate(userId) {
+      return hasRequiredHistoryCreateFields()
+        && hasOnlyAllowedHistoryCreateFields()
+        && request.resource.data.uid == userId
+        && request.resource.data.plantationId is string
+        && request.resource.data.plantationId.size() > 0
+        && request.resource.data.date is timestamp
+        && request.resource.data.data is list
+        && request.resource.data.data.size() > 0
+        && request.resource.data.data.size() <= 100
+        && isValidHistoryDataEntry(request.resource.data.data[0])
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+    }
+
+    function hasOnlyAllowedHistoryUpdateFields() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'updatedAt'
+      ]);
+    }
+
+    function isValidHistoryUpdate() {
+      return hasOnlyAllowedHistoryUpdateFields()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.plantationId == resource.data.plantationId
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.data == resource.data.data
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
@@ -257,6 +322,14 @@ service cloud.firestore {
           allow update: if isOwner(userId) && isValidIrrigationUpdate();
           allow delete: if isOwner(userId);
         }
+      }
+
+      match /history/{historyId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHistoryCreate(userId);
+        allow update: if isOwner(userId) && isValidHistoryUpdate();
+        allow delete: if isOwner(userId);
       }
     }
 

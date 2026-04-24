@@ -36,3 +36,27 @@ export interface UpdatePlantationIrrigationInput {
   coveragePoints?: GeoPoint[];
   flowRate?: number;
 }
+
+export interface IrrigationCoveragePointMapping {
+  irrigationId: string;
+  irrigationType: IrrigationType;
+  pointIds: string[];
+}
+
+export interface IrrigationCalculationResult {
+  irrigationId: string;
+  irrigationType: IrrigationType;
+  coveredAreaM2: number;
+  averageRainMm: number;
+  effectiveRainMm: number;
+  irrigationNeedsMm: number;
+  irrigationNeedsLiters: number;
+  eto: number;
+  adjustedKc: number;
+}
+
+export interface PlantationIrrigationTotals {
+  totalCoveredAreaM2: number;
+  totalIrrigationNeedsMm: number;
+  totalIrrigationNeedsLiters: number;
+}

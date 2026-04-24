@@ -95,7 +95,7 @@ export class IrrigationListPage implements OnInit {
       return;
     }
 
-    this.router.navigate(['/plantations', 'irrigations', plantationId, 'create']);
+    this.router.navigate(['/plantations', plantationId, 'irrigations', 'create']);
   }
 
   goToEdit(irrigationId: string): void {
@@ -104,7 +104,7 @@ export class IrrigationListPage implements OnInit {
       return;
     }
 
-    this.router.navigate(['/plantations', 'irrigations', plantationId, 'edit', irrigationId]);
+    this.router.navigate(['/plantations', plantationId, 'irrigations', 'edit', irrigationId]);
   }
 
   deleteIrrigation(irrigationId: string): void {
@@ -126,6 +126,12 @@ export class IrrigationListPage implements OnInit {
   }
 
   backToPlantations(): void {
-    this.router.navigate(['/plantations', 'list']);
+    const plantationId = this.plantationId();
+    if (!plantationId) {
+      this.router.navigate(['/plantations', 'list']);
+      return;
+    }
+
+    this.router.navigate(['/plantations', plantationId, 'overview']);
   }
 }

@@ -89,29 +89,6 @@
   margin-top: 0.25rem;
 }
 
-.plantations-sidebar__irrigation-link {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  text-decoration: none;
-  font-size: 0.75rem;
-  color: var(--color-secondary);
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.plantations-sidebar__irrigation-link:hover {
-  border-color: var(--color-secondary);
-  background: rgba(42, 157, 143, 0.08);
-}
-
-.plantations-sidebar__irrigation-link:focus-visible {
-  outline: 3px solid rgba(42, 157, 143, 0.24);
-  outline-offset: 3px;
-}
-
 .plantations-sidebar__empty {
   text-align: center;
   color: var(--color-text-soft);

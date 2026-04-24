@@ -19,11 +19,14 @@
         <div class="plantations-grid">
           @for (plantation of plantations(); track plantation.id) {
             <div class="plantation-card">
-              <h3>{{ plantation.name }}</h3>
+              <button class="plantation-card__main-link" type="button" (click)="goToOverview(plantation)">
+                {{ plantation.name }}
+              </button>
               <p class="text-muted">{{ plantation.boundaryPoints.length }} vértices</p>
               <p class="text-muted">Kc: {{ plantation.baseKc }}</p>
               <p class="text-muted">Umidade: {{ plantation.minMoisture }}% - {{ plantation.maxMoisture }}%</p>
               <div class="plantation-card__actions">
+                <button class="btn btn-primary" (click)="goToOverview(plantation)">Overview</button>
                 <button class="btn btn-outline" (click)="goToEdit(plantation)">Editar</button>
                 <button class="btn btn-outline" (click)="goToIrrigation(plantation)">Irrigacao</button>
                 <button class="btn btn-alert" (click)="deletePlantation(plantation.id)">Deletar</button>

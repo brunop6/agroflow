@@ -20,36 +20,41 @@ export const PLANTATIONS_ROUTES: Routes = [
         loadComponent: () => import('./pages/create/create.page').then((module) => module.PlantationsCreatePage),
       },
       {
-        path: 'edit/:id',
+        path: ':plantationId/edit',
         loadComponent: () => import('./pages/edit/edit.page').then((module) => module.PlantationsEditPage),
       },
       {
-        path: 'irrigations/:plantationId',
+        path: ':plantationId/irrigations',
         loadComponent: () =>
           import('./features/irrigations/pages/list/irrigation-list.page').then(
             (module) => module.IrrigationListPage
           ),
       },
       {
-        path: 'irrigations/:plantationId/create',
+        path: ':plantationId/irrigations/create',
         loadComponent: () =>
           import('./features/irrigations/pages/create/irrigation-create.page').then(
             (module) => module.IrrigationCreatePage
           ),
       },
       {
-        path: 'irrigations/:plantationId/edit/:irrigationId',
+        path: ':plantationId/irrigations/edit/:irrigationId',
         loadComponent: () =>
           import('./features/irrigations/pages/edit/irrigation-edit.page').then(
             (module) => module.IrrigationEditPage
           ),
       },
       {
-        path: 'irrigation-control',
+        path: ':plantationId/irrigation-control',
         loadComponent: () =>
           import('./features/irrigation-control/pages/irrigation-control.page').then(
             (module) => module.IrrigationControlPage
           ),
+      },
+      {
+        path: 'irrigation-control',
+        pathMatch: 'full',
+        redirectTo: 'list',
       },
       {
         path: 'sensors',
@@ -57,9 +62,34 @@ export const PLANTATIONS_ROUTES: Routes = [
           import('./features/sensors/sensors.routes').then((module) => module.SENSORS_ROUTES),
       },
       {
-        path: 'overview',
+        path: ':plantationId/overview',
         loadChildren: () =>
           import('./features/overview/overview.routes').then((module) => module.OVERVIEW_ROUTES),
+      },
+      {
+        path: 'edit/:id',
+        pathMatch: 'full',
+        redirectTo: ':id/edit',
+      },
+      {
+        path: 'irrigations/:plantationId',
+        pathMatch: 'full',
+        redirectTo: ':plantationId/irrigations',
+      },
+      {
+        path: 'irrigations/:plantationId/create',
+        pathMatch: 'full',
+        redirectTo: ':plantationId/irrigations/create',
+      },
+      {
+        path: 'irrigations/:plantationId/edit/:irrigationId',
+        pathMatch: 'full',
+        redirectTo: ':plantationId/irrigations/edit/:irrigationId',
+      },
+      {
+        path: 'overview/:plantationId',
+        pathMatch: 'full',
+        redirectTo: ':plantationId/overview',
       },
     ],
   },

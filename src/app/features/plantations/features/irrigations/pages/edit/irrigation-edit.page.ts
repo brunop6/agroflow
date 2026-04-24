@@ -152,7 +152,7 @@ export class IrrigationEditPage {
     this.plantationIrrigationService.updateIrrigation(plantationId, irrigationId, input).subscribe({
       next: () => {
         this.isSaving.set(false);
-        this.router.navigate(['/plantations', 'irrigations', plantationId]);
+        this.router.navigate(['/plantations', plantationId, 'irrigations']);
       },
       error: (error) => {
         console.error('Erro ao atualizar irrigacao:', error);
@@ -169,6 +169,6 @@ export class IrrigationEditPage {
       return;
     }
 
-    this.router.navigate(['/plantations', 'irrigations', plantationId]);
+    this.router.navigate(['/plantations', plantationId, 'irrigations']);
   }
 }

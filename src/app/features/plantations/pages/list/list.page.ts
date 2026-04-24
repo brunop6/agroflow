@@ -34,11 +34,15 @@ export class PlantationsListPage implements OnInit {
   }
 
   goToEdit(plantation: Plantation): void {
-    this.router.navigate(['/plantations', 'edit', plantation.id]);
+    this.router.navigate(['/plantations', plantation.id, 'edit']);
+  }
+
+  goToOverview(plantation: Plantation): void {
+    this.router.navigate(['/plantations', plantation.id, 'overview']);
   }
 
   goToIrrigation(plantation: Plantation): void {
-    this.router.navigate(['/plantations', 'irrigations', plantation.id]);
+    this.router.navigate(['/plantations', plantation.id, 'irrigations']);
   }
 
   deletePlantation(id: string): void {

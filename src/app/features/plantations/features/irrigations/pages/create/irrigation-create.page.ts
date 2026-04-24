@@ -123,7 +123,7 @@ export class IrrigationCreatePage {
     this.plantationIrrigationService.createIrrigation(plantationId, input).subscribe({
       next: () => {
         this.isSaving.set(false);
-        this.router.navigate(['/plantations', 'irrigations', plantationId]);
+        this.router.navigate(['/plantations', plantationId, 'irrigations']);
       },
       error: (error) => {
         console.error('Erro ao criar irrigacao:', error);
@@ -140,6 +140,6 @@ export class IrrigationCreatePage {
       return;
     }
 
-    this.router.navigate(['/plantations', 'irrigations', plantationId]);
+    this.router.navigate(['/plantations', plantationId, 'irrigations']);
   }
 }

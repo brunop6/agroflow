@@ -40,7 +40,7 @@ export class PlantationsEditPage implements OnInit, OnDestroy {
   form!: FormGroup;
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.route.snapshot.paramMap.get('plantationId');
     if (!id) {
       this.errorMessage.set('ID de plantação não encontrado.');
       return;

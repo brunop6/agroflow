@@ -5,6 +5,7 @@ const MIN_GRID_STEP_KM = 0.1;
 const MAX_GRID_STEP_KM = 20;
 const KM_PER_DEGREE_LAT = 110.574;
 const KM_PER_DEGREE_LON_AT_EQUATOR = 111.32;
+const EARTH_RADIUS_M = 6371000;
 
 @Injectable({
   providedIn: 'root',
@@ -103,6 +104,38 @@ export class PlotAreaService {
     }
 
     return true;
+  }
+
+  containsPoint(point: MapCoordinate, polygon: MapCoordinate[]): boolean {
+    return this.isPointInsidePolygon(point, polygon);
+  }
+
+  calculatePolygonAreaSquareMeters(vertices: MapCoordinate[]): number {
+    if (!this.isValidPolygon(vertices)) {
+      return 0;
+    }
+
+    const centroid = this.getCentroid(vertices);
+    const projected = vertices.map((point) => {
+      const latRad = (point.lat * Math.PI) / 180;
+      const lonRad = (point.lon * Math.PI) / 180;
+      const refLatRad = (centroid.lat * Math.PI) / 180;
+      const refLonRad = (centroid.lon * Math.PI) / 180;
+
+      return {
+        x: (lonRad - refLonRad) * Math.cos((latRad + refLatRad) / 2) * EARTH_RADIUS_M,
+        y: (latRad - refLatRad) * EARTH_RADIUS_M,
+      };
+    });
+
+    let area = 0;
+    for (let index = 0; index < projected.length; index += 1) {
+      const current = projected[index];
+      const next = projected[(index + 1) % projected.length];
+      area += current.x * next.y - next.x * current.y;
+    }
+
+    return Math.abs(area / 2);
   }
 
   private normalizeGridStepKm(gridStepKm: number): number {

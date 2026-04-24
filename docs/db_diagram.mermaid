@@ -40,13 +40,18 @@ erDiagram
   HISTORY {
     uid string FK
     plantationId string FK
-    irrigationNeeds double
-    effectiveRain double
+    data[] {
+      irrigationId string
+      irrigationNeeds double
+      effectiveRain double
+    }
     date timestamp
+    createdAt timestamp
+    updatedAt timestamp
   }
 
   USERS ||--o{ PLANTATIONS : has	
   PLANTATIONS ||--o{ SENSORS : has
   PLANTATIONS ||--o{ IRRIGATIONS : has
-  HISTORY ||--o{ PLANTATIONS : has
+  HISTORY ||--o{ IRRIGATIONS : summarizes
   USERS ||--o{ HISTORY : has

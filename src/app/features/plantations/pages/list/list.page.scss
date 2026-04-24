@@ -26,6 +26,29 @@
   }
 }
 
+.plantation-card__main-link {
+  font-size: var(--font-size-h3);
+  color: var(--color-primary);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plantation-card__main-link:hover {
+  color: var(--color-secondary);
+}
+
+.plantation-card__main-link:focus-visible {
+  outline: 3px solid rgba(42, 157, 143, 0.24);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
 .plantation-card__actions {
   display: flex;
   gap: var(--spacing-xs);
