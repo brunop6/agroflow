@@ -52,12 +52,18 @@ export class WeatherService {
       .get<WeatherInterface>(`${this.apiUrl}/getWeatherData`, { params })
       .pipe(
         tap((weatherData) => {
-          this.weatherStateSignal.update((state) => ({
-            ...state,
-            weatherData,
-            status: 'ready',
-          }));
-        })
+            if (weatherData && Array.isArray(weatherData.daily)) {
+              weatherData.daily.forEach((day) => {
+                day.Ra = this.calculateRa(lat, day.dt * 1000);
+              });
+            }
+
+            this.weatherStateSignal.update((state) => ({
+              ...state,
+              weatherData,
+              status: 'ready',
+            }));
+          })
       );
   }
 
@@ -71,13 +77,21 @@ export class WeatherService {
       const pointId = point.id ?? `point-${index + 1}`;
 
       return this.http.get<WeatherInterface>(`${this.apiUrl}/getWeatherData`, { params }).pipe(
-        map((weatherData) => ({
-          id: pointId,
-          lat: point.lat,
-          lon: point.lon,
-          status: 'ready',
-          weatherData,
-        }) as WeatherPointResult),
+        map((weatherData) => {
+          if (weatherData && Array.isArray(weatherData.daily)) {
+            weatherData.daily.forEach((day) => {
+              day.Ra = this.calculateRa(point.lat, day.dt * 1000);
+            });
+          }
+
+          return {
+            id: pointId,
+            lat: point.lat,
+            lon: point.lon,
+            status: 'ready',
+            weatherData,
+          } as WeatherPointResult;
+        }),
         catchError(() =>
           of({
             id: pointId,
