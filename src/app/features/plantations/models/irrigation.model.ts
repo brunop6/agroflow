@@ -2,25 +2,25 @@ import { IrrigationType } from '../../../core/irrigation/irrigation.interface';
 import { GeoPoint } from './plantation.model';
 
 /**
- * Documento de um sistema de irrigacao persistido no Firestore
+ * Documento de um sistema de irrigação persistido no Firestore
  */
 export interface PlantationIrrigation {
   /** ID do documento no Firestore */
   id: string;
-  /** Tipo do sistema de irrigacao */
+  /** Tipo do sistema de irrigação */
   irrigationType: IrrigationType;
   /** Poligono da area coberta pelo sistema */
   coveragePoints: GeoPoint[];
   /** Vazao em litros por hora */
   flowRate: number;
-  /** Data de criacao */
+  /** Data de criação */
   createdAt: Date;
-  /** Data da ultima atualizacao */
+  /** Data da ultima atualização */
   updatedAt: Date;
 }
 
 /**
- * Payload para criacao de sistema de irrigacao
+ * Payload para criação de sistema de irrigação
  */
 export interface CreatePlantationIrrigationInput {
   irrigationType: IrrigationType;
@@ -29,7 +29,7 @@ export interface CreatePlantationIrrigationInput {
 }
 
 /**
- * Payload para atualizacao de sistema de irrigacao
+ * Payload para atualização de sistema de irrigação
  */
 export interface UpdatePlantationIrrigationInput {
   irrigationType?: IrrigationType;

@@ -1,9 +1,9 @@
 <section class="dashboard-page app-form-shell" aria-labelledby="irrigation-list-title">
   <div class="container stack-lg">
     <header class="stack-sm">
-      <h1 id="irrigation-list-title">Sistemas de irrigacao</h1>
+      <h1 id="irrigation-list-title">Sistemas de irrigação</h1>
       @if (plantation(); as plantation) {
-        <p class="text-muted">Plantacao: {{ plantation.name }}</p>
+        <p class="text-muted">Plantação: {{ plantation.name }}</p>
       }
     </header>
 
@@ -20,10 +20,10 @@
       </div>
 
       @if (isLoading()) {
-        <p class="text-muted">Carregando sistemas de irrigacao...</p>
+        <p class="text-muted">Carregando sistemas de irrigação...</p>
       } @else if (irrigations().length === 0) {
         <div class="alert stack-sm">
-          <p>Nenhum sistema de irrigacao cadastrado para esta plantacao.</p>
+          <p>Nenhum sistema de irrigação cadastrado para esta plantação.</p>
           <button class="btn btn-outline" type="button" (click)="goToCreate()">
             Cadastrar primeiro sistema
           </button>

@@ -23,6 +23,7 @@ import { GridPoint, MapBoundingBox, MapCoordinate } from './map.models';
 export class MapSelectorComponent implements AfterViewInit, OnDestroy {
   readonly vertices = input<MapCoordinate[]>([]);
   readonly referenceVertices = input<MapCoordinate[]>([]);
+  readonly irrigationPolygons = input<MapCoordinate[][]>([]);
   readonly gridPoints = input<GridPoint[]>([]);
   readonly focusBounds = input<MapBoundingBox | null>(null);
   readonly focusCoordinate = input<MapCoordinate | null>(null);
@@ -35,6 +36,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
 
   private map?: leafletMap.Map;
   private readonly referenceLayer = leafletMap.featureGroup();
+  private readonly irrigationLayer = leafletMap.featureGroup();
   private readonly polygonLayer = leafletMap.featureGroup();
   private readonly vertexLayer = leafletMap.featureGroup();
   private readonly gridLayer = leafletMap.featureGroup();
@@ -44,6 +46,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       this.renderLayers(
         this.referenceVertices(),
+        this.irrigationPolygons(),
         this.vertices(),
         this.gridPoints(),
         this.focusCoordinate()
@@ -72,6 +75,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
     }).addTo(this.map);
 
     this.referenceLayer.addTo(this.map);
+    this.irrigationLayer.addTo(this.map);
     this.polygonLayer.addTo(this.map);
     this.vertexLayer.addTo(this.map);
     this.gridLayer.addTo(this.map);
@@ -86,6 +90,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
 
     this.renderLayers(
       this.referenceVertices(),
+      this.irrigationPolygons(),
       this.vertices(),
       this.gridPoints(),
       this.focusCoordinate()
@@ -103,6 +108,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
 
   private renderLayers(
     referenceVertices: MapCoordinate[],
+    irrigationPolygons: MapCoordinate[][],
     vertices: MapCoordinate[],
     gridPoints: GridPoint[],
     focusCoordinate: MapCoordinate | null
@@ -112,6 +118,7 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
     }
 
     this.referenceLayer.clearLayers();
+    this.irrigationLayer.clearLayers();
     this.polygonLayer.clearLayers();
     this.vertexLayer.clearLayers();
     this.gridLayer.clearLayers();
@@ -128,6 +135,24 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
           dashArray: '8 4',
         }
       ).addTo(this.referenceLayer);
+    }
+
+    for (const irrigationPolygon of irrigationPolygons) {
+      if (irrigationPolygon.length < 3) {
+        continue;
+      }
+
+      leafletMap
+        .polygon(
+          irrigationPolygon.map((vertex) => [vertex.lat, vertex.lon] as leafletMap.LatLngTuple),
+          {
+            color: '#1D4ED8',
+            fillColor: '#3B82F6',
+            fillOpacity: 0.2,
+            weight: 2,
+          }
+        )
+        .addTo(this.irrigationLayer);
     }
 
     for (const vertex of vertices) {
@@ -175,9 +200,15 @@ export class MapSelectorComponent implements AfterViewInit, OnDestroy {
     const polygonBounds = this.polygonLayer.getBounds();
     const referenceBounds = this.referenceLayer.getBounds();
     const gridBounds = this.gridLayer.getBounds();
+    const irrigationBounds = this.irrigationLayer.getBounds();
 
     if (polygonBounds.isValid()) {
       this.map.fitBounds(polygonBounds.pad(0.2));
+      return;
+    }
+
+    if (irrigationBounds.isValid()) {
+      this.map.fitBounds(irrigationBounds.pad(0.2));
       return;
     }
 

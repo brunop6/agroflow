@@ -31,9 +31,16 @@ import {
   TemporalExtractionSnapshot,
 } from '../models/temporal-extraction.model';
 import { PlantationHistoryService } from '../../history/services/plantation-history.service';
+import { AreaUnitPipe } from '../pipes/area-unit.pipe';
+import { VolumeUnitPipe } from '../pipes/volume-unit.pipe';
 
 const DEFAULT_WIND_SPEED = 2;
 const DEFAULT_MIN_HUMIDITY = 45;
+
+interface UnitInfoModalContent {
+  title: string;
+  description: string;
+}
 
 @Component({
   selector: 'app-irrigation-control-page',
@@ -52,6 +59,8 @@ export class IrrigationControlPage implements OnInit {
   private readonly temporalStorageService = inject(IrrigationTemporalStorageService);
   private readonly irrigationCoverageCalculationService = inject(IrrigationCoverageCalculationService);
   private readonly historyService = inject(PlantationHistoryService);
+  private readonly areaUnitPipe = new AreaUnitPipe();
+  private readonly volumeUnitPipe = new VolumeUnitPipe();
 
   readonly plantationId = signal<string | null>(null);
   readonly plantation = signal<Plantation | null>(null);
@@ -69,6 +78,7 @@ export class IrrigationControlPage implements OnInit {
   readonly isLoading = signal(false);
   readonly isSavingHistory = signal(false);
   readonly feedbackMessage = signal<string | null>(null);
+  readonly unitInfoModal = signal<UnitInfoModalContent | null>(null);
 
   readonly isPolygonValid = computed(() => this.plotAreaService.isValidPolygon(this.vertices()));
   readonly hasIrrigationSystems = computed(() => this.irrigations().length > 0);
@@ -100,6 +110,12 @@ export class IrrigationControlPage implements OnInit {
     () =>
       this.coverageByIrrigation().length > 0 &&
       this.coverageByIrrigation().every((mapping) => mapping.pointIds.length > 0)
+  );
+
+  readonly irrigationPolygons = computed<MapCoordinate[][]>(() =>
+    this.irrigations().map((irrigation) =>
+      irrigation.coveragePoints.map((point) => ({ lat: point.lat, lon: point.lon }))
+    )
   );
 
   readonly systemsWithoutCoverage = computed(() =>
@@ -155,7 +171,7 @@ export class IrrigationControlPage implements OnInit {
         switchMap((plantationId) => {
           if (!plantationId) {
             this.resetContextState();
-            this.contextErrorMessage.set('Plantacao nao informada na rota.');
+            this.contextErrorMessage.set('Plantação nao informada na rota.');
             return EMPTY;
           }
 
@@ -180,7 +196,7 @@ export class IrrigationControlPage implements OnInit {
           }
 
           if (!result.plantation) {
-            this.contextErrorMessage.set('Plantacao nao encontrada.');
+            this.contextErrorMessage.set('Plantação nao encontrada.');
             this.isContextLoading.set(false);
             return;
           }
@@ -192,8 +208,8 @@ export class IrrigationControlPage implements OnInit {
           this.isContextLoading.set(false);
         },
         error: (error: unknown) => {
-          console.error('Erro ao carregar contexto do controle de irrigacao:', error);
-          this.contextErrorMessage.set('Nao foi possivel carregar os dados da plantacao.');
+          console.error('Erro ao carregar contexto do controle de irrigação:', error);
+          this.contextErrorMessage.set('Nao foi possivel carregar os dados da plantação.');
           this.isContextLoading.set(false);
         },
       });
@@ -255,10 +271,22 @@ export class IrrigationControlPage implements OnInit {
       return;
     }
 
-    const points = this.plotAreaService.generateGridPoints(
+    if (!this.hasIrrigationSystems()) {
+      this.feedbackMessage.set('Cadastre pelo menos um sistema de irrigação antes de gerar pontos.');
+      this.gridPoints.set([]);
+      return;
+    }
+
+    const isInsideAnyIrrigation = (p: GridPoint) =>
+      this.irrigations().some((irrigation) =>
+        this.plotAreaService.containsPoint({ lat: p.lat, lon: p.lon }, irrigation.coveragePoints)
+      );
+
+    // Gera com limite maior para varrer toda a área e encontrar um ponto dentro de um sistema
+    let points = this.plotAreaService.generateGridPoints(
       this.vertices(),
       this.gridStepKm(),
-      this.maxPoints()
+      200 // Limite máximo para varrer bem a área
     );
 
     if (points.length === 0) {
@@ -266,24 +294,43 @@ export class IrrigationControlPage implements OnInit {
       return;
     }
 
-    this.gridPoints.set(points);
+    // Encontra o primeiro ponto dentro de um sistema de irrigação
+    const foundIndex = points.findIndex(isInsideAnyIrrigation);
+    if (foundIndex >= 0) {
+      // Reordena a partir do ponto encontrado
+      const reordered = [...points.slice(foundIndex), ...points.slice(0, foundIndex)];
+      reordered.forEach((pt, i) => (pt.id = `point-${i + 1}`));
+      
+      // Retorna apenas até maxPoints, começando do que está dentro do sistema
+      const limited = reordered.slice(0, this.maxPoints());
+      this.gridPoints.set(limited);
+      this.weatherByPoint.set([]);
+      this.calculationResults.set([]);
+      this.feedbackMessage.set(
+        `${limited.length} pontos internos marcados no mapa para pre-visualização da consulta.`
+      );
+      return;
+    }
+
+    // Nenhum ponto está dentro de um sistema de irrigação
+    this.gridPoints.set(points.slice(0, this.maxPoints()));
     this.weatherByPoint.set([]);
     this.calculationResults.set([]);
     this.feedbackMessage.set(
-      `${points.length} pontos internos marcados no mapa para pre-visualizacao da consulta.`
+      `${points.length} pontos gerados, mas nenhum esta dentro dos limites dos sistemas de irrigação cadastrados.`
     );
   }
 
   fetchWeatherData(): void {
     if (!this.hasValidAgronomicParams()) {
       this.feedbackMessage.set(
-        'Parametros agronomicos da plantacao estao incompletos. Revise antes da extracao.'
+        'Parametros agronomicos da plantação estao incompletos. Revise antes da extração.'
       );
       return;
     }
 
     if (!this.hasIrrigationSystems()) {
-      this.feedbackMessage.set('Cadastre pelo menos um sistema de irrigacao antes da extracao.');
+      this.feedbackMessage.set('Cadastre pelo menos um sistema de irrigação antes da extração.');
       return;
     }
 
@@ -300,7 +347,7 @@ export class IrrigationControlPage implements OnInit {
         .join(', ');
 
       this.feedbackMessage.set(
-        `Extracao bloqueada. Sistemas sem ponto interno: ${missing}. Ajuste a grade.`
+        `Extração bloqueada. Sistemas sem ponto interno: ${missing}. Ajuste a grade.`
       );
       return;
     }
@@ -331,7 +378,7 @@ export class IrrigationControlPage implements OnInit {
   calculateIrrigationByCoverage(): void {
     if (!this.canCalculate()) {
       this.feedbackMessage.set(
-        'Nao foi possivel calcular. Verifique extracao, cobertura por sistema e parametros da plantacao.'
+        'Nao foi possivel calcular. Verifique extração, cobertura por sistema e parametros da plantação.'
       );
       return;
     }
@@ -433,7 +480,7 @@ export class IrrigationControlPage implements OnInit {
           this.feedbackMessage.set('Calculo concluido e historico salvo com sucesso.');
         },
         error: (error: unknown) => {
-          console.error('Erro ao salvar historico de irrigacao:', error);
+          console.error('Erro ao salvar historico de irrigação:', error);
           this.feedbackMessage.set(
             'Calculo concluido, mas nao foi possivel salvar no historico agora.'
           );
@@ -458,6 +505,35 @@ export class IrrigationControlPage implements OnInit {
     return item.irrigationId;
   }
 
+  formatArea(value: number): string {
+    return this.areaUnitPipe.transform(value);
+  }
+
+  formatVolume(value: number): string {
+    return this.volumeUnitPipe.transform(value);
+  }
+
+  openInfoModal(type: 'area' | 'volume'): void {
+    if (type === 'area') {
+      this.unitInfoModal.set({
+        title: 'Conversao de area',
+        description:
+          'Os valores sao convertidos automaticamente: m2 para ha a partir de 10.000 m2, e para km2 a partir de 1.000.000 m2.',
+      });
+      return;
+    }
+
+    this.unitInfoModal.set({
+      title: 'Conversao de volume',
+      description:
+        'Os valores sao convertidos automaticamente: L para kL a partir de 1.000 L, e para ML a partir de 1.000.000 L.',
+    });
+  }
+
+  closeInfoModal(): void {
+    this.unitInfoModal.set(null);
+  }
+
   private restoreTemporalData(plantationId: string): void {
     const snapshot = this.temporalStorageService.load(plantationId);
     if (!snapshot) {
@@ -468,7 +544,7 @@ export class IrrigationControlPage implements OnInit {
 
     this.gridPoints.set(snapshot.points.map((point) => ({ id: point.id, lat: point.lat, lon: point.lon })));
     this.weatherByPoint.set(snapshot.weatherByPoint);
-    this.feedbackMessage.set('Pontos temporais restaurados do armazenamento local desta plantacao.');
+    this.feedbackMessage.set('Pontos temporais restaurados do armazenamento local desta plantação.');
   }
 
   private persistTemporalSnapshot(points: GridPoint[], results: WeatherPointResult[]): void {

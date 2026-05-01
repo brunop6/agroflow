@@ -117,7 +117,7 @@ export class OverviewMapComponent implements AfterViewInit, OnDestroy {
           }
         )
         .addTo(this.plantationLayer)
-        .bindTooltip('Area da plantacao');
+        .bindTooltip('Area da plantação');
     }
 
     for (const irrigationPolygon of irrigationPolygons) {
@@ -136,7 +136,7 @@ export class OverviewMapComponent implements AfterViewInit, OnDestroy {
           }
         )
         .addTo(this.irrigationLayer)
-        .bindTooltip('Cobertura de irrigacao');
+        .bindTooltip('Cobertura de irrigação');
     }
 
     for (const sensorPoint of sensorPoints) {

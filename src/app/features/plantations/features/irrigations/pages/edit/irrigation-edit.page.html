@@ -1,7 +1,7 @@
 <section class="dashboard-page app-form-shell" aria-labelledby="irrigation-edit-title">
   <div class="container stack-lg">
     <header class="stack-sm">
-      <h1 id="irrigation-edit-title">Editar sistema de irrigacao</h1>
+      <h1 id="irrigation-edit-title">Editar sistema de irrigação</h1>
       <p class="text-muted">Atualize o tipo, a vazao e a cobertura do sistema no mapa.</p>
     </header>
 
@@ -14,7 +14,7 @@
     <form [formGroup]="form" class="panel stack-md">
       <div class="form-grid">
         <div class="form-group">
-          <label for="irrigation-type">Tipo de irrigacao</label>
+          <label for="irrigation-type">Tipo de irrigação</label>
           <select id="irrigation-type" formControlName="irrigationType">
             @for (type of irrigationTypes; track type) {
               <option [value]="type">{{ type }}</option>
@@ -30,7 +30,7 @@
 
       <div class="stack-md">
         <h2>Area de cobertura</h2>
-        <p class="text-muted">A cobertura precisa permanecer totalmente dentro da area da plantacao.</p>
+        <p class="text-muted">A cobertura precisa permanecer totalmente dentro da area da plantação.</p>
 
         <app-map-selector
           [vertices]="coverageVertices()"
@@ -46,9 +46,9 @@
           <p>Vertices da cobertura: <strong>{{ coverageVertices().length }}</strong></p>
           <p class="text-muted">
             @if (isCoverageInsidePlantation()) {
-              <span class="status-ok">Cobertura valida e dentro da plantacao.</span>
+              <span class="status-ok">Cobertura valida e dentro da plantação.</span>
             } @else if (isCoverageValid()) {
-              <span class="status-warn">Cobertura fora dos limites da plantacao.</span>
+              <span class="status-warn">Cobertura fora dos limites da plantação.</span>
             } @else {
               <span class="status-warn">Defina ao menos 3 vertices para formar um poligono.</span>
             }

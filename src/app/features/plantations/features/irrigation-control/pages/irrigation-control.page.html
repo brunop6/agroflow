@@ -1,14 +1,14 @@
 <section class="dashboard-page app-form-shell" aria-labelledby="map-title">
   <div class="container stack-lg">
     <header class="stack-sm">
-      <h1 id="map-title">Controle de irrigacao por cobertura</h1>
+      <h1 id="map-title">Controle de irrigação por cobertura</h1>
 
       @if (plantation(); as plantation) {
         <p class="text-muted">
-          {{ plantation.name }} · {{ irrigations().length }} sistema(s) de irrigacao cadastrado(s)
+          {{ plantation.name }} · {{ irrigations().length }} sistema(s) de irrigação cadastrado(s)
         </p>
       } @else {
-        <p class="text-muted">Carregue uma plantacao para iniciar o controle de irrigacao.</p>
+        <p class="text-muted">Carregue uma plantação para iniciar o controle de irrigação.</p>
       }
 
       <div class="cluster">
@@ -32,7 +32,7 @@
 
     <div class="panel stack-md">
       @if (isContextLoading()) {
-        <p class="text-muted">Carregando dados da plantacao...</p>
+        <p class="text-muted">Carregando dados da plantação...</p>
       }
 
       <div class="map-controls">
@@ -72,13 +72,14 @@
           [disabled]="!canCalculate()"
           (click)="calculateIrrigationByCoverage()"
         >
-          Calcular irrigacao
+          Calcular irrigação
         </button>
       </div>
 
       <app-map-selector
         [vertices]="vertices()"
         [referenceVertices]="plantation()?.boundaryPoints ?? []"
+        [irrigationPolygons]="irrigationPolygons()"
         [gridPoints]="gridPoints()"
         [focusBounds]="null"
         [focusCoordinate]="null"
@@ -98,14 +99,14 @@
         </p>
       </div>
 
-      <div class="surface-card stack-sm" aria-label="Cobertura por sistema de irrigacao">
-        <h2>Validacao de cobertura</h2>
+      <div class="surface-card stack-sm" aria-label="Cobertura por sistema de irrigação">
+        <h2>Validação de cobertura</h2>
 
         @if (!hasIrrigationSystems()) {
-          <p class="text-muted">Nenhum sistema de irrigacao cadastrado para esta plantacao.</p>
+          <p class="text-muted">Nenhum sistema de irrigação cadastrado para esta plantação.</p>
         } @else {
           <p class="text-muted">
-            Cada sistema precisa conter pelo menos um ponto da grade dentro do seu poligono para liberar a extracao.
+            Cada sistema precisa conter pelo menos um ponto da grade dentro do seu poligono para liberar a extração.
           </p>
 
           <ul class="coverage-list">
@@ -164,8 +165,8 @@
       }
 
       @if (calculationResults().length > 0) {
-        <div class="surface-card stack-sm" aria-label="Resultados de irrigacao por sistema">
-          <h2>Resultados de irrigacao</h2>
+        <div class="surface-card stack-sm" aria-label="Resultados de irrigação por sistema">
+          <h2>Resultados de irrigação</h2>
           <p class="text-muted">Calculo baseado na media do primeiro dia extraido por sistema.</p>
 
           <div class="weather-results__table-wrapper">
@@ -173,24 +174,44 @@
               <thead>
                 <tr>
                   <th scope="col">Sistema</th>
-                  <th scope="col">Area coberta (m²)</th>
+                  <th scope="col">
+                    Area coberta
+                    <button
+                      class="info-icon"
+                      type="button"
+                      aria-label="Abrir explicação de conversão de area"
+                      (click)="openInfoModal('area')"
+                    >
+                      i
+                    </button>
+                  </th>
                   <th scope="col">ETo</th>
                   <th scope="col">Kc ajustado</th>
                   <th scope="col">Chuva efetiva (mm)</th>
                   <th scope="col">Necessidade (mm)</th>
-                  <th scope="col">Necessidade (L)</th>
+                  <th scope="col">
+                    Necessidade de agua
+                    <button
+                      class="info-icon"
+                      type="button"
+                      aria-label="Abrir explicação de conversão de volume"
+                      (click)="openInfoModal('volume')"
+                    >
+                      i
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 @for (result of calculationResults(); track trackCalculationResult($index, result)) {
                   <tr>
                     <td>{{ result.irrigationType }}</td>
-                    <td>{{ result.coveredAreaM2 }}</td>
+                    <td>{{ formatArea(result.coveredAreaM2) }}</td>
                     <td>{{ result.eto }}</td>
                     <td>{{ result.adjustedKc }}</td>
                     <td>{{ result.effectiveRainMm }}</td>
                     <td>{{ result.irrigationNeedsMm }}</td>
-                    <td>{{ result.irrigationNeedsLiters }}</td>
+                    <td>{{ formatVolume(result.irrigationNeedsLiters) }}</td>
                   </tr>
                 }
               </tbody>
@@ -199,18 +220,63 @@
 
           <div class="totals-grid">
             <div>
-              <h3>Area irrigada total</h3>
-              <p>{{ calculationTotals().totalCoveredAreaM2 }} m²</p>
+              <h3>
+                Area irrigada total
+                <button
+                  class="info-icon"
+                  type="button"
+                  aria-label="Abrir explicação de conversão de area"
+                  (click)="openInfoModal('area')"
+                >
+                  i
+                </button>
+              </h3>
+              <p>{{ formatArea(calculationTotals().totalCoveredAreaM2) }}</p>
             </div>
             <div>
               <h3>Necessidade total</h3>
               <p>{{ calculationTotals().totalIrrigationNeedsMm }} mm</p>
             </div>
             <div>
-              <h3>Volume total</h3>
-              <p>{{ calculationTotals().totalIrrigationNeedsLiters }} L</p>
+              <h3>
+                Volume total
+                <button
+                  class="info-icon"
+                  type="button"
+                  aria-label="Abrir explicação de conversão de volume"
+                  (click)="openInfoModal('volume')"
+                >
+                  i
+                </button>
+              </h3>
+              <p>{{ formatVolume(calculationTotals().totalIrrigationNeedsLiters) }}</p>
             </div>
           </div>
+        </div>
+      }
+
+      @if (unitInfoModal(); as modal) {
+        <div class="info-modal-backdrop" (click)="closeInfoModal()">
+          <section
+            class="info-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="unit-info-modal-title"
+            (click)="$event.stopPropagation()"
+          >
+            <header class="info-modal__header">
+              <h3 id="unit-info-modal-title">{{ modal.title }}</h3>
+              <button
+                class="info-modal__close"
+                type="button"
+                aria-label="Fechar modal de explicação"
+                (click)="closeInfoModal()"
+              >
+                ×
+              </button>
+            </header>
+            <p>{{ modal.description }}</p>
+          </section>
         </div>
       }
     </div>

@@ -95,10 +95,10 @@
         </article>
 
         <article class="panel stack-md">
-          <h2>Tipos de irrigacao presentes</h2>
+          <h2>Tipos de irrigação presentes</h2>
 
           @if (irrigationTypeSummary().length === 0) {
-            <p class="text-muted">Nenhum sistema de irrigacao cadastrado.</p>
+            <p class="text-muted">Nenhum sistema de irrigação cadastrado.</p>
           } @else {
             <ul class="overview-irrigation-type-list">
               @for (item of irrigationTypeSummary(); track trackIrrigationType($index, item)) {
@@ -112,7 +112,7 @@
 
           <h3>Sistemas mapeados</h3>
           @if (irrigations().length === 0) {
-            <p class="text-muted">Sem coberturas de irrigacao para exibir no mapa.</p>
+            <p class="text-muted">Sem coberturas de irrigação para exibir no mapa.</p>
           } @else {
             <ul class="overview-irrigation-list">
               @for (irrigation of irrigations(); track trackIrrigationById($index, irrigation)) {

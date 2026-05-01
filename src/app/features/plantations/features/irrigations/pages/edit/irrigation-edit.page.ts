@@ -57,7 +57,7 @@ export class IrrigationEditPage {
     const irrigationId = this.route.snapshot.paramMap.get('irrigationId');
 
     if (!plantationId || !irrigationId) {
-      this.errorMessage.set('Parametros de rota invalidos para edicao de irrigacao.');
+      this.errorMessage.set('Parametros de rota invalidos para edição de irrigação.');
       return;
     }
 
@@ -72,7 +72,7 @@ export class IrrigationEditPage {
     this.plantationService.getPlantationById(plantationId).subscribe({
       next: (plantation) => {
         if (!plantation) {
-          this.errorMessage.set('Plantacao nao encontrada.');
+          this.errorMessage.set('Plantação nao encontrada.');
           this.isLoading.set(false);
           return;
         }
@@ -85,7 +85,7 @@ export class IrrigationEditPage {
           next: (irrigation) => {
             this.isLoading.set(false);
             if (!irrigation) {
-              this.errorMessage.set('Sistema de irrigacao nao encontrado.');
+              this.errorMessage.set('Sistema de irrigação nao encontrado.');
               return;
             }
 
@@ -99,15 +99,15 @@ export class IrrigationEditPage {
             );
           },
           error: (error) => {
-            console.error('Erro ao carregar irrigacao:', error);
-            this.errorMessage.set('Nao foi possivel carregar o sistema de irrigacao.');
+            console.error('Erro ao carregar irrigação:', error);
+            this.errorMessage.set('Nao foi possivel carregar o sistema de irrigação.');
             this.isLoading.set(false);
           },
         });
       },
       error: (error) => {
-        console.error('Erro ao carregar plantacao:', error);
-        this.errorMessage.set('Nao foi possivel carregar a area da plantacao.');
+        console.error('Erro ao carregar plantação:', error);
+        this.errorMessage.set('Nao foi possivel carregar a area da plantação.');
         this.isLoading.set(false);
       },
     });
@@ -125,7 +125,7 @@ export class IrrigationEditPage {
   updateIrrigation(): void {
     if (this.form.invalid || !this.isCoverageInsidePlantation()) {
       this.errorMessage.set(
-        'Selecione um tipo, informe a vazao e mantenha a cobertura totalmente dentro da plantacao.'
+        'Selecione um tipo, informe a vazao e mantenha a cobertura totalmente dentro da plantação.'
       );
       return;
     }
@@ -133,7 +133,7 @@ export class IrrigationEditPage {
     const plantationId = this.plantationId();
     const irrigationId = this.irrigationId();
     if (!plantationId || !irrigationId) {
-      this.errorMessage.set('Parametros de rota invalidos para edicao de irrigacao.');
+      this.errorMessage.set('Parametros de rota invalidos para edição de irrigação.');
       return;
     }
 
@@ -155,8 +155,8 @@ export class IrrigationEditPage {
         this.router.navigate(['/plantations', plantationId, 'irrigations']);
       },
       error: (error) => {
-        console.error('Erro ao atualizar irrigacao:', error);
-        this.errorMessage.set('Nao foi possivel atualizar o sistema de irrigacao.');
+        console.error('Erro ao atualizar irrigação:', error);
+        this.errorMessage.set('Nao foi possivel atualizar o sistema de irrigação.');
         this.isSaving.set(false);
       },
     });

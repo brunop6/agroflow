@@ -54,7 +54,7 @@ export class IrrigationCreatePage {
   constructor() {
     const plantationId = this.route.snapshot.paramMap.get('plantationId');
     if (!plantationId) {
-      this.errorMessage.set('Plantacao nao informada na rota.');
+      this.errorMessage.set('Plantação nao informada na rota.');
       return;
     }
 
@@ -69,7 +69,7 @@ export class IrrigationCreatePage {
       next: (plantation) => {
         this.isLoadingPlantation.set(false);
         if (!plantation) {
-          this.errorMessage.set('Plantacao nao encontrada.');
+          this.errorMessage.set('Plantação nao encontrada.');
           return;
         }
 
@@ -78,8 +78,8 @@ export class IrrigationCreatePage {
         );
       },
       error: (error) => {
-        console.error('Erro ao carregar plantacao:', error);
-        this.errorMessage.set('Nao foi possivel carregar a area da plantacao.');
+        console.error('Erro ao carregar plantação:', error);
+        this.errorMessage.set('Nao foi possivel carregar a area da plantação.');
         this.isLoadingPlantation.set(false);
       },
     });
@@ -97,14 +97,14 @@ export class IrrigationCreatePage {
   createIrrigation(): void {
     if (this.form.invalid || !this.isCoverageInsidePlantation()) {
       this.errorMessage.set(
-        'Selecione um tipo, informe a vazao e desenhe uma cobertura totalmente dentro da plantacao.'
+        'Selecione um tipo, informe a vazao e desenhe uma cobertura totalmente dentro da plantação.'
       );
       return;
     }
 
     const plantationId = this.plantationId();
     if (!plantationId) {
-      this.errorMessage.set('Plantacao nao informada na rota.');
+      this.errorMessage.set('Plantação nao informada na rota.');
       return;
     }
 
@@ -126,8 +126,8 @@ export class IrrigationCreatePage {
         this.router.navigate(['/plantations', plantationId, 'irrigations']);
       },
       error: (error) => {
-        console.error('Erro ao criar irrigacao:', error);
-        this.errorMessage.set('Nao foi possivel salvar o sistema de irrigacao.');
+        console.error('Erro ao criar irrigação:', error);
+        this.errorMessage.set('Nao foi possivel salvar o sistema de irrigação.');
         this.isSaving.set(false);
       },
     });

@@ -84,7 +84,7 @@ export class PlantationOverviewPage implements OnInit {
           if (!plantationId) {
             this.plantationId.set(null);
             this.plantation.set(null);
-            this.errorMessage.set('Plantacao nao informada na rota.');
+            this.errorMessage.set('Plantação nao informada na rota.');
             return EMPTY;
           }
 
@@ -108,7 +108,7 @@ export class PlantationOverviewPage implements OnInit {
           }
 
           if (!result.plantation) {
-            this.errorMessage.set('Plantacao nao encontrada.');
+            this.errorMessage.set('Plantação nao encontrada.');
             this.isLoading.set(false);
             return;
           }
@@ -118,8 +118,8 @@ export class PlantationOverviewPage implements OnInit {
           this.isLoading.set(false);
         },
         error: (error: unknown) => {
-          console.error('Erro ao carregar overview da plantacao:', error);
-          this.errorMessage.set('Nao foi possivel carregar a visao geral da plantacao.');
+          console.error('Erro ao carregar overview da plantação:', error);
+          this.errorMessage.set('Nao foi possivel carregar a visao geral da plantação.');
           this.isLoading.set(false);
         },
       });

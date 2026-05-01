@@ -140,7 +140,7 @@ export class PlantationIrrigationService {
         });
       }),
       catchError((error) => {
-        console.error('Erro ao obter irrigacao:', error);
+        console.error('Erro ao obter irrigação:', error);
         return throwError(() => error);
       })
     );
@@ -187,7 +187,7 @@ export class PlantationIrrigationService {
           this.isLoading.set(false);
         }),
         catchError((error) => {
-          console.error('Erro ao criar irrigacao:', error);
+          console.error('Erro ao criar irrigação:', error);
           this.isLoading.set(false);
           return throwError(() => error);
         })
@@ -245,7 +245,7 @@ export class PlantationIrrigationService {
           return updated;
         }),
         catchError((error) => {
-          console.error('Erro ao atualizar irrigacao:', error);
+          console.error('Erro ao atualizar irrigação:', error);
           this.isLoading.set(false);
           return throwError(() => error);
         })
@@ -277,7 +277,7 @@ export class PlantationIrrigationService {
           this.isLoading.set(false);
         }),
         catchError((error) => {
-          console.error('Erro ao deletar irrigacao:', error);
+          console.error('Erro ao deletar irrigação:', error);
           this.isLoading.set(false);
           return throwError(() => error);
         })

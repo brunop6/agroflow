@@ -49,7 +49,7 @@ export class IrrigationListPage implements OnInit {
           if (!plantationId) {
             this.plantationId.set(null);
             this.plantation.set(null);
-            this.errorMessage.set('Plantacao nao informada na rota.');
+            this.errorMessage.set('Plantação nao informada na rota.');
             return EMPTY;
           }
 
@@ -73,7 +73,7 @@ export class IrrigationListPage implements OnInit {
           }
 
           if (!result.plantation) {
-            this.errorMessage.set('Plantacao nao encontrada.');
+            this.errorMessage.set('Plantação nao encontrada.');
             this.isLoadingPlantation.set(false);
             return;
           }
@@ -82,8 +82,8 @@ export class IrrigationListPage implements OnInit {
           this.isLoadingPlantation.set(false);
         },
         error: (error) => {
-          console.error('Erro ao carregar irrigacoes da plantacao:', error);
-          this.errorMessage.set('Nao foi possivel carregar as irrigacoes desta plantacao.');
+          console.error('Erro ao carregar irrigacoes da plantação:', error);
+          this.errorMessage.set('Nao foi possivel carregar as irrigacoes desta plantação.');
           this.isLoadingPlantation.set(false);
         },
       });
@@ -113,14 +113,14 @@ export class IrrigationListPage implements OnInit {
       return;
     }
 
-    if (!confirm('Tem certeza que deseja deletar este sistema de irrigacao?')) {
+    if (!confirm('Tem certeza que deseja deletar este sistema de irrigação?')) {
       return;
     }
 
     this.plantationIrrigationService.deleteIrrigation(plantationId, irrigationId).subscribe({
       error: (error) => {
-        console.error('Erro ao deletar irrigacao:', error);
-        this.errorMessage.set('Nao foi possivel deletar o sistema de irrigacao.');
+        console.error('Erro ao deletar irrigação:', error);
+        this.errorMessage.set('Nao foi possivel deletar o sistema de irrigação.');
       },
     });
   }

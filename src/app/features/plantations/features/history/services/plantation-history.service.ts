@@ -38,7 +38,7 @@ export class PlantationHistoryService {
     ).pipe(
       map((docRef) => docRef.id),
       catchError((error) => {
-        console.error('Erro ao salvar historico de irrigacao:', error);
+        console.error('Erro ao salvar historico de irrigação:', error);
         return throwError(() => error);
       })
     );
