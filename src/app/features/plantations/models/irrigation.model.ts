@@ -46,11 +46,13 @@ export interface IrrigationCoveragePointMapping {
 export interface IrrigationCalculationResult {
   irrigationId: string;
   irrigationType: IrrigationType;
+  flowRate: number;
   coveredAreaM2: number;
   averageRainMm: number;
   effectiveRainMm: number;
   irrigationNeedsMm: number;
   irrigationNeedsLiters: number;
+  irrigationActiveMinutes: number;
   eto: number;
   adjustedKc: number;
 }

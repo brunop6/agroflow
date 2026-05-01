@@ -252,6 +252,36 @@
               <p>{{ formatVolume(calculationTotals().totalIrrigationNeedsLiters) }}</p>
             </div>
           </div>
+
+          <div class="results-subsection stack-sm" aria-label="Tempo de operação por sistema">
+            <h3>Tempo de operação por sistema</h3>
+            <p class="text-muted">
+              Tempo estimado para liberar o volume calculado em cada sistema, considerando a vazão cadastrada.
+            </p>
+
+            <div class="weather-results__table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Sistema</th>
+                    <th scope="col">Vazão</th>
+                    <th scope="col">Volume necessário</th>
+                    <th scope="col">Tempo ativo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (result of calculationResults(); track trackCalculationResult($index, result)) {
+                    <tr>
+                      <td>{{ result.irrigationType }}</td>
+                      <td>{{ result.flowRate }} L/h</td>
+                      <td>{{ formatVolume(result.irrigationNeedsLiters) }}</td>
+                      <td>{{ formatOperationTime(result.irrigationActiveMinutes) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       }
 

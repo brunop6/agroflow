@@ -446,15 +446,19 @@ export class IrrigationControlPage implements OnInit {
         irrigationNeedsMm,
         coveredAreaM2
       );
+      const irrigationActiveMinutes =
+        irrigation.flowRate > 0 ? (irrigationNeedsLiters / irrigation.flowRate) * 60 : 0;
 
       results.push({
         irrigationId: irrigation.id,
         irrigationType: irrigation.irrigationType,
+        flowRate: irrigation.flowRate,
         coveredAreaM2: this.roundToTwo(coveredAreaM2),
         averageRainMm: this.roundToTwo(aggregated.averageRainMm),
         effectiveRainMm: this.roundToTwo(effectiveRainMm),
         irrigationNeedsMm: this.roundToTwo(irrigationNeedsMm),
         irrigationNeedsLiters: this.roundToTwo(irrigationNeedsLiters),
+        irrigationActiveMinutes: this.roundToTwo(irrigationActiveMinutes),
         eto: this.roundToTwo(eto),
         adjustedKc: this.roundToTwo(adjustedKc),
       });
@@ -511,6 +515,26 @@ export class IrrigationControlPage implements OnInit {
 
   formatVolume(value: number): string {
     return this.volumeUnitPipe.transform(value);
+  }
+
+  formatOperationTime(minutes: number): string {
+    if (!Number.isFinite(minutes) || minutes <= 0) {
+      return '-';
+    }
+
+    const roundedMinutes = Math.round(minutes);
+    const hours = Math.floor(roundedMinutes / 60);
+    const remainingMinutes = roundedMinutes % 60;
+
+    if (hours === 0) {
+      return `${roundedMinutes} min`;
+    }
+
+    if (remainingMinutes === 0) {
+      return `${hours} h`;
+    }
+
+    return `${hours} h ${remainingMinutes} min`;
   }
 
   openInfoModal(type: 'area' | 'volume'): void {
