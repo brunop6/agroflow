@@ -1,0 +1,72 @@
+<div class="history-page">
+  <section class="filters">
+    @if (errorMessage(); as error) {
+      <p class="history-message history-message--error" role="alert">{{ error }}</p>
+    }
+
+    @if (isLoading()) {
+      <p class="history-message" aria-live="polite">Carregando dados históricos...</p>
+    }
+
+    <div class="filter-row">
+      <div>
+        <label>Plantações</label>
+        <div class="plantation-list">
+          @for (p of plantationsArray(); track p.id) {
+            <label>
+              <input type="checkbox" [checked]="selectedPlantationIds().includes(p.id)" (change)="onPlantationToggle(p.id)" />
+              {{ p.name }}
+            </label>
+          }
+        </div>
+      </div>
+
+      <div>
+        <label>Intervalo de datas</label>
+        <div>
+          <input type="date" [value]="(dateRange().start | date:'yyyy-MM-dd')" (change)="onStartDateInput($event)" />
+          <input type="date" [value]="(dateRange().end | date:'yyyy-MM-dd')" (change)="onEndDateInput($event)" />
+        </div>
+      </div>
+
+      <div>
+        <label>Agregação</label>
+        <select [value]="aggregationLevel()" (change)="onAggregationLevelChange($any($event.target).value)">
+          <option value="daily">Diário</option>
+          <option value="weekly">Semanal</option>
+          <option value="monthly">Mensal</option>
+        </select>
+      </div>
+
+      <div class="actions">
+        <button (click)="loadHistoricalData()" [disabled]="isLoading()">Carregar dados</button>
+      </div>
+    </div>
+
+    @if (!selectedPlantationIds().length) {
+      <p class="history-message">Nenhuma plantação selecionada.</p>
+    }
+  </section>
+
+  <section class="summary-cards">
+    <div>Total Bruto (mm): {{ totalGrossNeeds() }}</div>
+    <div>Total Efetivo (mm): {{ totalEffectiveNeeds() }}</div>
+  </section>
+
+  @if (hasResults()) {
+    <section class="charts">
+      <hf-line-chart [data]="chartData()"></hf-line-chart>
+      <hf-bar-chart [data]="chartData()"></hf-bar-chart>
+      <hf-pie-chart [data]="irrigationTypeMetrics()"></hf-pie-chart>
+    </section>
+
+    <section class="table">
+      <hf-history-table [records]="aggregatedData()"></hf-history-table>
+    </section>
+  } @else {
+    <section class="history-empty-state" aria-live="polite">
+      <p>Os dados históricos ainda não foram carregados.</p>
+      <p>Clique em <strong>Carregar dados</strong> para consultar o intervalo selecionado.</p>
+    </section>
+  }
+</div>

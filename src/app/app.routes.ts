@@ -32,6 +32,11 @@ export const routes: Routes = [
 			import('./features/plantations/plantations.routes').then((module) => module.PLANTATIONS_ROUTES),
 	},
 	{
+		path: 'history',
+		canActivate: [authGuard],
+		loadComponent: () => import('./features/history/pages/history/history.page').then((m) => m.HistoryPage),
+	},
+	{
 		path: 'map',
 		pathMatch: 'full',
 		redirectTo: 'plantations',

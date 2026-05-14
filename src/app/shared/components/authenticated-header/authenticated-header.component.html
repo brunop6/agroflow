@@ -11,6 +11,12 @@
       <span class="brand-wordmark">Agro<span>flow</span></span>
     </a>
 
+    <nav class="authenticated-header__nav" aria-label="Principal navigation">
+      <a routerLink="/dashboard" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a routerLink="/plantations" routerLinkActive="is-active">Plantações</a>
+      <a routerLink="/history" routerLinkActive="is-active">Histórico</a>
+    </nav>
+
     @if (currentUserData(); as user) {
       <a class="authenticated-header__profile" routerLink="/profile" aria-label="Acessar perfil do usuário">
         @if (user.avatarUrl) {

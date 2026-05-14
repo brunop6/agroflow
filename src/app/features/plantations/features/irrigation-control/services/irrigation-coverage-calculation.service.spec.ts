@@ -167,11 +167,13 @@ describe('IrrigationCoverageCalculationService', () => {
       {
         irrigationId: 'ir-1',
         irrigationType: 'Gotejamento superficial',
+        flowRate: 10,
         coveredAreaM2: 100,
         averageRainMm: 2,
         effectiveRainMm: 1.5,
         irrigationNeedsMm: 3,
         irrigationNeedsLiters: 300,
+        irrigationActiveMinutes: 30,
         eto: 4,
         adjustedKc: 1,
       },

@@ -1,0 +1,69 @@
+.history-page {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.filters {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 6px;
+}
+
+.history-message {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.history-message--error {
+  color: #b42318;
+}
+
+.history-empty-state {
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px dashed var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-text-secondary);
+}
+
+.charts {
+  min-height: 300px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: start;
+}
+
+.plantation-list {
+  max-height: 200px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-cards {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 800px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-row {
+    flex-direction: column;
+  }
+}
