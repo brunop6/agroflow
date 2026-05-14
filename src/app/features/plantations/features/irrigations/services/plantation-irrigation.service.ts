@@ -36,7 +36,7 @@ export class PlantationIrrigationService {
   private getIrrigationsCollection(plantationId: string) {
     const userId = this.auth.currentUser?.uid;
     if (!userId) {
-      throw new Error('Usuario nao autenticado. Nao e possivel acessar irrigacoes.');
+      throw new Error('Usuario nao autenticado. Nao e possivel acessar irrigações.');
     }
 
     return collection(this.firestore, 'users', userId, 'plantations', plantationId, 'irrigations');
@@ -86,7 +86,7 @@ export class PlantationIrrigationService {
         return irrigations;
       }),
       catchError((error) => {
-        console.error('Erro ao carregar irrigacoes:', error);
+        console.error('Erro ao carregar irrigações:', error);
         this.irrigationsCache.update((cache) => ({
           ...cache,
           [plantationId]: [],

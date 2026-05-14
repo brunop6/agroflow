@@ -5,9 +5,14 @@ import {
   Timestamp,
   addDoc,
   collection,
+  query,
+  where,
+  getDocs,
+  updateDoc,
+  doc,
 } from '@angular/fire/firestore';
 import { Observable, from, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { CreateHistoryRecordInput } from '../../../models/history.model';
 
 @Injectable({
@@ -23,24 +28,65 @@ export class PlantationHistoryService {
       return throwError(() => new Error('Usuario nao autenticado.'));
     }
 
-    const historyCollection = collection(this.firestore, 'users', uid, 'history');
-    const now = Timestamp.now();
+    return from(this.findTodayRecordId(uid, input.plantationId, input.date)).pipe(
+      switchMap((existingDocId) => {
+        const historyCollection = collection(this.firestore, 'users', uid, 'history');
+        const now = Timestamp.now();
+        const dataToSave = {
+          uid,
+          plantationId: input.plantationId,
+          date: Timestamp.fromDate(input.date),
+          data: input.data,
+          updatedAt: now,
+        };
 
-    return from(
-      addDoc(historyCollection, {
-        uid,
-        plantationId: input.plantationId,
-        date: Timestamp.fromDate(input.date),
-        data: input.data,
-        createdAt: now,
-        updatedAt: now,
-      })
-    ).pipe(
-      map((docRef) => docRef.id),
+        if (existingDocId) {
+          // Atualizar documento existente
+          const docRef = doc(this.firestore, 'users', uid, 'history', existingDocId);
+          return from(updateDoc(docRef, dataToSave)).pipe(map(() => existingDocId));
+        } else {
+          // Criar novo documento
+          return from(
+            addDoc(historyCollection, {
+              ...dataToSave,
+              createdAt: now,
+            })
+          ).pipe(map((docRef) => docRef.id));
+        }
+      }),
       catchError((error) => {
         console.error('Erro ao salvar historico de irrigação:', error);
         return throwError(() => error);
       })
     );
+  }
+
+  private async findTodayRecordId(
+    uid: string,
+    plantationId: string,
+    date: Date
+  ): Promise<string | null> {
+    try {
+      // Calcular início e fim do dia
+      const startOfDay = new Date(date);
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const endOfDay = new Date(date);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      const historyCollection = collection(this.firestore, 'users', uid, 'history');
+      const q = query(
+        historyCollection,
+        where('plantationId', '==', plantationId),
+        where('date', '>=', Timestamp.fromDate(startOfDay)),
+        where('date', '<=', Timestamp.fromDate(endOfDay))
+      );
+
+      const snapshot = await getDocs(q);
+      return snapshot.empty ? null : snapshot.docs[0].id;
+    } catch (error) {
+      console.error('Erro ao buscar registro do dia:', error);
+      return null;
+    }
   }
 }

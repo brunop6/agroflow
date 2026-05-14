@@ -82,8 +82,8 @@ export class IrrigationListPage implements OnInit {
           this.isLoadingPlantation.set(false);
         },
         error: (error) => {
-          console.error('Erro ao carregar irrigacoes da plantação:', error);
-          this.errorMessage.set('Nao foi possivel carregar as irrigacoes desta plantação.');
+          console.error('Erro ao carregar irrigações da plantação:', error);
+          this.errorMessage.set('Nao foi possivel carregar as irrigações desta plantação.');
           this.isLoadingPlantation.set(false);
         },
       });
