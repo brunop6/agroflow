@@ -1,8 +1,8 @@
 import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgChartsModule } from 'ng2-charts';
-import { ChartConfiguration, ChartType } from 'chart.js';
-import { IrrigationTypeMetrics } from '../../models/aggregated-history.model';
+import { ChartConfiguration } from 'chart.js';
+import { HistoryPieModel } from '../../models/aggregated-history.model';
 
 @Component({
   selector: 'hf-pie-chart',
@@ -13,15 +13,23 @@ import { IrrigationTypeMetrics } from '../../models/aggregated-history.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PieChartComponent {
-  @Input() data: IrrigationTypeMetrics[] = [];
+  @Input() data: HistoryPieModel = { labels: [], values: [], colors: [] };
 
-  type: ChartType = 'doughnut';
-  options: ChartConfiguration['options'] = { responsive: true } as any;
+  type: 'doughnut' = 'doughnut';
+  options: ChartConfiguration<'doughnut'>['options'] = { responsive: true, cutout: '58%' };
 
   get chartData() {
     return {
-      labels: this.data.map((d) => d.irrigationType),
-      datasets: [{ data: this.data.map((d) => d.totalNeeds), label: 'Necessidade por tipo de irrigação' }],
-    } as ChartConfiguration['data'];
+      labels: this.data.labels,
+      datasets: [
+        {
+          type: 'doughnut',
+          data: this.data.values,
+          backgroundColor: this.data.colors,
+          borderColor: this.data.colors,
+          borderWidth: 1,
+        },
+      ],
+    } as ChartConfiguration<'doughnut'>['data'];
   }
 }

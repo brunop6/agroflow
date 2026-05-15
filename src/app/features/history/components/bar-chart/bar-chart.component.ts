@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgChartsModule } from 'ng2-charts';
 import { ChartConfiguration, ChartType } from 'chart.js';
-import { ChartDataPoint } from '../../models/aggregated-history.model';
+import { HistoryChartModel } from '../../models/aggregated-history.model';
 
 @Component({
   selector: 'hf-bar-chart',
@@ -13,15 +13,29 @@ import { ChartDataPoint } from '../../models/aggregated-history.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BarChartComponent {
-  @Input() data: ChartDataPoint[] = [];
+  @Input() data: HistoryChartModel = { labels: [], datasets: [] };
 
   type: ChartType = 'bar';
   options: ChartConfiguration['options'] = { responsive: true } as any;
 
   get chartData() {
     return {
-      labels: this.data.map((d) => d.label),
-      datasets: [{ data: this.data.map((d) => d.grossNeeds), label: 'Necessidade Bruta (mm)' }],
+      labels: this.data.labels,
+      datasets: this.data.datasets.map((dataset) => ({
+        type: dataset.type,
+        data: dataset.data,
+        label: dataset.label,
+        backgroundColor: dataset.backgroundColor,
+        borderColor: dataset.borderColor,
+        borderWidth: dataset.borderWidth ?? 2,
+        yAxisID: dataset.yAxisID,
+        stack: dataset.stack,
+        order: dataset.order,
+        fill: dataset.fill,
+        tension: dataset.tension,
+        pointRadius: dataset.pointRadius,
+        pointHoverRadius: dataset.pointHoverRadius,
+      })),
     } as ChartConfiguration['data'];
   }
 }
