@@ -20,6 +20,27 @@ service cloud.firestore {
         && (value == '' || value.matches('^https://.*'));
     }
 
+    // Validadores para plantações
+    function isValidPlantationName(value) {
+      return value is string && value.size() >= 3 && value.size() <= 120;
+    }
+
+    function isValidBoundaryPoints(value) {
+      return value is list && value.size() >= 3;
+    }
+
+    function isValidPlantationNumericFields() {
+      return request.resource.data.baseKc is number
+        && request.resource.data.maxHeight is number
+        && request.resource.data.minMoisture is int
+        && request.resource.data.maxMoisture is int
+        && request.resource.data.minMoisture >= 0
+        && request.resource.data.minMoisture <= 100
+        && request.resource.data.maxMoisture >= 0
+        && request.resource.data.maxMoisture <= 100
+        && request.resource.data.maxMoisture >= request.resource.data.minMoisture;
+    }
+
     function hasRequiredCreateFields() {
       return request.resource.data.keys().hasAll([
         'email',
@@ -75,12 +96,261 @@ service cloud.firestore {
         && request.resource.data.updatedAt > resource.data.updatedAt;
     }
 
+    function hasRequiredPlantationCreateFields() {
+      return request.resource.data.keys().hasAll([
+        'name',
+        'boundaryPoints',
+        'baseKc',
+        'maxHeight',
+        'minMoisture',
+        'maxMoisture',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedPlantationCreateFields() {
+      return request.resource.data.keys().hasOnly([
+        'name',
+        'boundaryPoints',
+        'baseKc',
+        'maxHeight',
+        'minMoisture',
+        'maxMoisture',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidPlantationCreate() {
+      return hasRequiredPlantationCreateFields()
+        && hasOnlyAllowedPlantationCreateFields()
+        && isValidPlantationName(request.resource.data.name)
+        && isValidBoundaryPoints(request.resource.data.boundaryPoints)
+        && isValidPlantationNumericFields()
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+    }
+
+    function hasOnlyAllowedPlantationUpdateFields() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'name',
+        'boundaryPoints',
+        'baseKc',
+        'maxHeight',
+        'minMoisture',
+        'maxMoisture',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidPlantationUpdate() {
+      return hasOnlyAllowedPlantationUpdateFields()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidPlantationName(request.resource.data.name)
+        && isValidBoundaryPoints(request.resource.data.boundaryPoints)
+        && isValidPlantationNumericFields()
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+
+    function isValidIrrigationType(value) {
+      return value is string && (
+        value == 'Bacias em nível'
+        || value == 'Sulcos'
+        || value == 'Pulso (Surge flow)'
+        || value == 'Faixas'
+        || value == 'Sulcos corrugados'
+        || value == 'Linear move'
+        || value == 'Pivô central de baixa pressão'
+        || value == 'Aspersão fixa'
+        || value == 'Pivô central de alta pressão'
+        || value == 'Aspersão portátil'
+        || value == 'Alto propulsão'
+        || value == 'Gotejamento superficial'
+        || value == 'Gotejamento enterrado'
+        || value == 'Microaspersão'
+        || value == 'Chuva'
+        || value == 'Chuva intensa'
+      );
+    }
+
+    function isValidCoveragePoints(value) {
+      return value is list && value.size() >= 3;
+    }
+
+    function isValidIrrigationNumericFields() {
+      return request.resource.data.flowRate is number
+        && request.resource.data.flowRate > 0;
+    }
+
+    function hasRequiredIrrigationCreateFields() {
+      return request.resource.data.keys().hasAll([
+        'irrigationType',
+        'coveragePoints',
+        'flowRate',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedIrrigationCreateFields() {
+      return request.resource.data.keys().hasOnly([
+        'irrigationType',
+        'coveragePoints',
+        'flowRate',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidIrrigationCreate() {
+      return hasRequiredIrrigationCreateFields()
+        && hasOnlyAllowedIrrigationCreateFields()
+        && isValidIrrigationType(request.resource.data.irrigationType)
+        && isValidCoveragePoints(request.resource.data.coveragePoints)
+        && isValidIrrigationNumericFields()
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+    }
+
+    function hasOnlyAllowedIrrigationUpdateFields() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'irrigationType',
+        'coveragePoints',
+        'flowRate',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidIrrigationUpdate() {
+      return hasOnlyAllowedIrrigationUpdateFields()
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidIrrigationType(request.resource.data.irrigationType)
+        && isValidCoveragePoints(request.resource.data.coveragePoints)
+        && isValidIrrigationNumericFields()
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+
+    function isValidHistoryDataEntry(entry) {
+      return entry is map
+        && entry.keys().hasOnly(['irrigationId', 'irrigationNeeds', 'effectiveRain'])
+        && entry.keys().hasAll(['irrigationId', 'irrigationNeeds', 'effectiveRain'])
+        && entry.irrigationId is string
+        && entry.irrigationId.size() > 0
+        && entry.irrigationNeeds is number
+        && entry.effectiveRain is number;
+    }
+
+    function hasRequiredHistoryCreateFields() {
+      return request.resource.data.keys().hasAll([
+        'uid',
+        'plantationId',
+        'date',
+        'data',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedHistoryCreateFields() {
+      return request.resource.data.keys().hasOnly([
+        'uid',
+        'plantationId',
+        'date',
+        'data',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidHistoryCreate(userId) {
+      return hasRequiredHistoryCreateFields()
+        && hasOnlyAllowedHistoryCreateFields()
+        && request.resource.data.uid == userId
+        && request.resource.data.plantationId is string
+        && request.resource.data.plantationId.size() > 0
+        && request.resource.data.date is timestamp
+        && request.resource.data.data is list
+        && request.resource.data.data.size() > 0
+        && request.resource.data.data.size() <= 100
+        && isValidHistoryDataEntry(request.resource.data.data[0])
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+    }
+
+    function hasOnlyAllowedHistoryUpdateFields() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'updatedAt'
+      ]);
+    }
+
+    function isValidHistoryUpdate() {
+      return hasOnlyAllowedHistoryUpdateFields()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.plantationId == resource.data.plantationId
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.data == resource.data.data
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
       allow create: if isOwner(userId) && isValidUserCreate();
       allow update: if isOwner(userId) && isValidUserUpdate();
       allow delete: if false;
+
+      // Plantações do usuário (subcoleção)
+      match /plantations/{plantationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPlantationCreate();
+        allow update: if isOwner(userId) && isValidPlantationUpdate();
+        allow delete: if isOwner(userId);
+
+        match /irrigations/{irrigationId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidIrrigationCreate();
+          allow update: if isOwner(userId) && isValidIrrigationUpdate();
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      match /history/{historyId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHistoryCreate(userId);
+        allow update: if isOwner(userId) && isValidHistoryUpdate();
+        allow delete: if isOwner(userId);
+      }
+    }
+     
+    match /sensor/{sensorMAC} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId) 
+                    && !exists(/databases/$(database)/documents/sensor/$(sensorMAC));
+      allow update: if isOwner(resource.data.userId) 
+                    && isOwner(request.resource.data.userId);
+    }
+
+    match /sensor_data/{dataId} {
+      allow create: if 
+        get(/databases/$(database)/documents/sensor/$(request.resource.data.sensorId)).data.parentCentralId == request.resource.data.centralId;
+      allow read: if request.auth != null && 
+        get(/databases/$(database)/documents/sensor/$(resource.data.sensorId)).data.userId == request.auth.uid;
+    }
+
+    match /commands/{cmdId} {
+      allow read, update: if request.auth != null;
+      allow create: if isOwner(request.resource.data.userId);
     }
 
     match /{document=**} {
