@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.overview-map__toolbar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.overview-map__canvas {
+  width: 100%;
+  height: clamp(20rem, 55vh, 38rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-card);
+}

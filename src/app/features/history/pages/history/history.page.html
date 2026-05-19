@@ -1,0 +1,153 @@
+<div class="history-page">
+  <header class="history-header">
+    <div class="history-header__copy">
+      <p class="history-header__eyebrow">Histórico de irrigação</p>
+      <h1 class="history-header__title">Leitura operacional dos dados por visualização</h1>
+      <p class="history-header__description">
+        Compare consumo geral, leitura objetiva da plantação e o detalhamento por sistema com base no intervalo selecionado.
+      </p>
+    </div>
+
+    <nav class="history-tabs" role="tablist" aria-label="Tipos de visualização">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          class="history-tabs__tab"
+          [class.history-tabs__tab--active]="activeView() === tab.id"
+          [attr.aria-selected]="activeView() === tab.id"
+          role="tab"
+          (click)="setActiveView(tab.id)"
+        >
+          <span class="history-tabs__tab-label">{{ tab.label }}</span>
+          <span class="history-tabs__tab-description">{{ tab.description }}</span>
+        </button>
+      }
+    </nav>
+  </header>
+
+  <section class="history-toolbar" aria-label="Configurações de consulta">
+    <div class="history-toolbar__block">
+      <label class="history-toolbar__label" for="history-start-date">Intervalo de datas</label>
+      <div class="history-toolbar__date-grid">
+        <input
+          id="history-start-date"
+          type="date"
+          class="history-toolbar__date-input"
+          [value]="dateRange().start | date:'yyyy-MM-dd'"
+          (change)="onStartDateInput($event)"
+        />
+        <input
+          id="history-end-date"
+          type="date"
+          class="history-toolbar__date-input"
+          [value]="dateRange().end | date:'yyyy-MM-dd'"
+          (change)="onEndDateInput($event)"
+        />
+      </div>
+      <p class="history-toolbar__hint">O período máximo varia conforme a visualização selecionada.</p>
+    </div>
+
+    <div class="history-toolbar__block">
+      <label class="history-toolbar__label" for="history-aggregation">Nível de agregação</label>
+      <select id="history-aggregation" class="history-toolbar__select" [value]="aggregationLevel()" disabled>
+        @for (option of aggregationOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+      <p class="history-toolbar__hint">Semanal e mensal serão adicionados em uma etapa posterior.</p>
+    </div>
+
+    <div class="history-toolbar__actions">
+      <button type="button" class="history-toolbar__button" (click)="loadHistoricalData()" [disabled]="isLoading()">
+        Carregar dados
+      </button>
+    </div>
+  </section>
+
+  <section class="history-layout">
+    <aside class="history-sidebar">
+      <div class="history-sidebar__header">
+        <p class="history-sidebar__eyebrow">Plantações</p>
+        <h2 class="history-sidebar__title">{{ selectionModeLabel() }}</h2>
+        <p class="history-sidebar__description">
+          @if (isOverviewView()) {
+            Selecione uma ou mais plantações para compor a visão geral.
+          } @else if (isObjectiveView()) {
+            A visão objetiva aceita apenas uma plantação.
+          } @else {
+            A visão detalhada também trabalha com uma única plantação.
+          }
+        </p>
+      </div>
+
+      <div class="history-sidebar__content">
+        @if (plantationsArray().length === 0) {
+          <p class="history-empty-message">Nenhuma plantação cadastrada.</p>
+        } @else {
+          <ul class="history-plantations">
+            @for (plantation of plantationsArray(); track plantation.id) {
+              <li>
+                <label class="history-plantation" [class.history-plantation--active]="selectedPlantationIds().includes(plantation.id)">
+                  <input
+                    class="history-plantation__input"
+                    [type]="isOverviewView() ? 'checkbox' : 'radio'"
+                    name="history-plantation-selection"
+                    [checked]="selectedPlantationIds().includes(plantation.id)"
+                    (change)="onPlantationToggle(plantation.id)"
+                  />
+                  <span class="history-plantation__copy">
+                    <span class="history-plantation__name">{{ plantation.name }}</span>
+                    <span class="history-plantation__meta">{{ plantation.baseKc }} | U {{ plantation.minMoisture }}%-{{ plantation.maxMoisture }}%</span>
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="history-sidebar__footer">
+        <p class="history-sidebar__footer-label">Seleção atual</p>
+        <strong class="history-sidebar__footer-value">{{ selectedPlantationLabel() }}</strong>
+      </div>
+    </aside>
+
+    <main class="history-content">
+      @if (errorMessage(); as error) {
+        <p class="history-alert history-alert--error" role="alert">{{ error }}</p>
+      }
+
+      @if (isLoading()) {
+        <p class="history-alert" aria-live="polite">Carregando dados históricos...</p>
+      }
+
+      @if (currentViewData(); as view) {
+        <section class="history-summary-grid">
+          @for (card of view.summaryCards; track trackSummaryCard($index, card)) {
+            <article class="history-summary-card">
+              <span class="history-summary-card__label">{{ card.label }}</span>
+              <strong class="history-summary-card__value">{{ card.value }}</strong>
+            </article>
+          }
+        </section>
+
+        <section class="history-visualization-grid" [attr.data-mode]="view.mode">
+          <hf-history-mixed-chart [title]="view.title" [description]="view.subtitle" [chartModel]="view.chart" />
+
+          @if (view.pie; as pie) {
+            <hf-history-pie
+              [title]="view.mode === 'overview' ? 'Comparativo por plantação' : 'Comparativo por sistema'"
+              [description]="view.subtitle"
+              [chartModel]="pie"
+            />
+          }
+        </section>
+      } @else {
+        <section class="history-empty-state" aria-live="polite">
+          <p class="history-empty-state__title">Nenhum dado carregado ainda.</p>
+          <p class="history-empty-state__description">Selecione as plantações, ajuste o intervalo e clique em Carregar dados.</p>
+        </section>
+      }
+    </main>
+  </section>
+</div>

@@ -1,0 +1,11 @@
+.authenticated-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.authenticated-layout__main {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--gradient-hero);
+}

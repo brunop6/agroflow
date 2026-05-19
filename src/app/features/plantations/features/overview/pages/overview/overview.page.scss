@@ -1,0 +1,72 @@
+.overview-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-md);
+
+  @media (max-width: 64rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.overview-legend__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--spacing-2xs);
+}
+
+.overview-legend__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  display: inline-block;
+  margin-right: var(--spacing-2xs);
+}
+
+.overview-legend__dot--plantation {
+  background: #4caf50;
+}
+
+.overview-legend__dot--irrigation {
+  background: #3b82f6;
+}
+
+.overview-legend__dot--sensor {
+  background: #ef4444;
+}
+
+.overview-legend__dot--temporal {
+  background: #f97316;
+}
+
+.overview-params-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+
+  @media (max-width: 48rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.overview-irrigation-type-list,
+.overview-irrigation-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--spacing-2xs);
+}
+
+.overview-irrigation-type-list li,
+.overview-irrigation-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-2xs) var(--spacing-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.65);
+}

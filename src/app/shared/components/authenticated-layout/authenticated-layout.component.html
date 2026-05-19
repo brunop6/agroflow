@@ -1,0 +1,10 @@
+@if (isAuthenticated()) {
+  <div class="authenticated-layout">
+    <app-authenticated-header />
+    <main class="authenticated-layout__main">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}

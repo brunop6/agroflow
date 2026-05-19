@@ -1,0 +1,314 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="map-title">
+  <div class="container stack-lg">
+    <header class="stack-sm">
+      <h1 id="map-title">Controle de irrigação por cobertura</h1>
+
+      @if (plantation(); as plantation) {
+        <p class="text-muted">
+          {{ plantation.name }} · {{ irrigations().length }} sistema(s) de irrigação cadastrado(s)
+        </p>
+      } @else {
+        <p class="text-muted">Carregue uma plantação para iniciar o controle de irrigação.</p>
+      }
+
+      <div class="cluster">
+        @if (plantationId(); as plantationId) {
+          <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'overview']">
+            Voltar para overview
+          </a>
+          <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'irrigations']">
+            Gerenciar irrigações
+          </a>
+        }
+        <a class="btn btn-outline" [routerLink]="['/plantations', 'list']">Lista de plantações</a>
+      </div>
+    </header>
+
+    @if (contextErrorMessage(); as contextError) {
+      <div class="alert alert-error" role="alert">
+        <p>{{ contextError }}</p>
+      </div>
+    }
+
+    <div class="panel stack-md">
+      @if (isContextLoading()) {
+        <p class="text-muted">Carregando dados da plantação...</p>
+      }
+
+      <div class="map-controls">
+        <label class="stack-2xs" for="gridStepKm">
+          <span>Passo da grade (km)</span>
+          <input
+            id="gridStepKm"
+            type="number"
+            min="0.1"
+            max="20"
+            step="0.1"
+            [value]="gridStepKm()"
+            (input)="onGridStepKmChanged($event)"
+          />
+        </label>
+
+        <label class="stack-2xs" for="maxPoints">
+          <span>Maximo de pontos</span>
+          <input
+            id="maxPoints"
+            type="number"
+            min="1"
+            max="200"
+            step="1"
+            [value]="maxPoints()"
+            (input)="onMaxPointsChanged($event)"
+          />
+        </label>
+
+        <button class="btn btn-outline" type="button" (click)="generateGridPoints()">Gerar grade</button>
+        <button class="btn btn-primary" type="button" [disabled]="isLoading()" (click)="fetchWeatherData()">
+          Extrair dados temporais
+        </button>
+        <button
+          class="btn btn-primary"
+          type="button"
+          [disabled]="!canCalculate()"
+          (click)="calculateIrrigationByCoverage()"
+        >
+          Calcular irrigação
+        </button>
+      </div>
+
+      <app-map-selector
+        [vertices]="vertices()"
+        [referenceVertices]="plantation()?.boundaryPoints ?? []"
+        [irrigationPolygons]="irrigationPolygons()"
+        [gridPoints]="gridPoints()"
+        [focusBounds]="null"
+        [focusCoordinate]="null"
+        (vertexAdded)="onVertexAdded($event)"
+        (clearRequested)="onClearPolygon()"
+      />
+
+      <div class="map-status stack-sm" aria-live="polite">
+        @if (feedbackMessage(); as feedback) {
+          <p class="text-muted">{{ feedback }}</p>
+        }
+
+        <p>Vertices: <strong>{{ vertices().length }}</strong></p>
+        <p>Pontos internos: <strong>{{ gridPoints().length }}</strong></p>
+        <p class="text-muted">
+          Os pontos em laranja no mapa serao requisitados na API ao clicar em "Extrair dados temporais".
+        </p>
+      </div>
+
+      <div class="surface-card stack-sm" aria-label="Cobertura por sistema de irrigação">
+        <h2>Validação de cobertura</h2>
+
+        @if (!hasIrrigationSystems()) {
+          <p class="text-muted">Nenhum sistema de irrigação cadastrado para esta plantação.</p>
+        } @else {
+          <p class="text-muted">
+            Cada sistema precisa conter pelo menos um ponto da grade dentro do seu poligono para liberar a extração.
+          </p>
+
+          <ul class="coverage-list">
+            @for (mapping of coverageByIrrigation(); track trackCoverageByIrrigation($index, mapping)) {
+              <li>
+                <span>{{ mapping.irrigationType }}</span>
+                <strong>{{ mapping.pointIds.length }} ponto(s)</strong>
+              </li>
+            }
+          </ul>
+
+          @if (systemsWithoutCoverage().length > 0) {
+            <div class="alert alert-warning" role="status">
+              <p>
+                Sistemas sem cobertura:
+                {{ systemsWithoutCoverage().map((item) => item.irrigationType).join(', ') }}
+              </p>
+            </div>
+          }
+        }
+      </div>
+
+      @if (weatherByPoint().length > 0) {
+        <div class="surface-card stack-sm weather-results" aria-label="Resumo dos dados temporais por ponto">
+          <h2>Resultado da consulta temporal</h2>
+          <p class="text-muted">
+            Total: {{ weatherSummary().total }} | Sucesso: {{ weatherSummary().success }} | Falhas:
+            {{ weatherSummary().failed }}
+          </p>
+
+          <div class="weather-results__table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Ponto</th>
+                  <th scope="col">Latitude</th>
+                  <th scope="col">Longitude</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Chuva dia 1 (mm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (result of weatherByPoint(); track result.id) {
+                  <tr>
+                    <td>{{ result.id }}</td>
+                    <td>{{ result.lat }}</td>
+                    <td>{{ result.lon }}</td>
+                    <td>{{ result.status }}</td>
+                    <td>{{ firstDayRain(result) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      @if (calculationResults().length > 0) {
+        <div class="surface-card stack-sm" aria-label="Resultados de irrigação por sistema">
+          <h2>Resultados de irrigação</h2>
+          <p class="text-muted">Calculo baseado na media do primeiro dia extraido por sistema.</p>
+
+          <div class="weather-results__table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Sistema</th>
+                  <th scope="col">
+                    Area coberta
+                    <button
+                      class="info-icon"
+                      type="button"
+                      aria-label="Abrir explicação de conversão de area"
+                      (click)="openInfoModal('area')"
+                    >
+                      i
+                    </button>
+                  </th>
+                  <th scope="col">ETo</th>
+                  <th scope="col">Kc ajustado</th>
+                  <th scope="col">Chuva efetiva (mm)</th>
+                  <th scope="col">Necessidade (mm)</th>
+                  <th scope="col">
+                    Necessidade de agua
+                    <button
+                      class="info-icon"
+                      type="button"
+                      aria-label="Abrir explicação de conversão de volume"
+                      (click)="openInfoModal('volume')"
+                    >
+                      i
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (result of calculationResults(); track trackCalculationResult($index, result)) {
+                  <tr>
+                    <td>{{ result.irrigationType }}</td>
+                    <td>{{ formatArea(result.coveredAreaM2) }}</td>
+                    <td>{{ result.eto }}</td>
+                    <td>{{ result.adjustedKc }}</td>
+                    <td>{{ result.effectiveRainMm }}</td>
+                    <td>{{ result.irrigationNeedsMm }}</td>
+                    <td>{{ formatVolume(result.irrigationNeedsLiters) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="totals-grid">
+            <div>
+              <h3>
+                Area irrigada total
+                <button
+                  class="info-icon"
+                  type="button"
+                  aria-label="Abrir explicação de conversão de area"
+                  (click)="openInfoModal('area')"
+                >
+                  i
+                </button>
+              </h3>
+              <p>{{ formatArea(calculationTotals().totalCoveredAreaM2) }}</p>
+            </div>
+            <div>
+              <h3>Necessidade total</h3>
+              <p>{{ calculationTotals().totalIrrigationNeedsMm }} mm</p>
+            </div>
+            <div>
+              <h3>
+                Volume total
+                <button
+                  class="info-icon"
+                  type="button"
+                  aria-label="Abrir explicação de conversão de volume"
+                  (click)="openInfoModal('volume')"
+                >
+                  i
+                </button>
+              </h3>
+              <p>{{ formatVolume(calculationTotals().totalIrrigationNeedsLiters) }}</p>
+            </div>
+          </div>
+
+          <div class="results-subsection stack-sm" aria-label="Tempo de operação por sistema">
+            <h3>Tempo de operação por sistema</h3>
+            <p class="text-muted">
+              Tempo estimado para liberar o volume calculado em cada sistema, considerando a vazão cadastrada.
+            </p>
+
+            <div class="weather-results__table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Sistema</th>
+                    <th scope="col">Vazão</th>
+                    <th scope="col">Volume necessário</th>
+                    <th scope="col">Tempo ativo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (result of calculationResults(); track trackCalculationResult($index, result)) {
+                    <tr>
+                      <td>{{ result.irrigationType }}</td>
+                      <td>{{ result.flowRate }} L/h</td>
+                      <td>{{ formatVolume(result.irrigationNeedsLiters) }}</td>
+                      <td>{{ formatOperationTime(result.irrigationActiveMinutes) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (unitInfoModal(); as modal) {
+        <div class="info-modal-backdrop" (click)="closeInfoModal()">
+          <section
+            class="info-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="unit-info-modal-title"
+            (click)="$event.stopPropagation()"
+          >
+            <header class="info-modal__header">
+              <h3 id="unit-info-modal-title">{{ modal.title }}</h3>
+              <button
+                class="info-modal__close"
+                type="button"
+                aria-label="Fechar modal de explicação"
+                (click)="closeInfoModal()"
+              >
+                ×
+              </button>
+            </header>
+            <p>{{ modal.description }}</p>
+          </section>
+        </div>
+      }
+    </div>
+  </div>
+</section>

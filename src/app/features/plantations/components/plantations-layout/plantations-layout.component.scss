@@ -1,0 +1,21 @@
+.map-layout {
+  display: flex;
+  gap: 0;
+  min-height: calc(100vh - var(--header-height));
+}
+
+.map-layout__main {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--gradient-hero);
+}
+
+@media (max-width: 1024px) {
+  .map-layout {
+    flex-direction: column;
+  }
+
+  .map-layout__main {
+    min-height: auto;
+  }
+}

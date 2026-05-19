@@ -81,3 +81,18 @@ export interface WeatherState {
   location: LocationInterface | null;
   weatherData: WeatherInterface | null;
 }
+
+export interface WeatherPointRequest {
+  id?: string;
+  lat: number;
+  lon: number;
+}
+
+export interface WeatherPointResult {
+  id: string;
+  lat: number;
+  lon: number;
+  status: 'ready' | 'error';
+  weatherData: WeatherInterface | null;
+  errorMessage?: string;
+}

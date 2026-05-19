@@ -1,0 +1,130 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="plantation-overview-title">
+  <div class="container stack-lg">
+    <header class="stack-sm">
+      <h1 id="plantation-overview-title">Overview da plantação</h1>
+
+      @if (plantation(); as plantation) {
+        <p class="text-muted">
+          {{ plantation.name }} · {{ plantation.boundaryPoints.length }} vertices de area mapeada
+        </p>
+      }
+    </header>
+
+    @if (errorMessage(); as error) {
+      <div class="alert alert-error" role="alert">
+        <p>{{ error }}</p>
+      </div>
+    }
+
+    <div class="cluster">
+      @if (plantationId(); as plantationId) {
+        <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'edit']">
+          Editar plantação
+        </a>
+        <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'irrigations']">
+          Sistemas de irrigação
+        </a>
+        <a class="btn btn-primary" [routerLink]="['/plantations', plantationId, 'irrigation-control']">
+          Controle de irrigação
+        </a>
+      }
+      <a class="btn btn-outline" [routerLink]="['/plantations', 'list']">Voltar para lista</a>
+    </div>
+
+    @if (isLoading()) {
+      <div class="panel">
+        <p class="text-muted">Carregando dados da overview...</p>
+      </div>
+    } @else if (plantation(); as plantation) {
+      <div class="overview-grid">
+        <article class="panel stack-md">
+          <h2>Mapa consolidado</h2>
+
+          <app-overview-map
+            [plantationBoundary]="plantationBoundary()"
+            [irrigationPolygons]="irrigationPolygons()"
+            [sensorPoints]="sensorPoints()"
+            [temporalExtractionPoints]="temporalExtractionPoints()"
+          />
+
+          <section class="overview-legend stack-sm" aria-labelledby="overview-map-legend-title">
+            <h3 id="overview-map-legend-title">Legenda de camadas</h3>
+            <ul class="overview-legend__list">
+              <li><span class="overview-legend__dot overview-legend__dot--plantation" aria-hidden="true"></span> Área da plantação</li>
+              <li><span class="overview-legend__dot overview-legend__dot--irrigation" aria-hidden="true"></span> Cobertura de irrigação</li>
+              <li><span class="overview-legend__dot overview-legend__dot--sensor" aria-hidden="true"></span> Sensores (placeholder)</li>
+              <li><span class="overview-legend__dot overview-legend__dot--temporal" aria-hidden="true"></span> Pontos temporais (placeholder)</li>
+            </ul>
+          </section>
+        </article>
+
+        <article class="panel stack-md">
+          <h2>Parametros agronomicos</h2>
+
+          <div class="overview-params-grid">
+            <div class="surface-card stack-2xs">
+              <h3>Nome</h3>
+              <p>{{ plantation.name }}</p>
+            </div>
+
+            <div class="surface-card stack-2xs">
+              <h3>Kc base</h3>
+              <p>{{ plantation.baseKc }}</p>
+            </div>
+
+            <div class="surface-card stack-2xs">
+              <h3>Altura maxima</h3>
+              <p>{{ plantation.maxHeight }} m</p>
+            </div>
+
+            <div class="surface-card stack-2xs">
+              <h3>Umidade minima</h3>
+              <p>{{ plantation.minMoisture }}%</p>
+            </div>
+
+            <div class="surface-card stack-2xs">
+              <h3>Umidade maxima</h3>
+              <p>{{ plantation.maxMoisture }}%</p>
+            </div>
+
+            <div class="surface-card stack-2xs">
+              <h3>Atualizado em</h3>
+              <p>{{ plantation.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel stack-md">
+          <h2>Tipos de irrigação presentes</h2>
+
+          @if (irrigationTypeSummary().length === 0) {
+            <p class="text-muted">Nenhum sistema de irrigação cadastrado.</p>
+          } @else {
+            <ul class="overview-irrigation-type-list">
+              @for (item of irrigationTypeSummary(); track trackIrrigationType($index, item)) {
+                <li>
+                  <span>{{ item.type }}</span>
+                  <strong>{{ item.count }}</strong>
+                </li>
+              }
+            </ul>
+          }
+
+          <h3>Sistemas mapeados</h3>
+          @if (irrigations().length === 0) {
+            <p class="text-muted">Sem coberturas de irrigação para exibir no mapa.</p>
+          } @else {
+            <ul class="overview-irrigation-list">
+              @for (irrigation of irrigations(); track trackIrrigationById($index, irrigation)) {
+                <li>
+                  <span>{{ irrigation.irrigationType }}</span>
+                  <span class="text-muted">{{ irrigation.coveragePoints.length }} vertices · {{ irrigation.flowRate }} L/h</span>
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      </div>
+    }
+  </div>
+</section>

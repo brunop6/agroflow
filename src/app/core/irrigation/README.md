@@ -27,11 +27,11 @@ Retorna a eficiência média de um sistema de irrigação.
 
 **Retorna:** Eficiência em percentual (0-100)
 
-#### `calculateAdjustedKc(KcTabulado, u2, URmin, h): number`
+#### `calculateAdjustedKc(tabulatedKc, u2, URmin, h): number`
 Calcula o coeficiente de cultura ajustado.
 
 **Parâmetros:**
-- `KcTabulado` - Kc tabelado para a cultura
+- `tabulatedKc` - Kc tabelado para a cultura
 - `u2` - Velocidade do vento a 2m de altura (m/s)
 - `URmin` - Umidade relativa mínima (%)
 - `h` - Altura da cultura (m)
@@ -76,10 +76,9 @@ Limpa todos os dados e configurações.
 ### `IrrigationConfig`
 ```typescript
 {
-  Ef: number;                    // Eficiência do sistema
-  Efc: number[];                // Eficiências por fase
+  irrigationEfficiencyPercent: number; // Eficiência do sistema
   irrigationType: string;        // Tipo de irrigação
-  Kc: number;                   // Coeficiente de cultura
+  baseKc: number;               // Coeficiente de cultura base
   maxHeight: number;            // Altura máxima da cultura
   maxMoisture: number;          // Umidade máxima do solo
   minMoisture: number;          // Umidade mínima do solo
@@ -136,8 +135,8 @@ console.log(state.config.irrigationType);
 ```typescript
 this.irrigationService.updateConfig({
   irrigationType: 'Gotejamento',
-  Ef: 90,
-  Kc: 1.2,
+  irrigationEfficiencyPercent: 90,
+  baseKc: 1.2,
 });
 ```
 
