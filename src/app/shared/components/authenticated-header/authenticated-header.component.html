@@ -13,7 +13,8 @@
 
     <nav class="authenticated-header__nav" aria-label="Principal navigation">
       <a routerLink="/dashboard" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
-      <a routerLink="/plantations" routerLinkActive="is-active">Plantações</a>
+      <a routerLink="/plantations" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">Plantações</a>
+      <a routerLink="/plantations/sensors" routerLinkActive="is-active">Sensores</a>
       <a routerLink="/history" routerLinkActive="is-active">Histórico</a>
     </nav>
 

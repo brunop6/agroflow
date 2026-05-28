@@ -1,0 +1,141 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="sensors-title">
+    <div class="container stack-lg">
+        <header class="stack-sm">
+            <h1 id="sensors-title">Nós de Sensores Operacionais</h1>
+            <p class="text-muted">Total: {{ totalSensors() }} | Centrais: {{ totalCentrals() }} | Periféricos: {{ totalPeripherals() }}</p>
+        </header>
+
+        <div class="panel stack-md">
+            <button class="btn btn-primary" routerLink="create" style="width: fit-content;">+ Criar Novo Dispositivo</button>
+
+            <!-- Filtros -->
+            <div class="filters-grid">
+                <div class="form-group">
+                    <label for="filter-plant">Área Agrícola</label>
+                    <select id="filter-plant" class="form-control" [formControl]="plantationFilterControl">
+                        <option value="">Todas as áreas</option>
+                        @for (plant of availablePlantations(); track plant.id) {
+                            <option [value]="plant.id">{{ plant.name }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-search">Busca por nome ou MAC</label>
+                    <div class="search-input-wrapper">
+                        <input id="filter-search" type="text" class="form-control search-input"
+                            placeholder="Digite para filtrar..." [formControl]="searchFilterControl" />
+                        @if (searchFilterControl.value) {
+                            <button type="button" class="clear-search" (click)="clearSearch()">✕</button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (hasActiveFilters()) {
+                <div class="active-filters">
+                    <span class="active-filters__label">Filtros ativos:</span>
+                    @if (plantationFilterControl.value) {
+                        <span class="filter-badge">
+                            Área: {{ getPlantationName(plantationFilterControl.value) }}
+                            <button (click)="plantationFilterControl.setValue('')" class="filter-badge__remove">✕</button>
+                        </span>
+                    }
+                    @if (searchFilterControl.value) {
+                        <span class="filter-badge">
+                            Busca: "{{ searchFilterControl.value }}"
+                            <button (click)="clearSearch()" class="filter-badge__remove">✕</button>
+                        </span>
+                    }
+                    <span class="text-muted" style="margin-left: auto; font-size: 0.875rem;">{{ filteredCentrals().length }} central(is) encontrada(s)</span>
+                </div>
+            }
+
+            @if (isLoading()) {
+                <p class="text-muted">Carregando sensores...</p>
+            } @else if (allSensors().length === 0) {
+                <div class="alert stack-sm">
+                    <p>Nenhum hardware cadastrado.</p>
+                    <button class="btn btn-outline" routerLink="create" style="width: fit-content;">Criar primeiro dispositivo</button>
+                </div>
+            } @else if (filteredCentrals().length === 0) {
+                <div class="alert stack-sm">
+                    <p>Nenhum sensor encontrado com os filtros atuais.</p>
+                    <button class="btn btn-outline" (click)="clearAllFilters()" style="width: fit-content;">Limpar filtros</button>
+                </div>
+            } @else {
+                <div class="sensors-list stack-md">
+                    @for (central of filteredCentrals(); track central.id) {
+                        <div class="sensor-card">
+                            <div class="sensor-card__header">
+                                <button class="sensor-card__main-link" type="button" (click)="toggleCentral(central.id)">
+                                    <span class="expand-icon">{{ isCentralExpanded(central.id) ? '▼' : '▶' }}</span>
+                                    {{ central.name }}
+                                </button>
+                                <div class="sensor-card__badges">
+                                    <span class="badge badge-outline">{{ getPeripheralsCount(central.id) }} periférico(s)</span>
+                                    <span [class]="'badge ' + getStatusClass(central.isActive)">{{ getStatusText(central.isActive) }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="sensor-card__content stack-sm">
+                                <p class="text-muted">MAC: {{ central.macAddress }} | Área: {{ getPlantationName(central.plantationId) }}</p>
+                                <p class="text-muted">Última Interação: {{ central.lastInteraction | date:'dd/MM/yyyy HH:mm' }}</p>
+                            </div>
+
+                            <div class="sensor-card__actions">
+                                <button class="btn btn-outline" [routerLink]="[central.id, 'edit']">Editar Central</button>
+                            </div>
+
+                            <div class="peripherals-section" [class.collapsed]="!isCentralExpanded(central.id)">
+                                <h4 class="peripherals-title">Sensores Periféricos Conectados</h4>
+                                @if (getFilteredPeripheralsByCentral(central.id).length > 0) {
+                                    <div class="table-wrapper">
+                                        <table class="sensors-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Apelido</th>
+                                                    <th>MAC Address</th>
+                                                    <th>Área de Plantio</th>
+                                                    <th>Coordenadas</th>
+                                                    <th>Status</th>
+                                                    <th class="text-right">Ações</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @for (peripheral of getFilteredPeripheralsByCentral(central.id); track peripheral.id) {
+                                                    <tr [class.filtered-out]="isPeripheralFilteredOut(peripheral)">
+                                                        <td class="peripheral-name">{{ peripheral.name }}</td>
+                                                        <td class="mono-text">{{ peripheral.macAddress }}</td>
+                                                        <td>{{ getPlantationName(peripheral.plantationId) }}</td>
+                                                        <td class="mono-text">
+                                                            @if (peripheral.position && peripheral.position.length > 0) {
+                                                                {{ peripheral.position[0].lat | number:'1.6-6' }}, {{ peripheral.position[0].lon | number:'1.6-6' }}
+                                                            } @else {
+                                                                <span class="text-muted">—</span>
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            <span [class]="'badge ' + getStatusClass(peripheral.isActive)">
+                                                                {{ getStatusText(peripheral.isActive) }}
+                                                            </span>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <button class="btn btn-outline btn-sm" [routerLink]="[peripheral.id, 'edit']">Editar</button>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                } @else {
+                                    <p class="text-muted">Nenhum sensor periférico vinculado a esta central.</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
