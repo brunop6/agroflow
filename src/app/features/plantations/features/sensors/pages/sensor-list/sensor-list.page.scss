@@ -1,9 +1,7 @@
-@import '../../../../../../../styles.scss';
-
 .filters-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
 }
 
 .search-input-wrapper {
@@ -38,7 +36,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-sm);
+    gap: var(--spacing-xs);
     padding-top: var(--spacing-sm);
     border-top: 1px solid var(--color-border);
 }
@@ -74,15 +72,23 @@
     }
 }
 
+.filter-count {
+    margin-left: auto;
+    font-size: 0.8125rem;
+    color: var(--color-text-soft);
+}
+
+// ── Cards de sensor central ───────────────────────────────────────────────────
+
 .sensor-card {
-    padding: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--radius-lg);
     background: var(--gradient-surface);
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-card), var(--shadow-inset);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-sm);
+    gap: var(--spacing-xs);
 }
 
 .sensor-card__header {
@@ -90,11 +96,11 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--spacing-sm);
+    gap: var(--spacing-xs);
 }
 
 .sensor-card__main-link {
-    font-size: var(--font-size-h3);
+    font-size: 1.0625rem;
     color: var(--color-primary);
     background: transparent;
     border: 0;
@@ -120,7 +126,7 @@
 }
 
 .expand-icon {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--color-text-soft);
 }
 
@@ -131,34 +137,32 @@
 }
 
 .badge {
-    padding: 0.25rem 0.5rem;
+    padding: 0.2rem 0.5rem;
     border-radius: var(--radius-pill);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     border: 1px solid transparent;
 }
 
 .badge-outline {
-    border-color: var(--color-border);
-    color: var(--color-text-main);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-soft);
     background: transparent;
 }
 
 .badge.online {
-    background: rgba(34, 197, 94, 0.12);
+    background: rgba(34, 197, 94, 0.1);
     color: var(--color-success);
 }
 
 .badge.offline {
-    background: rgba(239, 68, 68, 0.12);
+    background: rgba(239, 68, 68, 0.1);
     color: var(--color-danger);
 }
 
 .sensor-card__actions {
     display: flex;
     gap: var(--spacing-xs);
-    margin-top: var(--spacing-xs);
-    flex-wrap: wrap;
 
     button, a {
         min-width: 8rem;
@@ -166,16 +170,18 @@
 
     @media (max-width: 768px) {
         flex-direction: column;
-        
+
         button, a {
             width: 100%;
         }
     }
 }
 
+// ── Periféricos ───────────────────────────────────────────────────────────────
+
 .peripherals-section {
-    margin-top: var(--spacing-md);
-    padding-top: var(--spacing-md);
+    margin-top: var(--spacing-xs);
+    padding-top: var(--spacing-sm);
     border-top: 1px solid var(--color-border);
     transition: all 300ms ease;
 
@@ -185,9 +191,12 @@
 }
 
 .peripherals-title {
-    font-size: 1rem;
-    color: var(--color-primary);
-    margin-bottom: var(--spacing-sm);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--spacing-xs);
 }
 
 .table-wrapper {
@@ -199,16 +208,16 @@
     border-collapse: collapse;
 
     th, td {
-        padding: var(--spacing-sm);
+        padding: 0.5rem 0.75rem;
         text-align: left;
         border-bottom: 1px solid var(--color-border);
         font-size: 0.875rem;
     }
 
     th {
-        font-weight: 600;
+        font-weight: 700;
         color: var(--color-text-soft);
-        font-size: 0.75rem;
+        font-size: 0.7rem;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }

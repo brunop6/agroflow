@@ -6,7 +6,7 @@
         </header>
 
         <div class="panel stack-md">
-            <button class="btn btn-primary" routerLink="create" style="width: fit-content;">+ Criar Novo Dispositivo</button>
+            <button class="btn btn-primary" routerLink="create">+ Criar Novo Dispositivo</button>
 
             <!-- Filtros -->
             <div class="filters-grid">
@@ -47,7 +47,7 @@
                             <button (click)="clearSearch()" class="filter-badge__remove">✕</button>
                         </span>
                     }
-                    <span class="text-muted" style="margin-left: auto; font-size: 0.875rem;">{{ filteredCentrals().length }} central(is) encontrada(s)</span>
+                    <span class="filter-count">{{ filteredCentrals().length }} central(is) encontrada(s)</span>
                 </div>
             }
 
@@ -56,12 +56,12 @@
             } @else if (allSensors().length === 0) {
                 <div class="alert stack-sm">
                     <p>Nenhum hardware cadastrado.</p>
-                    <button class="btn btn-outline" routerLink="create" style="width: fit-content;">Criar primeiro dispositivo</button>
+                    <button class="btn btn-outline" routerLink="create">Criar primeiro dispositivo</button>
                 </div>
             } @else if (filteredCentrals().length === 0) {
                 <div class="alert stack-sm">
                     <p>Nenhum sensor encontrado com os filtros atuais.</p>
-                    <button class="btn btn-outline" (click)="clearAllFilters()" style="width: fit-content;">Limpar filtros</button>
+                    <button class="btn btn-outline" (click)="clearAllFilters()">Limpar filtros</button>
                 </div>
             } @else {
                 <div class="sensors-list stack-md">

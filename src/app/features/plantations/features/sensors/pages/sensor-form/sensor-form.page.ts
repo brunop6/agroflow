@@ -4,18 +4,20 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription, firstValueFrom } from 'rxjs';
+import { Subscription, distinctUntilChanged, firstValueFrom } from 'rxjs';
 import { Auth } from '@angular/fire/auth';
 import {
   Firestore, collection, query, where, getCountFromServer,
   getDocs, doc, setDoc, Timestamp, updateDoc
 } from '@angular/fire/firestore';
 import { PlantationService } from '../../../../services/plantation.service';
+import { SensorMarkerMapComponent } from '../../../../../../shared/components/sensor-marker-map/sensor-marker-map.component';
+import { MapCoordinate } from '../../../../../../shared/components/map/map.models';
 
 @Component({
   selector: 'app-sensor-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, SensorMarkerMapComponent],
   templateUrl: './sensor-form.page.html',
   styleUrl: './sensor-form.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,18 +38,20 @@ export class SensorFormPage implements OnInit, OnDestroy {
   plantationId = signal<string | null>(null);
   sensorId = signal<string | null>(null);
   sensorCount = signal<number>(0);
-  isPeripheral = signal<boolean>(false); // Signal para controlar visibilidade dos campos
+  isPeripheral = signal<boolean>(false);
+  mapCoordinate = signal<MapCoordinate | null>(null);
 
-  // Signals para os dropdowns
   availablePlantations = signal<any[]>([]);
   centralSensors = signal<any[]>([]);
 
   private typeSubscription?: Subscription;
+  private coordSubscription?: Subscription;
   private authUnsubscribe?: () => void;
 
   ngOnInit(): void {
     this.initForm();
     this.setupDynamicValidation();
+    this.setupCoordSync();
 
     // Aguardar autenticação
     this.authUnsubscribe = this.firebaseAuth.onAuthStateChanged(async (user) => {
@@ -74,6 +78,31 @@ export class SensorFormPage implements OnInit, OnDestroy {
     });
 
     console.log('Formulário inicializado');
+  }
+
+  private setupCoordSync(): void {
+    const parseCoord = (): MapCoordinate | null => {
+      const lat = parseFloat(this.form.get('positionLat')?.value);
+      const lon = parseFloat(this.form.get('positionLon')?.value);
+      return isNaN(lat) || isNaN(lon) ? null : { lat, lon };
+    };
+
+    this.coordSubscription = this.form.valueChanges.pipe(
+      distinctUntilChanged((a, b) =>
+        a['positionLat'] === b['positionLat'] && a['positionLon'] === b['positionLon']
+      )
+    ).subscribe(() => {
+      this.mapCoordinate.set(parseCoord());
+    });
+  }
+
+  onMapCoordinateSelected(coord: MapCoordinate): void {
+    this.form.patchValue(
+      { positionLat: coord.lat, positionLon: coord.lon },
+      { emitEvent: false }
+    );
+    this.mapCoordinate.set(coord);
+    this.cdr.detectChanges();
   }
 
   private setupDynamicValidation(): void {
@@ -298,12 +327,8 @@ export class SensorFormPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    console.log('Destruindo componente...');
-    if (this.typeSubscription) {
-      this.typeSubscription.unsubscribe();
-    }
-    if (this.authUnsubscribe) {
-      this.authUnsubscribe();
-    }
+    this.typeSubscription?.unsubscribe();
+    this.coordSubscription?.unsubscribe();
+    this.authUnsubscribe?.();
   }
 }
