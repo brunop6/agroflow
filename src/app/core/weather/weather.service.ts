@@ -83,7 +83,7 @@ export class WeatherService {
               day.Ra = this.calculateRa(point.lat, day.dt * 1000);
             });
           }
-
+          console.log(`Dados do clima para ponto ${pointId}:`, weatherData);
           return {
             id: pointId,
             lat: point.lat,

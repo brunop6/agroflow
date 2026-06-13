@@ -8,6 +8,14 @@
   }
 }
 
+/* Reduz o espaçamento vertical interno (gap) apenas para painéis dentro da grid de overview
+   evitando impactar outras páginas que usem `stack-md` globalmente. */
+.overview-grid .panel.stack-md {
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+}
+
 .overview-legend__list {
   list-style: none;
   padding: 0;
@@ -44,6 +52,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-sm);
+
+  .surface-card {
+    padding: var(--spacing-sm);
+  }
 
   @media (max-width: 48rem) {
     grid-template-columns: 1fr;

@@ -1,0 +1,98 @@
+erDiagram
+  USERS {
+    avatarUrl       string
+    email           string      UK
+    phone           string
+    firstName       string
+    lastName        string
+    createdAt       timestamp
+    updatedAt       timestamp
+  }
+
+  PLANTATIONS {
+    baseKc double
+    boundaryPoints geopoint[]
+    createdAt timestamp
+    maxHeight double
+    maxMoisture int64
+    minMoisture int64
+    name string
+    updatedAt timestamp
+  }
+
+  SENSORS {
+    MACAddress      string      UK  "ID único do sensor"
+    type            boolean         "central ou periferico"
+    name            string          "Nome amigável"
+    plantationId    string      FK  "Nullable para centrais"
+    parentCentralId string      FK  "Se for periférico, ID da central"
+    position        geopoint[]      "Nullable para centrais"
+    isActive        boolean         "Status do sensor"
+    userId          string      FK  "Dono do sensor"
+    lastInteraction timestamp
+    createdAt       timestamp
+    updatedAt       timestamp
+  }
+
+  SENSORS_DATA {
+    sensorId        string      FK  "ID do sensor periférico"
+    centralId       string      FK  "ID do sensor central que enviou"
+    percentage      char            "0-100%"
+    battery         number          "Nível da bateria"
+    valveState      boolean         "Estado atual da válvula"
+    sentAt          timestamp       "Timestamp do sensor"
+    wasReceived     boolean         "Confirmação de recebimento"
+    receivedAt      timestamp       "Timestamp do recebimento"
+  }
+
+  COMMANDS {
+    sensorId        string      FK "Sensor de destino"
+    userId          string      FK "Quem enviou o comando"
+    commandType     string          "open_valve, close_valve, etc"
+    duration        number          "Duração em segundos"
+    status          string          "pending, sent, executed, failed"
+    sentAt          timestamp
+    executedAt      timestamp
+    createdAt       timestamp
+  }
+
+  IRRIGATIONS {
+    plantationId string FK
+    irrigationType string
+    coveragePoints geopoint[]
+    flowRate double
+    status string
+    createdAt timestamp
+    updatedAt timestamp
+  }
+
+  HISTORY {
+    uid string FK
+    plantationId string FK
+    data [] {
+      irrigationId string
+      irrigationNeeds double
+      effectiveRain double
+    }
+    date timestamp
+    createdAt timestamp
+    updatedAt timestamp
+  }
+
+  USERS ||--o{ PLANTATIONS : has	
+  PLANTATIONS ||--o{ IRRIGATIONS : has
+  HISTORY ||--o{ PLANTATIONS : summarizes
+  USERS ||--o{ HISTORY : has
+  %% Relacionamentos
+  USERS ||--o{ PLANTATIONS : "has"
+  USERS ||--o{ SENSORS : "register"
+  USERS ||--o{ HISTORY : "consultation"
+  USERS ||--o{ COMMANDS : "send"
+  
+  PLANTATIONS ||--o{ SENSORS : "monitored"
+  PLANTATIONS ||--o{ HISTORY : "history"
+  
+  SENSORS ||--o{ SENSORS_DATA : "generates"
+  SENSORS ||--o{ COMMANDS : "receive"
+  
+  SENSORS_DATA }o--|| SENSORS : "sent"

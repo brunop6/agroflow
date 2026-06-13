@@ -5,7 +5,7 @@
 
       @if (plantation(); as plantation) {
         <p class="text-muted">
-          {{ plantation.name }} · {{ plantation.boundaryPoints.length }} vertices de area mapeada
+          {{ plantation.name }} · {{ plantation.boundaryPoints.length }} vertices de área mapeada
         </p>
       }
     </header>
@@ -52,14 +52,14 @@
             <ul class="overview-legend__list">
               <li><span class="overview-legend__dot overview-legend__dot--plantation" aria-hidden="true"></span> Área da plantação</li>
               <li><span class="overview-legend__dot overview-legend__dot--irrigation" aria-hidden="true"></span> Cobertura de irrigação</li>
-              <li><span class="overview-legend__dot overview-legend__dot--sensor" aria-hidden="true"></span> Sensores (placeholder)</li>
-              <li><span class="overview-legend__dot overview-legend__dot--temporal" aria-hidden="true"></span> Pontos temporais (placeholder)</li>
+              <li><span class="overview-legend__dot overview-legend__dot--sensor" aria-hidden="true"></span> Sensores</li>
+              <li><span class="overview-legend__dot overview-legend__dot--temporal" aria-hidden="true"></span> Pontos temporais</li>
             </ul>
           </section>
         </article>
 
         <article class="panel stack-md">
-          <h2>Parametros agronomicos</h2>
+          <h2>Parâmetros agronômicos</h2>
 
           <div class="overview-params-grid">
             <div class="surface-card stack-2xs">
@@ -73,17 +73,17 @@
             </div>
 
             <div class="surface-card stack-2xs">
-              <h3>Altura maxima</h3>
+              <h3>Altura máxima</h3>
               <p>{{ plantation.maxHeight }} m</p>
             </div>
 
             <div class="surface-card stack-2xs">
-              <h3>Umidade minima</h3>
+              <h3>Umidade mínima</h3>
               <p>{{ plantation.minMoisture }}%</p>
             </div>
 
             <div class="surface-card stack-2xs">
-              <h3>Umidade maxima</h3>
+              <h3>Umidade máxima</h3>
               <p>{{ plantation.maxMoisture }}%</p>
             </div>
 
