@@ -870,10 +870,16 @@ textarea[aria-invalid='true'] {
     padding: 0.6rem 0;
   }
 }
-.topbar {
+/* A barra acompanha a rolagem em todas as telas. O sticky fica no host do
+   componente (app-topbar): no <header> interno ele não teria efeito, porque
+   o pai dele tem a mesma altura da barra. */
+app-topbar {
+  display: block;
   position: sticky;
   top: 0;
   z-index: 800;
+}
+.topbar {
   min-height: var(--topbar-h);
   display: flex;
   align-items: center;
@@ -1443,6 +1449,12 @@ textarea[aria-invalid='true'] {
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-strong);
   background: var(--mapa-fundo);
+  z-index: 0;
+}
+/* Todo mapa Leaflet fica numa camada própria: os controles (+/−, z-index 1000)
+   não passam por cima da barra de cima, que acompanha a rolagem. */
+.leaflet-container {
+  isolation: isolate;
   z-index: 0;
 }
 .legenda {
