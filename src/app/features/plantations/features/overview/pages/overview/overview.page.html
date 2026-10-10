@@ -27,6 +27,9 @@
         <a class="btn btn-primary" [routerLink]="['/plantations', plantationId, 'irrigation-control']">
           Controle de irrigação
         </a>
+        <button class="btn btn-outline" type="button" (click)="downloadReport()" [disabled]="isGeneratingReport()">
+          {{ isGeneratingReport() ? 'Gerando PDF...' : 'Baixar relatório PDF' }}
+        </button>
       }
       <a class="btn btn-outline" [routerLink]="['/plantations', 'list']">Voltar para lista</a>
     </div>

@@ -1,36 +1,4 @@
 :host {
   display: block;
   min-height: 100dvh;
-  position: relative;
-  isolation: isolate;
-}
-
-:host::before,
-:host::after {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  border-radius: 50%;
-  filter: blur(12px);
-  pointer-events: none;
-}
-
-:host::before {
-  top: -8rem;
-  right: -5rem;
-  width: 22rem;
-  height: 22rem;
-  background: rgba(42, 157, 143, 0.12);
-}
-
-:host::after {
-  left: -7rem;
-  bottom: -10rem;
-  width: 24rem;
-  height: 24rem;
-  background: rgba(168, 213, 186, 0.24);
-}
-
-:host-context(body) {
-  min-height: 100dvh;
 }

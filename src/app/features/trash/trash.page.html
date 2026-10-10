@@ -1,0 +1,41 @@
+@let itens = trash.itens();
+<div class="aviso tom-info">
+  <span class="ic" aria-hidden="true">info</span>
+  <div><strong>Nada é apagado de primeira.</strong>Tudo que você exclui vem para cá. "Restaurar" devolve o item exatamente como era.</div>
+</div>
+
+@if (trash.carregando() && !itens.length) {
+  <p class="mudo">Abrindo a lixeira…</p>
+} @else if (itens.length) {
+  <div class="secao-titulo">
+    <h2>{{ itens.length }} {{ itens.length === 1 ? 'item' : 'itens' }} na lixeira</h2>
+    <button class="btn btn-perigo-contorno btn-sm" type="button" (click)="esvaziar()">
+      <span class="ic" aria-hidden="true">delete_forever</span> Esvaziar lixeira
+    </button>
+  </div>
+  <div class="pilha-sm">
+    @for (x of itens; track x.tipo + x.id) {
+      <div class="item-lixo">
+        <span class="ic" aria-hidden="true">{{ icone[x.tipo] }}</span>
+        <div>
+          <b>{{ x.nome }}</b><br />
+          <span class="mudo pequeno">{{ x.detalhe }} · excluído {{ haQuanto(x.excluidoEm) }} ({{ x.excluidoEm | date: 'dd/MM' }} às {{ x.excluidoEm | date: 'HH:mm' }})</span>
+        </div>
+        <div class="linha-botoes">
+          <button class="btn btn-primario btn-sm" type="button" (click)="restaurar(x)">
+            <span class="ic" aria-hidden="true">restore_from_trash</span> Restaurar
+          </button>
+          <button class="btn btn-texto btn-sm" type="button" style="color: var(--perigo)" (click)="apagar(x)">
+            <span class="ic" aria-hidden="true">delete_forever</span> Excluir para sempre
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="card vazio">
+    <span class="ic" aria-hidden="true">delete</span>
+    <h3>A lixeira está vazia</h3>
+    <p>Quando você excluir algo, ele aparece aqui e pode ser restaurado.</p>
+  </div>
+}

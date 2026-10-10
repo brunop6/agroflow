@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Functions, httpsCallable } from '@angular/fire/functions';
 import { EMPTY, forkJoin } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 import { PlantationService } from '../../../../services/plantation.service';
@@ -30,11 +31,17 @@ export class PlantationOverviewPage implements OnInit {
   private readonly plantationService = inject(PlantationService);
   private readonly plantationIrrigationService = inject(PlantationIrrigationService);
   private readonly temporalStorageService = inject(IrrigationTemporalStorageService);
+  private readonly functions = inject(Functions);
+  private readonly callGenerateReport = httpsCallable<
+    { plantationId: string },
+    { fileName: string; pdfBase64: string }
+  >(this.functions, 'generatePlantationReport');
 
   readonly plantationId = signal<string | null>(null);
   readonly plantation = signal<Plantation | null>(null);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly isGeneratingReport = signal(false);
 
   readonly irrigations = computed(() => {
     const plantationId = this.plantationId();
@@ -123,6 +130,30 @@ export class PlantationOverviewPage implements OnInit {
           this.isLoading.set(false);
         },
       });
+  }
+
+  async downloadReport(): Promise<void> {
+    const plantationId = this.plantationId();
+    if (!plantationId || this.isGeneratingReport()) return;
+
+    this.isGeneratingReport.set(true);
+    try {
+      const res = await this.callGenerateReport({ plantationId });
+      const { fileName, pdfBase64 } = res.data;
+      const bytes = Uint8Array.from(atob(pdfBase64), (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Erro ao gerar relatório PDF:', error);
+      this.errorMessage.set('Não foi possível gerar o relatório em PDF agora.');
+    } finally {
+      this.isGeneratingReport.set(false);
+    }
   }
 
   trackIrrigationById(_: number, irrigation: PlantationIrrigation): string {

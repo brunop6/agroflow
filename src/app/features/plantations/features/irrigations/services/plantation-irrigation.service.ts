@@ -66,7 +66,7 @@ export class PlantationIrrigationService {
 
     return from(getDocs(query(irrigationsCollection))).pipe(
       map((snapshot) => {
-        const irrigations = snapshot.docs.map((item) => {
+        const irrigations = snapshot.docs.filter((item) => !item.data()['deletedAt']).map((item) => {
           const data = item.data();
           return {
             id: item.id,

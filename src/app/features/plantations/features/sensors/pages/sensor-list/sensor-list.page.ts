@@ -1,243 +1,133 @@
-import { Component, OnInit, inject, signal, computed, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Auth } from '@angular/fire/auth';
+import { Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
+import { firstValueFrom } from 'rxjs';
 import { PlantationService } from '../../../../services/plantation.service';
 import { Sensor } from '../../models/sensor.model';
-import { Auth } from '@angular/fire/auth';
-import { Firestore, collection, query, where, getDocs, getCountFromServer, doc, getDoc } from '@angular/fire/firestore';
-import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { TrashActionsService } from '../../../../../../core/trash/trash-actions.service';
+import { corLavoura, haQuanto } from '../../../../../../core/ui/paginas';
 
+/** Sem contato há mais que isto = "sem sinal" (mesmo critério dos avisos). */
+const HORAS_SEM_SINAL = 6;
+
+export interface StatusSensor {
+  tom: 'ok' | 'perigo' | 'neutro';
+  icone: string;
+  txt: string;
+}
+
+/** Sensores agrupados pela antena (central), com filtros e situação em texto claro. */
 @Component({
   selector: 'app-sensor-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, NgTemplateOutlet],
   templateUrl: './sensor-list.page.html',
-  styleUrl: './sensor-list.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SensorListPage implements OnInit, OnDestroy {
+export class SensorListPage implements OnInit {
   private readonly firestore = inject(Firestore);
   private readonly firebaseAuth = inject(Auth);
   private readonly plantationService = inject(PlantationService);
-  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly trash = inject(TrashActionsService);
 
-  // Filtros
-  plantationFilterControl = new FormControl('');
-  searchFilterControl = new FormControl('');
-  private destroy$ = new Subject<void>();
+  readonly haQuanto = haQuanto;
+  readonly cor = corLavoura;
 
-  // Estados
-  allSensors = signal<Sensor[]>([]);
-  centralSensors = signal<Sensor[]>([]);
-  peripheralSensors = signal<Sensor[]>([]);
-  isLoading = signal(false);
-  expandedCentrals = signal<Set<string>>(new Set());
-  plantationsMap = new Map<string, string>();
+  readonly allSensors = signal<Sensor[]>([]);
+  readonly isLoading = signal(false);
+  readonly filtro = signal<'todos' | 'atencao'>('todos');
+  readonly lavouraId = signal('');
+  readonly plantations = this.plantationService.plantations;
 
-  // Computed para filtros
-  filteredCentrals = computed(() => {
-    let centrals = this.centralSensors();
+  readonly centrais = computed(() => this.allSensors().filter((s) => s.type === 'central'));
+  readonly perifericos = computed(() => this.allSensors().filter((s) => s.type === 'periferico'));
+  readonly funcionando = computed(() => this.perifericos().filter((s) => this.status(s).tom === 'ok').length);
+  readonly atencao = computed(() => this.perifericos().filter((s) => this.precisa(s)).length);
 
-    // Filtro por plantação
-    const plantationId = this.plantationFilterControl.value;
-    if (plantationId) {
-      centrals = centrals.filter(central => central.plantationId === plantationId);
-    }
-
-    // Filtro por texto (nome ou MAC)
-    const searchTerm = this.searchFilterControl.value?.toLowerCase().trim();
-    if (searchTerm) {
-      centrals = centrals.filter(central =>
-        central.name.toLowerCase().includes(searchTerm) ||
-        central.macAddress.toLowerCase().includes(searchTerm)
-      );
-    }
-
-    return centrals;
-  });
-
-  filteredPeripherals = computed(() => {
-    let peripherals = this.peripheralSensors();
-
-    const plantationId = this.plantationFilterControl.value;
-    if (plantationId) {
-      peripherals = peripherals.filter(p => p.plantationId === plantationId);
-    }
-
-    const searchTerm = this.searchFilterControl.value?.toLowerCase().trim();
-    if (searchTerm) {
-      peripherals = peripherals.filter(p =>
-        p.name.toLowerCase().includes(searchTerm) ||
-        p.macAddress.toLowerCase().includes(searchTerm)
-      );
-    }
-
-    return peripherals;
-  });
-
-  totalSensors = computed(() => this.allSensors().length);
-  totalCentrals = computed(() => this.centralSensors().length);
-  totalPeripherals = computed(() => this.peripheralSensors().length);
-
-  // Propriedades para o template
-  availablePlantations = this.plantationService.plantations;
+  readonly grupos = computed(() =>
+    this.centrais().map((antena) => ({
+      antena,
+      total: this.perifericos().filter((p) => p.parentCentralId === antena.id).length,
+      sensores: this.perifericos().filter((p) => p.parentCentralId === antena.id && this.visivel(p)),
+    }))
+  );
+  readonly orfaos = computed(() =>
+    this.perifericos().filter((p) => !this.centrais().some((c) => c.id === p.parentCentralId) && this.visivel(p))
+  );
 
   ngOnInit(): void {
-    this.setupFilters();
     this.firebaseAuth.onAuthStateChanged(async (user) => {
-      if (user) {
-        await this.loadPlantationsMap();
-        await this.loadAllSensors(user.uid);
-        this.cdr.detectChanges();
-      }
+      if (!user) return;
+      await firstValueFrom(this.plantationService.loadUserPlantations()).catch(() => []);
+      await this.loadAllSensors(user.uid);
     });
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+  status(s: Sensor): StatusSensor {
+    if (!s.isActive) return { tom: 'neutro', icone: 'power_settings_new', txt: 'Desligado' };
+    if (Date.now() - s.lastInteraction.getTime() > HORAS_SEM_SINAL * 3600 * 1000)
+      return { tom: 'perigo', icone: 'signal_disconnected', txt: 'Sem sinal' };
+    return { tom: 'ok', icone: s.type === 'central' ? 'cell_tower' : 'check_circle', txt: 'Funcionando' };
   }
 
-  private setupFilters(): void {
-    this.searchFilterControl.valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.cdr.detectChanges();
-      });
+  precisa(s: Sensor): boolean {
+    return this.status(s).tom !== 'ok';
+  }
 
-    this.plantationFilterControl.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.cdr.detectChanges();
-      });
+  private visivel(s: Sensor): boolean {
+    return (this.filtro() === 'todos' || this.precisa(s)) && (!this.lavouraId() || s.plantationId === this.lavouraId());
+  }
+
+  getPlantationName(plantationId: string | null): string | null {
+    if (!plantationId) return null;
+    return this.plantations().find((p) => p.id === plantationId)?.name ?? null;
+  }
+
+  /** Vai para a lixeira (dá para desfazer). */
+  excluir(s: Sensor): void {
+    const filhos = this.perifericos().filter((p) => p.parentCentralId === s.id).length;
+    this.trash.excluir('sensor', s.id, s.name, {
+      consequencias:
+        s.type === 'central' && filhos
+          ? [{ icone: 'warning', texto: `${filhos} sensor(es) usam esta antena e vão ficar sem mandar dados.` }]
+          : [],
+      depois: () => {
+        const uid = this.firebaseAuth.currentUser?.uid;
+        if (uid) this.loadAllSensors(uid);
+      },
+    });
   }
 
   private async loadAllSensors(userId: string): Promise<void> {
     this.isLoading.set(true);
-
     try {
-      const sensorsRef = collection(this.firestore, 'sensor');
-      const q = query(sensorsRef, where('userId', '==', userId));
-      const querySnapshot = await getDocs(q);
-
-      const sensors: Sensor[] = querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          name: data['name'] || '',
-          macAddress: data['macAddress'] || '',
-          type: data['type'] === true ? 'central' : 'periferico',
-          plantationId: data['plantationId'] || null,
-          parentCentralId: data['parentCentralId'] || null,
-          position: data['position'] || [],
-          isActive: data['isActive'] ?? true,
-          userId: data['userId'] || '',
-          lastInteraction: data['lastInteraction']?.toDate() || new Date(),
-          createdAt: data['createdAt']?.toDate() || new Date(),
-          updatedAt: data['updatedAt']?.toDate() || new Date(),
-        } as Sensor;
-      });
-
-      this.allSensors.set(sensors);
-      this.centralSensors.set(sensors.filter(s => s.type === 'central'));
-      this.peripheralSensors.set(sensors.filter(s => s.type === 'periferico'));
-
-      // Auto-expandir centrais que têm periféricos
-      const expanded = new Set<string>();
-      for (const central of this.centralSensors()) {
-        if (this.getPeripheralsByCentralId(central.id).length > 0) {
-          expanded.add(central.id);
-        }
-      }
-      this.expandedCentrals.set(expanded);
+      const snap = await getDocs(query(collection(this.firestore, 'sensor'), where('userId', '==', userId)));
+      const sensors: Sensor[] = snap.docs
+        .filter((doc) => !doc.data()['deletedAt'])
+        .map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            name: data['name'] || '',
+            macAddress: data['macAddress'] || '',
+            type: data['type'] === true ? 'central' : 'periferico',
+            plantationId: data['plantationId'] || null,
+            parentCentralId: data['parentCentralId'] || null,
+            position: data['position'] || [],
+            isActive: data['isActive'] ?? true,
+            userId: data['userId'] || '',
+            lastInteraction: data['lastInteraction']?.toDate() || new Date(0),
+            createdAt: data['createdAt']?.toDate() || new Date(),
+            updatedAt: data['updatedAt']?.toDate() || new Date(),
+          } as Sensor;
+        });
+      this.allSensors.set(sensors.sort((a, b) => a.name.localeCompare(b.name)));
     } catch (err) {
       console.error('Erro ao carregar sensores:', err);
     } finally {
       this.isLoading.set(false);
     }
-  }
-
-  private async loadPlantationsMap(): Promise<void> {
-    try {
-      const plantations = await this.plantationService.loadUserPlantations().toPromise();
-      this.plantationsMap.clear();
-      if (plantations) {
-        plantations.forEach(p => {
-          this.plantationsMap.set(p.id, p.name);
-        });
-      }
-    } catch (err) {
-      console.error('Erro ao carregar plantações:', err);
-    }
-  }
-
-  getPlantationName(plantationId: string | null): string {
-    if (!plantationId) return 'Não vinculado';
-    return this.plantationsMap.get(plantationId) || 'Área não encontrada';
-  }
-
-  getPeripheralsByCentralId(centralId: string): Sensor[] {
-    return this.peripheralSensors().filter(p => p.parentCentralId === centralId);
-  }
-
-  getPeripheralsCount(centralId: string): number {
-    return this.getPeripheralsByCentralId(centralId).length;
-  }
-
-  getFilteredPeripheralsByCentral(centralId: string): Sensor[] {
-    const peripherals = this.getPeripheralsByCentralId(centralId);
-    const searchTerm = this.searchFilterControl.value?.toLowerCase().trim();
-
-    if (!searchTerm) {
-      return peripherals;
-    }
-
-    return peripherals.filter(p =>
-      p.name.toLowerCase().includes(searchTerm) ||
-      p.macAddress.toLowerCase().includes(searchTerm)
-    );
-  }
-
-  isPeripheralFilteredOut(peripheral: Sensor): boolean {
-    const searchTerm = this.searchFilterControl.value?.toLowerCase().trim();
-    if (!searchTerm) return false;
-    return !peripheral.name.toLowerCase().includes(searchTerm) &&
-      !peripheral.macAddress.toLowerCase().includes(searchTerm);
-  }
-
-  toggleCentral(centralId: string): void {
-    const expanded = new Set(this.expandedCentrals());
-    if (expanded.has(centralId)) {
-      expanded.delete(centralId);
-    } else {
-      expanded.add(centralId);
-    }
-    this.expandedCentrals.set(expanded);
-  }
-
-  isCentralExpanded(centralId: string): boolean {
-    return this.expandedCentrals().has(centralId);
-  }
-
-  getStatusClass(isActive: boolean): string {
-    return isActive ? 'online' : 'offline';
-  }
-
-  getStatusText(isActive: boolean): string {
-    return isActive ? 'ATIVO' : 'INATIVO';
-  }
-
-  hasActiveFilters(): boolean {
-    return !!this.plantationFilterControl.value || !!this.searchFilterControl.value;
-  }
-
-  clearSearch(): void {
-    this.searchFilterControl.setValue('');
-  }
-
-  clearAllFilters(): void {
-    this.plantationFilterControl.setValue('');
-    this.searchFilterControl.setValue('');
   }
 }

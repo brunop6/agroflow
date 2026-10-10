@@ -1,0 +1,42 @@
+@let r = shell.recolhida();
+<button class="btn-recolher" type="button" (click)="shell.alternarRecolhida()"
+  [attr.aria-expanded]="!r" [attr.aria-label]="r ? 'Expandir menu' : 'Recolher menu'" [title]="r ? 'Expandir menu' : 'Recolher menu'">
+  <span class="ic" aria-hidden="true">{{ r ? 'chevron_right' : 'chevron_left' }}</span>
+</button>
+
+<aside class="sidebar" [class.aberta]="shell.menuAberto()" aria-label="Menu principal">
+  <a class="marca" href="/dashboard" (click)="clicarLogo($event)"
+    [attr.aria-label]="r ? 'Expandir menu' : 'Agroflow — início'" [title]="r ? 'Expandir menu' : ''">
+    <img src="/logos/logo-mark-color.svg" alt="" /><span>Agro<b>flow</b></span>
+  </a>
+
+  <nav class="nav">
+    @for (item of principais(); track item.pagina.id) {
+      <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: item }" />
+    }
+    <div class="nav-sep"></div>
+    @for (item of extras(); track item.pagina.id) {
+      <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: item }" />
+    }
+  </nav>
+
+  <div class="sidebar-rodape" title="Seus dados ficam salvos na nuvem, na sua conta.">
+    <span class="ic" aria-hidden="true">cloud_done</span>
+    <span class="rot-rodape">Seus dados ficam salvos na nuvem, na sua conta.</span>
+  </div>
+</aside>
+
+<ng-template #itemTpl let-item>
+  @let p = item.pagina;
+  @let ativo = shell.pagina().id === p.id;
+  <a class="nav-item" [class.ativo]="ativo" [style.--c]="p.cor" [routerLink]="p.rota"
+    [attr.aria-current]="ativo ? 'page' : null"
+    [attr.title]="r ? p.titulo + (item.contador ? ' (' + item.contador + ')' : '') : null"
+    [attr.aria-label]="r ? p.titulo : null">
+    <span class="ic" aria-hidden="true">{{ p.icone }}</span>
+    <span class="rot-nav"><b>{{ p.titulo }}</b><small>{{ p.dica }}</small></span>
+    @if (item.contador) {
+      <span class="contador" [class.neutro]="item.neutro" [title]="item.contador + ' item(ns) pedindo atenção'">{{ item.contador }}</span>
+    }
+  </a>
+</ng-template>

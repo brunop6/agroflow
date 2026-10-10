@@ -152,7 +152,7 @@ export class SensorFormPage implements OnInit, OnDestroy {
         where('type', '==', true)
       );
       const cSnap = await getDocs(qCentrais);
-      this.centralSensors.set(cSnap.docs.map(doc => ({
+      this.centralSensors.set(cSnap.docs.filter(doc => !doc.data()['deletedAt']).map(doc => ({
         id: doc.id,
         ...doc.data(),
         name: doc.data()['name'],

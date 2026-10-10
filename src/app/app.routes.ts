@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { adminGuard } from './core/auth/admin.guard';
 
 export const routes: Routes = [
 	{
@@ -35,6 +36,21 @@ export const routes: Routes = [
 		path: 'history',
 		canActivate: [authGuard],
 		loadComponent: () => import('./features/history/pages/history/history.page').then((m) => m.HistoryPage),
+	},
+	{
+		path: 'trash',
+		canActivate: [authGuard],
+		loadComponent: () => import('./features/trash/trash.page').then((m) => m.TrashPage),
+	},
+	{
+		path: 'settings',
+		canActivate: [authGuard],
+		loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
+	},
+	{
+		path: 'admin',
+		canActivate: [authGuard, adminGuard],
+		loadComponent: () => import('./features/admin/admin.page').then((m) => m.AdminPage),
 	},
 	{
 		path: 'map',

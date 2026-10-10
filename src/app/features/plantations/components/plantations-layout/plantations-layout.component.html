@@ -1,6 +1,10 @@
-<div class="map-layout">
-  <app-plantations-sidebar />
-  <main class="map-layout__main">
-    <router-outlet />
-  </main>
-</div>
+@if (mostrarLista()) {
+  <div class="mestre-detalhe">
+    <app-plantations-sidebar />
+    <div class="pilha" style="min-width: 0">
+      <router-outlet />
+    </div>
+  </div>
+} @else {
+  <router-outlet />
+}

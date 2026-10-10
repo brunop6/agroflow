@@ -54,12 +54,20 @@ export const PLANTATIONS_ROUTES: Routes = [
       {
         path: 'irrigation-control',
         pathMatch: 'full',
-        redirectTo: 'list',
+        loadComponent: () =>
+          import('./features/irrigation-control/pages/irrigation-entry/irrigation-entry.page').then(
+            (module) => module.IrrigationEntryPage
+          ),
       },
       {
         path: 'sensors',
         loadChildren: () =>
           import('./features/sensors/sensors.routes').then((module) => module.SENSORS_ROUTES),
+      },
+      {
+        path: 'readers',
+        loadChildren: () =>
+          import('./features/readers/readers.routes').then((module) => module.READERS_ROUTES),
       },
       {
         path: ':plantationId/overview',

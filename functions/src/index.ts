@@ -31,3 +31,13 @@ export const receiveSensorData = onRequest(async (req, res): Promise<any> => {
         return res.status(500).send(error);
     }
 });
+
+// Hidrômetro: foto -> IA na própria Cloud Function (receiveHidrometerImage)
+// e leitura já pronta vinda do servidor Python (receiveHidrometerReading).
+export { receiveHidrometerImage, receiveHidrometerReading } from "./hidrometer";
+
+// Agente de IA (Genkit + Gemini) e previsão de curto prazo de umidade do solo.
+export { agroflowAssistant, moistureForecast } from "./assistant";
+
+// Relatório em PDF de uma plantação (umidade + irrigação).
+export { generatePlantationReport } from "./report";

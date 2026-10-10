@@ -1,38 +1,19 @@
-<aside class="plantations-sidebar" role="complementary" aria-label="Menu de plantações">
-  <div class="plantations-sidebar__header">
-    <h2 class="plantations-sidebar__title">Plantações</h2>
-  </div>
-
-  <nav class="plantations-sidebar__nav">
-    @if (isLoading()) {
-      <p class="plantations-sidebar__empty">Carregando...</p>
-    } @else if (plantations().length === 0) {
-      <p class="plantations-sidebar__empty">Nenhuma plantação cadastrada</p>
-    } @else {
-      <ul class="plantations-sidebar__list">
-        @for (plantation of plantations(); track plantation.id) {
-          <li>
-            <div class="plantations-sidebar__entry">
-              <a
-                [routerLink]="['/plantations', plantation.id, 'overview']"
-                routerLinkActive="active"
-                class="plantations-sidebar__link"
-              >
-                <span class="plantations-sidebar__link-name">{{ plantation.name }}</span>
-                <span class="plantations-sidebar__link-type">
-                  Kc {{ plantation.baseKc }} | U {{ plantation.minMoisture }}%-{{ plantation.maxMoisture }}%
-                </span>
-              </a>
-            </div>
-          </li>
-        }
-      </ul>
+<nav class="lista-lav" aria-label="Lavouras">
+  <a class="btn btn-primario" routerLink="/plantations/create">
+    <span class="ic" aria-hidden="true">add</span> Nova lavoura
+  </a>
+  @if (isLoading() && plantations().length === 0) {
+    <p class="mudo">Carregando…</p>
+  } @else if (plantations().length === 0) {
+    <p class="mudo">Nenhuma lavoura cadastrada ainda.</p>
+  } @else {
+    @for (plantation of plantations(); track plantation.id) {
+      <a class="item-lav" [style.--c]="cor(plantation.id)" [routerLink]="['/plantations', plantation.id, 'overview']"
+        routerLinkActive="ativo" ariaCurrentWhenActive="page">
+        <span class="selo-lav grande" aria-hidden="true">🌱</span>
+        <strong>{{ plantation.name }}</strong>
+        <span class="mudo pequeno">Umidade ideal {{ plantation.minMoisture }}% a {{ plantation.maxMoisture }}%</span>
+      </a>
     }
-  </nav>
-
-  <div class="plantations-sidebar__footer">
-    <a routerLink="/plantations/create" class="btn btn-primary" style="width: 100%">
-      + Novo
-    </a>
-  </div>
-</aside>
+  }
+</nav>

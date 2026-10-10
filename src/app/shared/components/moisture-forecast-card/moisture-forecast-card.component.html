@@ -1,0 +1,33 @@
+<section class="card pilha" aria-labelledby="t-previsao">
+    <div class="secao-titulo">
+        <h3 id="t-previsao"><span class="ic" aria-hidden="true">water_drop</span> Previsão de umidade do solo</h3>
+        @if (sensors().length > 0) {
+        <select style="max-width: 16rem" aria-label="Sensor" [ngModel]="selectedSensorId()" (ngModelChange)="onSensorChange($event)">
+            @for (s of sensors(); track s.id) {
+            <option [value]="s.id">{{ s.name }}</option>
+            }
+        </select>
+        }
+    </div>
+
+    @if (sensors().length === 0) {
+    <p class="mudo">Nenhum sensor de solo cadastrado ainda. Quando houver, aqui aparece quando a terra deve ficar seca.</p>
+    } @else if (isLoading()) {
+    <p class="mudo">Calculando…</p>
+    } @else if (errorMessage()) {
+    <p class="campo-erro"><span class="ic" aria-hidden="true">error</span> {{ errorMessage() }}</p>
+    } @else if (result(); as r) {
+    <div class="pilha-sm">
+        <span [class]="'status ' + statusClass(r.status)" style="justify-self: start">
+            <span class="ic" aria-hidden="true">{{ statusIcon(r.status) }}</span>{{ statusLabel(r.status) }}
+        </span>
+        <p>{{ r.message }}</p>
+        @if (r.lastValue != null) {
+        <p class="mudo pequeno">Última leitura: <b>{{ r.lastValue | number:'1.0-1' }}%</b> ({{ r.sampleCount }} amostra(s) usadas)</p>
+        }
+        @if (r.model) {
+        <p class="mudo pequeno">{{ r.model === 'fase2_treinado' ? 'Modelo treinado (Fase 2)' : 'Estimativa estatística (Fase 1)' }}</p>
+        }
+    </div>
+    }
+</section>

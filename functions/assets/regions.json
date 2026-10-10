@@ -1,0 +1,56 @@
+{
+  "image_size": [
+    320,
+    240
+  ],
+  "digits": [
+    {
+      "name": "d1",
+      "x": 44,
+      "y": 96,
+      "w": 36,
+      "h": 52,
+      "decimal": false
+    },
+    {
+      "name": "d2",
+      "x": 83,
+      "y": 96,
+      "w": 36,
+      "h": 52,
+      "decimal": false
+    },
+    {
+      "name": "d3",
+      "x": 122,
+      "y": 96,
+      "w": 36,
+      "h": 52,
+      "decimal": false
+    },
+    {
+      "name": "d4",
+      "x": 161,
+      "y": 96,
+      "w": 36,
+      "h": 52,
+      "decimal": false
+    },
+    {
+      "name": "d5",
+      "x": 201,
+      "y": 96,
+      "w": 36,
+      "h": 52,
+      "decimal": false
+    },
+    {
+      "name": "d6",
+      "x": 240,
+      "y": 96,
+      "w": 36,
+      "h": 52,
+      "decimal": true
+    }
+  ]
+}

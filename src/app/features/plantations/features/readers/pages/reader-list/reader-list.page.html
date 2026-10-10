@@ -1,0 +1,74 @@
+<div class="aviso tom-info diferenca">
+    <span class="ic" aria-hidden="true">info</span>
+    <div><strong>Aqui é a água que os relógios (hidrômetros) marcaram.</strong>
+        Para ver quanta água <b>cada lavoura precisou</b>, dia a dia, abra o Histórico.</div>
+    <a class="btn btn-contorno btn-sm" routerLink="/history"><span class="ic" aria-hidden="true">bar_chart</span> Ver Histórico</a>
+</div>
+
+<section class="card pilha">
+    <div class="secao-titulo">
+        <h3><span class="ic" aria-hidden="true">photo_camera</span> Medidores de água ({{ totalActive() }} de {{ total() }} ligados)</h3>
+        <div class="linha-botoes">
+            <a class="btn btn-contorno btn-sm" routerLink="history"><span class="ic" aria-hidden="true">table_chart</span> Leituras e consumo</a>
+            <a class="btn btn-primario btn-sm" routerLink="create"><span class="ic" aria-hidden="true">add</span> Adicionar medidor</a>
+        </div>
+    </div>
+    <p class="mudo">O medidor é uma câmera presa no relógio de água. Ela tira uma foto e lê o número sozinha.</p>
+    @if (total() > 3) {
+        <div class="campo" style="max-width: 24rem">
+            <label for="reader-search">Procurar por nome ou IP</label>
+            <input id="reader-search" type="search" placeholder="Digite para filtrar…" [formControl]="searchControl" />
+        </div>
+    }
+</section>
+
+@if (isLoading() && readers().length === 0) {
+    <p class="mudo">Carregando medidores…</p>
+} @else if (readers().length === 0) {
+    <div class="card vazio">
+        <span class="ic" aria-hidden="true">water_drop</span>
+        <h3>Nenhum medidor</h3>
+        <p>Medidores são câmeras que fotografam o relógio de água e leem o número sozinhas.</p>
+        <a class="btn btn-primario" routerLink="create"><span class="ic" aria-hidden="true">add</span> Adicionar o primeiro medidor</a>
+    </div>
+} @else if (filtered().length === 0) {
+    <div class="card vazio">
+        <span class="ic" aria-hidden="true">search_off</span>
+        <h3>Nenhum medidor com esse nome</h3>
+        <button class="btn btn-contorno" type="button" (click)="clearSearch()">Limpar busca</button>
+    </div>
+} @else {
+    <section class="grade-cards">
+        @for (r of filtered(); track r.id) {
+            <article class="card pilha-sm">
+                <div class="secao-titulo">
+                    <h3><span class="ic" aria-hidden="true">water_drop</span> {{ r.name }}</h3>
+                    <div>
+                        <a class="btn btn-icone" [routerLink]="[r.id, 'edit']" [attr.aria-label]="'Editar ' + r.name" title="Editar"><span class="ic" aria-hidden="true">edit</span></a>
+                        <button class="btn btn-icone" type="button" (click)="remove(r)" [attr.aria-label]="'Excluir ' + r.name" title="Excluir"><span class="ic" aria-hidden="true">delete</span></button>
+                    </div>
+                </div>
+                <span class="mudo">{{ r.plantationId ? getPlantationName(r.plantationId) : 'Não ligado a nenhuma lavoura' }} · IP {{ r.ipAddress }}</span>
+                @if (r.isActive) {
+                    <span class="status tom-ok" style="justify-self: start"><span class="ic" aria-hidden="true">photo_camera</span> Tirando foto a cada {{ intervalo(r.intervalMinutes) }}</span>
+                } @else {
+                    <span class="status tom-neutro" style="justify-self: start"><span class="ic" aria-hidden="true">power_settings_new</span> Desligado</span>
+                }
+                @if (r.lastReadingAt) {
+                    <p>Último número lido: <b style="font-size: 1.2rem">{{ r.lastReading }} m³</b><br />
+                        <span class="mudo pequeno">{{ haQuanto(r.lastReadingAt) }} ·
+                            {{ (r.lastReadingConfidence ?? 1) >= limite ? '✓ leitura confiável' : '⚠ leitura duvidosa' }}</span></p>
+                    @if ((r.lastReadingConfidence ?? 1) < limite) {
+                        <div class="aviso tom-alerta"><span class="ic" aria-hidden="true">visibility</span>
+                            <div><strong>Leitura duvidosa</strong>Confira o relógio no local e limpe o vidro se estiver sujo.</div></div>
+                    }
+                } @else {
+                    <p class="mudo">Nenhuma foto recebida ainda.</p>
+                }
+                <a class="btn btn-texto btn-sm" style="justify-self: start" [routerLink]="['history']" [queryParams]="{ reader: r.id }">
+                    <span class="ic" aria-hidden="true">history</span> Ver leituras
+                </a>
+            </article>
+        }
+    </section>
+}

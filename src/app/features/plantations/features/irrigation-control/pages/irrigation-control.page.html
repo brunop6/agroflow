@@ -1,5 +1,18 @@
 <section class="dashboard-page app-form-shell" aria-labelledby="map-title">
   <div class="container stack-lg">
+    @if (plantations().length > 1) {
+      <section class="card pilha">
+        <div class="passo"><span class="passo-num">1</span><h2>Escolha a lavoura</h2></div>
+        <div class="chips" role="radiogroup" aria-label="Lavoura">
+          @for (p of plantations(); track p.id) {
+            <a class="chip chip-lav" [class.ativo]="p.id === plantationId()" [style.--c]="cor(p.id)" role="radio"
+              [attr.aria-checked]="p.id === plantationId()" [routerLink]="['/plantations', p.id, 'irrigation-control']">
+              <span class="selo-lav" aria-hidden="true">🌱</span> {{ p.name }}
+            </a>
+          }
+        </div>
+      </section>
+    }
     <header class="stack-sm">
       <h1 id="map-title">Controle de irrigação por cobertura</h1>
 
