@@ -2010,6 +2010,107 @@ table.tabela {
 }
 
 /* =====================================================================
+   ENTRADA (login) — mesmo layout do Cockpit
+   ===================================================================== */
+.entrada {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: var(--fundo-app);
+}
+.entrada-tema {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: var(--superficie);
+  box-shadow: var(--shadow-card);
+}
+.entrada-caixa {
+  width: min(58rem, 100%);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: var(--superficie);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+.entrada-hero {
+  padding: 2.5rem;
+  background: linear-gradient(160deg, var(--hero-a) 0%, var(--hero-b) 100%);
+  display: grid;
+  gap: 1.2rem;
+  align-content: center;
+}
+.entrada-hero h1 {
+  font-size: 1.9rem;
+}
+.entrada-hero .tagline {
+  font-family: var(--font-accent);
+  font-style: italic;
+  color: var(--color-primary);
+  font-size: 1.1rem;
+}
+html[data-tema='escuro'] .entrada-hero .tagline {
+  color: #9fd18f;
+}
+.entrada-hero ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.entrada-hero li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-weight: 600;
+}
+.entrada-hero li .ic {
+  color: var(--color-secondary);
+  font-size: 1.6rem;
+}
+.entrada-form {
+  padding: 2.5rem;
+  display: grid;
+  gap: 1.1rem;
+  align-content: center;
+}
+.com-botao {
+  position: relative;
+}
+.com-botao input {
+  padding-right: 3.2rem !important;
+}
+.com-botao .btn-icone {
+  position: absolute;
+  right: 0.15rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-soft);
+}
+.entrada-ou {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-text-soft);
+  font-size: 0.88rem;
+}
+.entrada-ou::before,
+.entrada-ou::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+.entrada-google {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* =====================================================================
    TELAS MENORES
    ===================================================================== */
 @media (max-width: 1000px) {
@@ -2152,5 +2253,18 @@ table.tabela {
   .cluster > .btn,
   .cluster > .cta {
     flex: 1 1 100%;
+  }
+  .entrada {
+    padding: 4rem 0.75rem 0.75rem;
+  }
+  .entrada-caixa {
+    grid-template-columns: 1fr;
+  }
+  .entrada-hero,
+  .entrada-form {
+    padding: 1.5rem;
+  }
+  .entrada-hero h1 {
+    font-size: 1.5rem;
   }
 }

@@ -1,26 +1,28 @@
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ThemeService } from '../../../core/ui/theme.service';
 
 @Component({
   selector: 'app-sign-in.page',
-  imports: [CommonModule, NgOptimizedImage, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule],
   templateUrl: './sign-in.page.html',
-  styleUrl: './sign-in.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SignInPage {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  readonly tema = inject(ThemeService);
 
   form: FormGroup;
   isLoading = signal(false);
   errorMessage = signal<string | null>(null);
   infoMessage = signal<string | null>(null);
   pendingGoogleLinkEmail = signal<string | null>(null);
+  mostrarSenha = signal(false);
 
   constructor() {
     this.form = this.fb.group({
@@ -28,15 +30,6 @@ export class SignInPage {
       password: ['', [Validators.required, Validators.minLength(8)]],
       remember: [false],
     });
-  }
-
-  scrollToLoginSection(): void {
-    const loginSection = document.getElementById('sign-in-login-section');
-    if (!loginSection) {
-      return;
-    }
-
-    loginSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   onSubmit(): void {
