@@ -1897,14 +1897,22 @@ table.tabela {
     opacity: 0.4;
   }
 }
+/* Sugestões: numa linha só, rolando para o lado, para não empurrar a caixa
+   de escrever. No painel aumentado (mais largo) quebram linha normalmente. */
 .sugestoes {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.4rem;
-  padding: 0 1rem 0.6rem;
+  padding: 0.1rem 1rem 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
   background: var(--color-bg-offwhite);
 }
+.painel-assistente.expandido .sugestoes {
+  flex-wrap: wrap;
+}
 .sugestoes .chip {
+  flex-shrink: 0;
   min-height: 2.2rem;
   font-size: 0.86rem;
   padding: 0.3rem 0.8rem;
@@ -2247,13 +2255,7 @@ html[data-tema='escuro'] .entrada-hero .tagline {
     flex: 1 1 auto;
   }
   .sugestoes {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 0.7rem;
     scrollbar-width: none;
-  }
-  .sugestoes .chip {
-    flex-shrink: 0;
   }
   .cluster > .btn,
   .cluster > .cta {

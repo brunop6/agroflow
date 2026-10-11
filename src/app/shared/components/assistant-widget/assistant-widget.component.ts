@@ -29,14 +29,8 @@ interface SpeechRecognitionLike {
     stop(): void;
 }
 
-const SUGESTOES = [
-    'Quanto regar hoje?',
-    'Tem algum sensor com problema?',
-    'Quanta água gastei esta semana?',
-    'Como cadastro um sensor?',
-    'Recuperar algo que apaguei',
-    'Falar com uma pessoa',
-];
+/** Poucas e curtas: no painel normal ficam numa linha só, sem empurrar a caixa de escrever. */
+const SUGESTOES = ['Quanto regar hoje?', 'Sensor com problema?', 'Recuperar algo apagado', 'Falar com uma pessoa'];
 
 /**
  * Assistente em painel lateral: os avisos urgentes aparecem ANTES da conversa,
@@ -170,6 +164,14 @@ export class AssistantWidgetComponent implements AfterViewChecked, OnDestroy {
             event.preventDefault();
             this.submit();
         }
+    }
+
+    /** No computador, a rodinha do mouse rola a linha de sugestões para o lado. */
+    rolarSugestoes(e: WheelEvent): void {
+        const el = e.currentTarget as HTMLElement;
+        if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        el.scrollLeft += e.deltaY;
+        e.preventDefault();
     }
 
     ajustarAltura(): void {

@@ -81,7 +81,7 @@
     </p>
   }
 
-  <div class="sugestoes">
+  <div class="sugestoes" aria-label="Sugestões de perguntas" (wheel)="rolarSugestoes($event)">
     @for (s of sugestoes; track s) {
       <button class="chip" type="button" [disabled]="assistant.isSending()" (click)="enviar(s)">{{ s }}</button>
     }
