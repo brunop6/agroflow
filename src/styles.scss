@@ -986,9 +986,14 @@ app-topbar {
 .conteudo > * {
   min-width: 0;
 }
-/* a página roteada (host do componente) herda o espaçamento entre seções */
-.conteudo > :not(router-outlet),
-.mestre-detalhe > .pilha > :not(router-outlet) {
+/* Toda página roteada (o Angular a insere logo depois do <router-outlet>,
+   em qualquer nível de rota aninhada) herda o espaçamento entre seções. */
+/* O <router-outlet> é vazio, mas contaria como item da grade e somaria um
+   espaço em branco acima da página. */
+router-outlet {
+  display: none;
+}
+router-outlet + * {
   display: grid;
   gap: 1.9rem;
   align-content: start;
