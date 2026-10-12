@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AssistantService } from '../../shared/components/assistant-widget/assistant.service';
 import { TAMANHOS_TEXTO, TemaEscolha, ThemeService } from '../../core/ui/theme.service';
+import { InstallGuideComponent } from './install-guide/install-guide.component';
 
-/** Ajuda e ajustes: aparência, tamanho do texto e o que significa cada palavra. */
+/** Ajuda e ajustes: aparência, tamanho do texto, instalação dos aparelhos e o que significa cada palavra. */
 @Component({
   selector: 'app-settings-page',
-  imports: [RouterLink],
+  imports: [RouterLink, InstallGuideComponent],
   templateUrl: './settings.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

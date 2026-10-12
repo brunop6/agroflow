@@ -38,7 +38,7 @@
                     <div class="form-group">
                         <label for="sensor-mac">Endereço MAC / ID do Dispositivo</label>
                         <input id="sensor-mac" type="text" formControlName="macAddress"
-                            placeholder="Ex: 00:1A:2B:3C:4D:5E ou LR-A849F0"
+                            placeholder="Ex: 24DCC3A1B2C3"
                             [attr.disabled]="isEditMode() ? '' : null"
                             [class.is-invalid]="form.get('macAddress')?.invalid && form.get('macAddress')?.touched"
                             class="form-control" />
@@ -47,6 +47,9 @@
                         }
                         @if (isEditMode()) {
                         <small class="text-muted hint-text">O MAC Address não pode ser alterado após a criação.</small>
+                        } @else {
+                        <small class="text-muted hint-text">É o "ID" que a placa mostra: central no portal 192.168.4.1
+                            (rede AgroFlow_Rede_Interna), sensor na aba "Sensores" desse portal. Pode colar com ou sem ":".</small>
                         }
                     </div>
                 </div>

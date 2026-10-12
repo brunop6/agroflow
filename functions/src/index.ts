@@ -41,3 +41,6 @@ export { agroflowAssistant, moistureForecast } from "./assistant";
 
 // Relatório em PDF de uma plantação (umidade + irrigação).
 export { generatePlantationReport } from "./report";
+
+// Leitura nova da central em sensor_data -> sentAt + "Último sinal" do sensor e da central.
+export { onSensorDataCreated } from "./sensorData";

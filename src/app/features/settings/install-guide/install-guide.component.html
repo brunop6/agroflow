@@ -1,0 +1,200 @@
+<section class="card pilha guia">
+  <div class="card-titulo"><span class="ic" aria-hidden="true">construction</span><h2>Como instalar a antena e os sensores</h2></div>
+  <p class="mudo">Primeiro a antena (central), que leva os dados para a internet. Depois cada sensor de solo. Toque em cada parte para abrir.</p>
+
+  <div class="aviso tom-alerta">
+    <span class="ic" aria-hidden="true">warning</span>
+    <div><strong>Nunca ligue uma placa sem a antena do rádio rosqueada.</strong>
+      O rádio transmite forte e pode queimar sem ela.</div>
+  </div>
+
+  <!-- ===================== PARTE 1: CENTRAL ===================== -->
+  <details class="parte" open>
+    <summary><span class="ic" aria-hidden="true">cell_tower</span> Parte 1 — Antena (central)</summary>
+
+    <ol class="passos">
+      <li>
+        <strong>Ligue a antena</strong>
+        <p class="mudo">Coloque o cartão de memória, rosqueie a antena do rádio e ligue na fonte. Deixe num lugar alto e com sinal do Wi-Fi da fazenda.</p>
+      </li>
+
+      <li>
+        <strong>Entre na rede da antena pelo celular</strong>
+        <p class="mudo">No Wi-Fi do celular, escolha <b class="mono">AgroFlow_Rede_Interna</b> (senha <b class="mono">12345678</b>). Depois abra o navegador e digite <b class="mono">192.168.4.1</b>.</p>
+      </li>
+
+      <li>
+        <strong>Escolha o Wi-Fi da fazenda e anote o ID</strong>
+        <p class="mudo">Na aba <b>Wi-Fi</b>, escolha a rede, digite a senha e toque em <b>Salvar e Conectar</b>. A antena reinicia. Abra a página de novo: a linha <b>Internet</b> deve dizer "Conectada". Anote o <b>ID da central</b>.</p>
+
+        <figure class="tela" aria-label="Desenho da página da antena">
+          <div class="tela-barra"><span class="ic" aria-hidden="true">lock_open</span> 192.168.4.1</div>
+          <div class="tela-corpo">
+            <div class="portal-titulo">Central AgroFlow</div>
+            <div class="portal-info">
+              <div><span>ID da central (MAC)</span><b class="mono destaque">{{ idCentral }}</b></div>
+              <div><span>Internet</span><b>Conectada a Fazenda (192.168.0.20)</b></div>
+            </div>
+            <div class="portal-abas"><span class="ativa">Wi-Fi</span><span>Sensores</span></div>
+            <div class="campo-falso">Fazenda (-58dBm) ▾</div>
+            <div class="campo-falso">••••••••</div>
+            <div class="botao-falso">Salvar e Conectar</div>
+          </div>
+          <figcaption>O número em destaque é o que você vai digitar no app.</figcaption>
+        </figure>
+      </li>
+
+      <li>
+        <strong>Cadastre a antena no app</strong>
+        <p class="mudo">Em <a routerLink="/plantations/sensors/create">Sensores → Vincular novo sensor</a>, escolha <b>Central</b>, cole o ID e dê um nome.</p>
+
+        <figure class="tela" aria-label="Desenho do formulário do app para a central">
+          <div class="tela-barra"><span class="ic" aria-hidden="true">sensors</span> Vincular Novo Sensor</div>
+          <div class="tela-corpo">
+            <label class="rot-falso">Tipo de Dispositivo</label>
+            <div class="campo-falso">Central — coleta e repassa dados ▾</div>
+            <label class="rot-falso">Endereço MAC / ID do Dispositivo</label>
+            <div class="campo-falso mono destaque">{{ idCentral }}</div>
+            <label class="rot-falso">Nome amigável</label>
+            <div class="campo-falso">Antena do galpão</div>
+            <div class="botao-falso">Salvar Configuração</div>
+          </div>
+          <figcaption>Pode colar com ou sem ":" — o app arruma sozinho.</figcaption>
+        </figure>
+      </li>
+    </ol>
+  </details>
+
+  <!-- ===================== PARTE 2: SENSOR ===================== -->
+  <details class="parte">
+    <summary><span class="ic" aria-hidden="true">sensors</span> Parte 2 — Sensor de solo (periférico)</summary>
+
+    <ol class="passos">
+      <li>
+        <strong>Instale na lavoura</strong>
+        <p class="mudo">Enterre a ponta do sensor de umidade na altura das raízes, sem enterrar a parte dos componentes. Deixe a caixa fora da terra, protegida da chuva, com a antena em pé.</p>
+
+        <figure class="desenho" aria-label="Desenho do sensor instalado na terra">
+          <svg viewBox="0 0 320 150" role="img" aria-hidden="true">
+            <rect x="0" y="92" width="320" height="58" class="d-terra" />
+            <line x1="0" y1="92" x2="320" y2="92" class="d-linha" />
+            <rect x="120" y="44" width="70" height="40" rx="6" class="d-caixa" />
+            <line x1="178" y1="44" x2="178" y2="8" class="d-linha grossa" />
+            <circle cx="178" cy="8" r="3" class="d-ponto" />
+            <line x1="140" y1="84" x2="140" y2="132" class="d-linha grossa" />
+            <rect x="133" y="100" width="14" height="32" rx="2" class="d-sonda" />
+            <path d="M60 92 q-6 20 2 38 M64 92 q8 18 0 34 M250 92 q-8 22 4 40 M254 92 q10 16 2 30" class="d-raiz" />
+            <text x="200" y="60" class="d-texto">caixa com a placa</text>
+            <text x="186" y="18" class="d-texto">antena em pé</text>
+            <text x="156" y="124" class="d-texto">ponta na altura</text>
+            <text x="156" y="138" class="d-texto">das raízes</text>
+          </svg>
+        </figure>
+      </li>
+
+      <li>
+        <strong>Ligue e espere 15 minutos</strong>
+        <p class="mudo">O sensor mede a terra a cada minuto e manda a média a cada 15 minutos. O primeiro envio só acontece depois desse tempo.</p>
+      </li>
+
+      <li>
+        <strong>Pegue o ID do sensor na antena</strong>
+        <p class="mudo">Com o celular na rede <b class="mono">AgroFlow_Rede_Interna</b>, abra <b class="mono">192.168.4.1</b> e toque na aba <b>Sensores</b>. O sensor novo aparece em <b>Não cadastrados</b>.</p>
+
+        <figure class="tela" aria-label="Desenho da aba Sensores da antena">
+          <div class="tela-barra"><span class="ic" aria-hidden="true">lock_open</span> 192.168.4.1</div>
+          <div class="tela-corpo">
+            <div class="portal-abas"><span>Wi-Fi</span><span class="ativa">Sensores</span></div>
+            <div class="portal-grupo">Não cadastrados</div>
+            <div class="sensor-falso nc">
+              <b class="mono destaque">{{ idSensor }}</b>
+              <span>Última leitura: 38% · via LoRa · 11/10/2026 14:30</span>
+            </div>
+            <div class="portal-grupo">Cadastrados</div>
+            <div class="sensor-falso ok">
+              <b class="mono">24DCC3A1B2C3</b>
+              <span>Última leitura: 52% · via LoRa · 11/10/2026 14:28</span>
+            </div>
+          </div>
+          <figcaption>Laranja = a antena recebe, mas o sensor ainda não está no app.</figcaption>
+        </figure>
+      </li>
+
+      <li>
+        <strong>Cadastre o sensor no app</strong>
+        <p class="mudo">Em <a routerLink="/plantations/sensors/create">Sensores → Vincular novo sensor</a>, escolha <b>Periférico</b>, cole o ID, escolha a <b>lavoura</b>, a <b>antena</b> (central) e marque no mapa onde ele está.</p>
+
+        <figure class="tela" aria-label="Desenho do formulário do app para o sensor">
+          <div class="tela-barra"><span class="ic" aria-hidden="true">sensors</span> Vincular Novo Sensor</div>
+          <div class="tela-corpo">
+            <label class="rot-falso">Tipo de Dispositivo</label>
+            <div class="campo-falso">Periférico — coleta dados no solo ▾</div>
+            <label class="rot-falso">Endereço MAC / ID do Dispositivo</label>
+            <div class="campo-falso mono destaque">{{ idSensor }}</div>
+            <label class="rot-falso">Central de Comunicação Pai</label>
+            <div class="campo-falso">Antena do galpão ({{ idCentral }}) ▾</div>
+            <label class="rot-falso">Área de Plantio Relacionada</label>
+            <div class="campo-falso">Talhão do café ▾</div>
+            <div class="mapa-falso"><span class="ic" aria-hidden="true">location_on</span> toque no mapa para marcar</div>
+            <div class="botao-falso">Salvar Configuração</div>
+          </div>
+        </figure>
+      </li>
+
+      <li>
+        <strong>Confira</strong>
+        <p class="mudo">No próximo envio (até 15 minutos), o sensor passa para <b>Cadastrados</b> na aba da antena. O que ele mediu antes do cadastro estava guardado no cartão e sobe sozinho.</p>
+      </li>
+    </ol>
+  </details>
+
+  <!-- ===================== PARA QUEM MONTA A PLACA ===================== -->
+  <details class="parte">
+    <summary><span class="ic" aria-hidden="true">memory</span> Para quem monta a placa (ligações)</summary>
+
+    <div class="pilha-sm">
+      <ul class="regras">
+        <li>Ligue o <b>GND da fonte no GND do ESP32</b> e de todos os módulos.</li>
+        <li>Módulo do cartão SD no <b>5 V</b>. Cartão em <b>FAT32, até 32 GB</b>.</li>
+        <li>Rádio E32 a 1 W: fonte que aguente <b>picos de 600 mA</b> e capacitor de 100–470 µF perto do VCC dele.</li>
+        <li>Se o cartão der erro, <b>desligue da tomada e ligue de novo</b>. Só apertar o botão de reiniciar não destrava o cartão.</li>
+      </ul>
+
+      <h3 class="tab-titulo">Sensor de solo (periférico)</h3>
+      <div class="tabela-rolar">
+        <table class="pinos">
+          <thead><tr><th>Peça</th><th>Pinos do ESP32</th><th>Atenção</th></tr></thead>
+          <tbody>
+            @for (p of pinosSensor; track p[0]) {
+              <tr><td>{{ p[0] }}</td><td class="mono">{{ p[1] }}</td><td class="mudo">{{ p[2] }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="tab-titulo">Antena (central)</h3>
+      <div class="tabela-rolar">
+        <table class="pinos">
+          <thead><tr><th>Peça</th><th>Pinos do ESP32</th><th>Atenção</th></tr></thead>
+          <tbody>
+            @for (p of pinosCentral; track p[0]) {
+              <tr><td>{{ p[0] }}</td><td class="mono">{{ p[1] }}</td><td class="mudo">{{ p[2] }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mudo pequeno">No rádio, TXD do E32 vai no RX do ESP32 (16) e RXD do E32 no TX (17) — cruzado.
+        O ID também aparece no monitor serial (115200) ao ligar: "ID:" na antena e "Sensor ID:" no sensor.</p>
+    </div>
+  </details>
+
+  <!-- ===================== PROBLEMAS ===================== -->
+  <details class="parte">
+    <summary><span class="ic" aria-hidden="true">help</span> Se algo não funcionar</summary>
+    <dl class="problemas">
+      @for (p of problemas; track p[0]) {
+        <div><dt>{{ p[0] }}</dt><dd class="mudo">{{ p[1] }}</dd></div>
+      }
+    </dl>
+  </details>
+</section>

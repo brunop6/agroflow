@@ -2,7 +2,7 @@
 
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal, OnDestroy } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, distinctUntilChanged, firstValueFrom } from 'rxjs';
 import { Auth } from '@angular/fire/auth';
@@ -13,6 +13,20 @@ import {
 import { PlantationService } from '../../../../services/plantation.service';
 import { SensorMarkerMapComponent } from '../../../../../../shared/components/sensor-marker-map/sensor-marker-map.component';
 import { MapCoordinate } from '../../../../../../shared/components/map/map.models';
+
+/**
+ * Formato do ID que a central e o sensor enviam ao Firebase: MAC com 12 dígitos
+ * hexadecimais maiúsculos, sem ":" ou "-" (ex.: 24DCC3A1B2C3). A regra de sensor_data
+ * compara esse texto com o ID do documento sensor/{MAC}, então precisa ser idêntico.
+ */
+export function normalizeMac(value: string): string {
+  return (value || '').replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+}
+
+function macValidator(control: AbstractControl): ValidationErrors | null {
+  if (!control.value) return null; // "required" cuida do vazio
+  return /^[0-9A-F]{12}$/.test(normalizeMac(control.value)) ? null : { mac: true };
+}
 
 @Component({
   selector: 'app-sensor-form',
@@ -68,7 +82,7 @@ export class SensorFormPage implements OnInit, OnDestroy {
   private initForm(): void {
     this.form = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
-      macAddress: ['', [Validators.required]],
+      macAddress: ['', [Validators.required, macValidator]],
       type: ['central', [Validators.required]],
       plantationId: [''],
       parentCentralId: [''],
@@ -186,6 +200,10 @@ export class SensorFormPage implements OnInit, OnDestroy {
     if (id) {
       this.sensorId.set(id);
       this.isEditMode.set(true);
+      // MAC não muda na edição; sensores antigos podem ter outro formato salvo
+      const macControl = this.form.get('macAddress');
+      macControl?.clearValidators();
+      macControl?.updateValueAndValidity();
       console.log('Modo edição ativado para sensor:', id);
       await this.loadSensorData();
     }
@@ -252,6 +270,9 @@ export class SensorFormPage implements OnInit, OnDestroy {
     this.errorMessage.set(null);
 
     const formValue = this.form.getRawValue();
+    if (!this.isEditMode()) {
+      formValue.macAddress = normalizeMac(formValue.macAddress);
+    }
     const isCentralBoolean = formValue.type === 'central';
     const now = Timestamp.now();
 
@@ -273,7 +294,7 @@ export class SensorFormPage implements OnInit, OnDestroy {
     };
 
     try {
-      const sensorDocRef = doc(this.firestore, 'sensor', formValue.macAddress);
+      const sensorDocRef = doc(this.firestore, 'sensor', this.sensorId() ?? formValue.macAddress);
 
       if (this.isEditMode() && this.sensorId()) {
         // Para UPDATE - remove macAddress do payload
@@ -319,6 +340,7 @@ export class SensorFormPage implements OnInit, OnDestroy {
     if (!field || !field.errors || !field.touched) return null;
     if (field.errors['required']) return 'Este campo é obrigatório.';
     if (field.errors['minlength']) return `Mínimo de ${field.errors['minlength'].requiredLength} caracteres.`;
+    if (field.errors['mac']) return 'Use os 12 caracteres do ID da placa (ex.: 24DCC3A1B2C3).';
     return null;
   }
 
