@@ -195,6 +195,10 @@ export class ReaderHistoryPage implements OnInit {
         return source === 'python-server' ? 'Servidor local' : 'Nuvem (IA)';
     }
 
+    eventLabel(event: string): string {
+        return event === 'inicio_irrigacao' ? 'Início da regagem' : event === 'fim_irrigacao' ? 'Fim da regagem' : 'Rotina (1x/h)';
+    }
+
     /** Agrupa por leitor, calcula o consumo (delta) em ordem cronológica e anexa o nome do leitor. */
     private withDeltasAndNames(raw: HidrometerReading[]): HidrometerReadingWithDelta[] {
         const nameOf = (id: string | null) =>

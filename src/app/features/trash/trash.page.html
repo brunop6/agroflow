@@ -1,7 +1,10 @@
 @let itens = trash.itens();
 <div class="aviso tom-info">
   <span class="ic" aria-hidden="true">info</span>
-  <div><strong>Nada é apagado de primeira.</strong>Tudo que você exclui vem para cá. "Restaurar" devolve o item exatamente como era.</div>
+  <div>
+    <strong>Os itens ficam aqui por até {{ dias }} dias.</strong>Tudo que você exclui vem para cá, e "Restaurar" devolve o item
+    exatamente como era. Passados {{ dias }} dias da exclusão, o item é apagado para sempre e não dá mais para recuperar.
+  </div>
 </div>
 
 @if (trash.carregando() && !itens.length) {
@@ -19,7 +22,13 @@
         <span class="ic" aria-hidden="true">{{ icone[x.tipo] }}</span>
         <div>
           <b>{{ x.nome }}</b><br />
-          <span class="mudo pequeno">{{ x.detalhe }} · excluído {{ haQuanto(x.excluidoEm) }} ({{ x.excluidoEm | date: 'dd/MM' }} às {{ x.excluidoEm | date: 'HH:mm' }})</span>
+          <span class="mudo pequeno">{{ x.detalhe }} · excluído {{ haQuanto(x.excluidoEm) }} ({{ x.excluidoEm | date: 'dd/MM' }} às {{ x.excluidoEm | date: 'HH:mm' }})</span><br />
+          @let falta = restantes(x);
+          <span class="pequeno" [style.color]="falta <= 3 ? 'var(--perigo)' : 'var(--color-text-soft)'">
+            <span class="ic" aria-hidden="true" style="font-size: 1.05rem">schedule</span>
+            {{ falta === 0 ? 'Será apagado para sempre hoje' : falta === 1 ? 'Será apagado para sempre amanhã' : 'Será apagado para sempre em ' + falta + ' dias' }}
+            ({{ x.apagaEm | date: 'dd/MM' }})
+          </span>
         </div>
         <div class="linha-botoes">
           <button class="btn btn-primario btn-sm" type="button" (click)="restaurar(x)">

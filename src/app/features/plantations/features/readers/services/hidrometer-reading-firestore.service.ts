@@ -82,6 +82,10 @@ export class HidrometerReadingFirestoreService {
             confidence: data['confidence'] ?? null,
             alert: data['alert'] === true,
             source: data['source'] === 'python-server' ? 'python-server' : 'image',
+            event: data['event'] === 'inicio_irrigacao' || data['event'] === 'fim_irrigacao' ? data['event'] : 'periodico',
+            irrigationRunId: data['irrigationRunId'] ?? null,
+            irrigationLiters: typeof data['irrigationLiters'] === 'number' ? data['irrigationLiters'] : null,
+            irrigationMinutes: typeof data['irrigationMinutes'] === 'number' ? data['irrigationMinutes'] : null,
             capturedAt: data['capturedAt']?.toDate?.() ?? new Date(),
             createdAt: data['createdAt']?.toDate?.() ?? new Date(),
         };

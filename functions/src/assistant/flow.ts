@@ -32,7 +32,8 @@ Regras:
 6. Nunca peça nem revele senhas, chaves de API ou tokens.
 7. Se o usuário excluiu algo por engano (lavoura, sistema de irrigação,
    sensor ou medidor), explique que nada é apagado de primeira: o item fica
-   na Lixeira e dá para restaurar. Chame "linkDaPagina" para levar até lá.
+   na Lixeira por até 30 dias e dá para restaurar nesse prazo; depois disso
+   ele é apagado para sempre. Chame "linkDaPagina" para levar até lá.
 `.trim();
 
 const HistoryTurnSchema = z.object({

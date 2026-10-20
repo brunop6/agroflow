@@ -24,6 +24,17 @@ export interface ItemLixeira {
   nome: string;
   detalhe: string;
   excluidoEm: Date;
+  /** quando ele sai da lixeira e é apagado de vez (excluidoEm + DIAS_LIXEIRA) */
+  apagaEm: Date;
+}
+
+/** Quantos dias um item fica na lixeira antes de ser apagado de vez (mesmo valor da Cloud Function purgeTrash). */
+export const DIAS_LIXEIRA = 30;
+const MS_DIA = 24 * 3600 * 1000;
+
+/** Dias inteiros que ainda faltam para o item ser apagado (0 = hoje). */
+export function diasRestantes(item: ItemLixeira): number {
+  return Math.max(0, Math.ceil((item.apagaEm.getTime() - Date.now()) / MS_DIA));
 }
 
 export const ROTULO_TIPO: Record<TipoLixeira, string> = {
@@ -48,6 +59,8 @@ export const naLixeira = (data: Record<string, unknown> | undefined | null): boo
  * deixam de mostrá-lo); "Restaurar" remove a marca; "Excluir para sempre"
  * apaga de verdade. Uma lavoura na lixeira leva junto os sistemas de
  * irrigação dela (que ficam embaixo dela no Firestore) e eles voltam juntos.
+ * Depois de DIAS_LIXEIRA dias o item é apagado de vez: a Cloud Function
+ * purgeTrash faz isso todo dia, e a tela também apaga os vencidos ao carregar.
  */
 @Injectable({ providedIn: 'root' })
 export class TrashService {
@@ -107,12 +120,12 @@ export class TrashService {
     for (const item of [...this.itens()]) await this.excluirDeVez(item);
   }
 
-  /** Lê tudo que está na lixeira (lavouras, irrigações, sensores e medidores). */
+  /** Lê tudo que está na lixeira (lavouras, irrigações, sensores e medidores) e apaga o que já passou do prazo. */
   async carregar(): Promise<ItemLixeira[]> {
     const uid = this.uid();
     this.carregando.set(true);
     try {
-      const itens: ItemLixeira[] = [];
+      const itens: Omit<ItemLixeira, 'apagaEm'>[] = [];
       const quando = (v: unknown) => (v as Timestamp)?.toDate?.() ?? new Date();
 
       const lavouras = await getDocs(collection(this.firestore, 'users', uid, 'plantations'));
@@ -168,9 +181,17 @@ export class TrashService {
           });
         });
 
-      itens.sort((a, b) => b.excluidoEm.getTime() - a.excluidoEm.getTime());
-      this.itens.set(itens);
-      return itens;
+      const todos: ItemLixeira[] = itens.map((x) => ({ ...x, apagaEm: new Date(x.excluidoEm.getTime() + DIAS_LIXEIRA * MS_DIA) }));
+      const vencidos = todos.filter((x) => x.apagaEm.getTime() <= Date.now());
+      const lista = todos.filter((x) => x.apagaEm.getTime() > Date.now());
+      lista.sort((a, b) => b.excluidoEm.getTime() - a.excluidoEm.getTime());
+      this.itens.set(lista);
+
+      // Caso a Cloud Function ainda não tenha passado hoje: apaga os vencidos daqui mesmo
+      for (const x of vencidos) {
+        await this.excluirDeVez(x).catch((e) => console.error('Erro ao apagar item vencido da lixeira:', e));
+      }
+      return lista;
     } finally {
       this.carregando.set(false);
     }

@@ -109,6 +109,7 @@
                             }
                             <th>Leitura</th>
                             <th>Consumo</th>
+                            <th>Motivo da foto</th>
                             <th>Confiança</th>
                             <th>Origem</th>
                         </tr>
@@ -123,6 +124,20 @@
                             <td class="mono-text">{{ r.reading || '—' }} m³</td>
                             <td class="mono-text">
                                 {{ r.consumption != null ? (r.consumption | number:'1.0-3') + ' m³' : '—' }}
+                            </td>
+                            <td>
+                                {{ eventLabel(r.event) }}
+                                @if (r.event === 'fim_irrigacao') {
+                                <br />
+                                @if (r.irrigationLiters != null) {
+                                <strong>{{ r.irrigationLiters | number:'1.0-1' }} L nesta regagem</strong>
+                                @if (r.irrigationMinutes != null) {
+                                <span class="text-muted"> ({{ r.irrigationMinutes }} min)</span>
+                                }
+                                } @else {
+                                <span class="text-muted">aguardando a foto do início</span>
+                                }
+                                }
                             </td>
                             <td>
                                 @if (r.confidence != null) {

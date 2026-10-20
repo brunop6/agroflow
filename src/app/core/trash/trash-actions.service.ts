@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Consequencia, ConfirmService } from '../ui/confirm.service';
 import { ToastService } from '../ui/toast.service';
-import { ROTULO_TIPO, TipoLixeira, TrashService } from './trash.service';
+import { DIAS_LIXEIRA, ROTULO_TIPO, TipoLixeira, TrashService } from './trash.service';
 
 /**
  * Exclusão reversível usada em todas as telas:
@@ -32,7 +32,11 @@ export class TrashActionsService {
       nome,
       consequencias: [
         ...(opts.consequencias ?? []),
-        { icone: 'restore_from_trash', destaque: 'Nada é apagado de verdade:', texto: 'você pode restaurar depois na Lixeira.' },
+        {
+          icone: 'restore_from_trash',
+          destaque: `Fica ${DIAS_LIXEIRA} dias na Lixeira:`,
+          texto: 'dá para restaurar nesse prazo. Depois disso, é apagado para sempre.',
+        },
       ],
     });
     if (!ok) return false;

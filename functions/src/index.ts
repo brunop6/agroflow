@@ -44,3 +44,6 @@ export { generatePlantationReport } from "./report";
 
 // Leitura nova da central em sensor_data -> sentAt + "Último sinal" do sensor e da central.
 export { onSensorDataCreated } from "./sensorData";
+
+// Lixeira: apaga de vez o que está lá há mais de 30 dias (roda 1x por dia).
+export { purgeTrash } from "./trash";

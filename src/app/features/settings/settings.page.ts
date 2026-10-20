@@ -32,7 +32,7 @@ export class SettingsPage {
     ['sensors', 'Sensor de solo (periférico)', 'Fica enterrado na lavoura e mede a umidade da terra.'],
     ['photo_camera', 'Medidor de água (leitor)', 'Câmera presa no relógio de água (hidrômetro) que lê o número sozinha.'],
     ['visibility', 'Leitura duvidosa', 'Quando a câmera não tem certeza dos números. Vale conferir o relógio no local.'],
-    ['delete', 'Lixeira', 'O que você exclui vai para lá e pode ser restaurado. Só some de vez quando você esvazia.'],
+    ['delete', 'Lixeira', 'O que você exclui vai para lá e pode ser restaurado por até 30 dias. Depois disso (ou se você esvaziar), some de vez.'],
   ];
 
   descTexto(v: number): string {

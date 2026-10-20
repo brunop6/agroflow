@@ -206,6 +206,13 @@ export class SensorFormPage implements OnInit, OnDestroy {
       macControl?.updateValueAndValidity();
       console.log('Modo edição ativado para sensor:', id);
       await this.loadSensorData();
+    } else {
+      // "Adicionar sensor" na tela da lavoura: já vem com ela escolhida (?lavoura=ID)
+      const lavoura = this.route.snapshot.queryParamMap.get('lavoura');
+      if (lavoura) {
+        this.plantationId.set(lavoura);
+        this.form.patchValue({ type: 'periferico', plantationId: lavoura });
+      }
     }
   }
 

@@ -54,10 +54,15 @@
                 (<code>READER_KEY</code>) — ela não é mostrada em texto puro em nenhum outro lugar.
             </div>
             }
-            <h3 class="form-section__title">Credenciais para o firmware (modo nuvem)</h3>
+            <h3 class="form-section__title">Credenciais para o firmware</h3>
+            <p class="text-muted hint-text">
+                O leitor manda as fotos para a <strong>central</strong> (rede "AgroFlow_Rede_Interna"), e a central envia
+                para a nuvem. <code>READER_ID</code> e <code>READER_KEY</code> vão no firmware do ESP32-CAM; a URL abaixo
+                vai no firmware da central (<code>HIDRO_FUNCTION_URL</code>).
+            </p>
 
             <div class="form-group">
-                <label>SERVER_URL — Cloud Function</label>
+                <label>HIDRO_FUNCTION_URL — Cloud Function (firmware da central)</label>
                 <div class="copy-row">
                     <input class="form-control mono-input" readonly [value]="imageFnUrl" />
                     <button type="button" class="btn btn-outline btn-sm" (click)="copy('url')">

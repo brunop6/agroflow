@@ -219,6 +219,65 @@ export async function runModel(jpegBuf: Buffer): Promise<AiResult> {
 // ---------------------------------------------------------------------------
 const CONF_MIN = Number(process.env.HIDRO_CONF_MIN || "0.8");
 
+/**
+ * Por que a foto foi tirada (header X-Reader-Event, vindo da central):
+ *  - periodico         -> foto de rotina (1x por hora)
+ *  - inicio_irrigacao  -> no momento em que a regagem começou
+ *  - fim_irrigacao     -> no momento em que a regagem terminou
+ * O par inicio/fim de uma mesma regagem tem o mesmo X-Irrigation-Run; a
+ * diferença entre as duas leituras dá os litros gastos naquela regagem.
+ */
+export type ReadingEvent = "periodico" | "inicio_irrigacao" | "fim_irrigacao";
+
+function parseEvent(v: string | undefined): ReadingEvent {
+    return v === "inicio_irrigacao" || v === "fim_irrigacao" ? v : "periodico";
+}
+
+/** Hora da captura enviada pela central (unix s). Fotos guardadas no SD chegam atrasadas. */
+function parseCapturedAt(v: string | undefined): Timestamp {
+    const s = Number(v);
+    return Number.isFinite(s) && s > 1700000000 ? Timestamp.fromMillis(s * 1000) : Timestamp.now();
+}
+
+/**
+ * Se a regagem `runId` já tem as duas fotos (início e fim), grava na foto do
+ * fim quantos litros ela gastou. Funciona em qualquer ordem de chegada.
+ */
+async function linkIrrigationRun(
+    readerRef: DocumentReference,
+    readerId: string,
+    runId: string
+): Promise<number | null> {
+    const db = getFirestore();
+    const snap = await db
+        .collection("hidrometer_reading")
+        .where("readerId", "==", readerId)
+        .where("irrigationRunId", "==", runId)
+        .get();
+    const inicio = snap.docs.find((d) => d.get("event") === "inicio_irrigacao");
+    const fim = snap.docs.find((d) => d.get("event") === "fim_irrigacao");
+    if (!inicio || !fim) return null;
+
+    const v0 = inicio.get("readingValue");
+    const v1 = fim.get("readingValue");
+    if (typeof v0 !== "number" || typeof v1 !== "number" || v1 < v0) return null;
+
+    const litros = Math.round((v1 - v0) * 1000 * 10) / 10; // leitura em m³ -> litros
+    const t0 = (inicio.get("capturedAt") as Timestamp)?.toMillis?.() ?? 0;
+    const t1 = (fim.get("capturedAt") as Timestamp)?.toMillis?.() ?? 0;
+    const minutos = t0 && t1 && t1 >= t0 ? Math.round((t1 - t0) / 60000) : null;
+
+    await fim.ref.set(
+        { irrigationLiters: litros, irrigationMinutes: minutos, irrigationStartReadingId: inicio.id },
+        { merge: true }
+    );
+    await readerRef.set(
+        { lastIrrigationLiters: litros, lastIrrigationMinutes: minutos, lastIrrigationAt: fim.get("capturedAt") },
+        { merge: true }
+    );
+    return litros;
+}
+
 async function writeReading(
     readerRef: DocumentReference,
     reader: Record<string, any>,
@@ -233,6 +292,9 @@ async function writeReading(
         readerMac?: string | null;
         plantationId?: string | null;
         confiancas?: number[] | null;
+        event?: ReadingEvent;
+        irrigationRunId?: string | null;
+        centralId?: string | null;
     }
 ): Promise<{ id: string; readingValue: number | null; consumption: number | null }> {
     const db = getFirestore();
@@ -253,10 +315,21 @@ async function writeReading(
         confidence: p.confidence,
         alert: p.alert,
         source: p.source,
+        event: p.event ?? "periodico",
+        irrigationRunId: p.irrigationRunId ?? null,
+        centralId: p.centralId ?? null,
         capturedAt: p.capturedAt,
         createdAt: now,
     };
     const ref = await db.collection("hidrometer_reading").add(readingDoc);
+
+    // Foto antiga (guardada no SD da central e enviada depois) não pode
+    // sobrescrever a "última leitura" nem gerar consumo negativo.
+    const novaMs = p.capturedAt instanceof Timestamp ? p.capturedAt.toMillis() : Date.now();
+    const ultimaMs = (reader.lastReadingAt as Timestamp | undefined)?.toMillis?.() ?? 0;
+    if (novaMs < ultimaMs) {
+        return { id: ref.id, readingValue, consumption: null };
+    }
 
     let consumption: number | null = null;
     if (readingValue != null && typeof reader.lastReadingValue === "number") {
@@ -335,7 +408,9 @@ export const receiveHidrometerImage = onRequest(
 
             const ai = await runModel(buf);
             const alert = ai.confiancaMin < CONF_MIN;
-            const capturedAt = FieldValue.serverTimestamp();
+            const capturedAt = parseCapturedAt(req.get("X-Captured-At"));
+            const event = parseEvent(req.get("X-Reader-Event"));
+            const runId = String(req.get("X-Irrigation-Run") || "").trim() || null;
 
             const out = await writeReading(snap.ref, reader, {
                 readingStr: ai.leitura,
@@ -346,9 +421,19 @@ export const receiveHidrometerImage = onRequest(
                 capturedAt,
                 source: "image",
                 readerMac: req.get("X-Reader-Mac") || null,
+                event,
+                irrigationRunId: event === "periodico" ? null : runId,
+                centralId: req.get("X-Central-Id") || null,
             });
 
+            const litros =
+                event !== "periodico" && runId && reader.readerId
+                    ? await linkIrrigationRun(snap.ref, reader.readerId, runId)
+                    : null;
+
             return res.status(200).json({
+                evento: event,
+                litros_regagem: litros,
                 leitura: ai.leitura,
                 digitos: ai.digitos,
                 confiancas: ai.confiancas,

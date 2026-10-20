@@ -17,6 +17,23 @@ export interface Sensor {
     updatedAt: Date;
 }
 
+/** Sem contato há mais que isto = "sem sinal" (mesmo critério dos avisos). */
+export const HORAS_SEM_SINAL = 6;
+
+export interface StatusSensor {
+    tom: 'ok' | 'perigo' | 'neutro';
+    icone: string;
+    txt: string;
+}
+
+/** Situação do sensor em texto claro (ícone + texto, nunca só cor). */
+export function statusSensor(s: Sensor): StatusSensor {
+    if (!s.isActive) return { tom: 'neutro', icone: 'power_settings_new', txt: 'Desligado' };
+    if (Date.now() - s.lastInteraction.getTime() > HORAS_SEM_SINAL * 3600 * 1000)
+        return { tom: 'perigo', icone: 'signal_disconnected', txt: 'Sem sinal' };
+    return { tom: 'ok', icone: s.type === 'central' ? 'cell_tower' : 'check_circle', txt: 'Funcionando' };
+}
+
 export interface SensorInput {
     name: string;
     macAddress: string;

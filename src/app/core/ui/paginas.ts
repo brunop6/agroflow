@@ -20,7 +20,7 @@ export const PAGINAS = {
   sensores: { id: 'sensores', icone: 'sensors', cor: '#7b4fa0', titulo: 'Sensores de solo', dica: 'Umidade da terra', sub: 'Antenas e sensores instalados nas lavouras', rota: '/plantations/sensors' },
   agua: { id: 'agua', icone: 'water_drop', cor: '#2563b0', titulo: 'Água gasta', dica: 'O que o relógio de água marcou', sub: 'Água medida pelos relógios (hidrômetros)', rota: '/plantations/readers' },
   historico: { id: 'historico', icone: 'bar_chart', cor: '#b4532a', titulo: 'Histórico', dica: 'Água que cada lavoura precisou', sub: 'Quanta água cada lavoura precisou, dia a dia', rota: '/history' },
-  lixeira: { id: 'lixeira', icone: 'delete', cor: '#5f6b75', titulo: 'Lixeira', dica: 'Itens excluídos', sub: 'Itens excluídos — dá para restaurar', rota: '/trash' },
+  lixeira: { id: 'lixeira', icone: 'delete', cor: '#5f6b75', titulo: 'Lixeira', dica: 'Itens excluídos', sub: 'Itens excluídos — dá para restaurar por 30 dias', rota: '/trash' },
   ajuda: { id: 'ajuda', icone: 'help', cor: '#8a6d1d', titulo: 'Ajuda e ajustes', dica: 'Explicações e ajustes', sub: 'Aparência, tamanho do texto e explicações', rota: '/settings' },
   perfil: { id: 'perfil', icone: 'person', cor: '#4a7043', titulo: 'Seu perfil', dica: 'Nome e foto', sub: 'Seus dados de acesso', rota: '/profile' },
   admin: { id: 'admin', icone: 'admin_panel_settings', cor: '#a61e4d', titulo: 'Admin', dica: 'Chamados e atendimentos', sub: 'Chamados abertos pelo assistente', rota: '/admin' },

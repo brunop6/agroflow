@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/cor
 import { ConfirmService } from '../../core/ui/confirm.service';
 import { ToastService } from '../../core/ui/toast.service';
 import { haQuanto } from '../../core/ui/paginas';
-import { ICONE_TIPO, ItemLixeira, TrashService } from '../../core/trash/trash.service';
+import { DIAS_LIXEIRA, ICONE_TIPO, ItemLixeira, TrashService, diasRestantes } from '../../core/trash/trash.service';
 
 /** Lixeira: restaurar ou excluir para sempre (com confirmação digitada). */
 @Component({
@@ -19,6 +19,8 @@ export class TrashPage implements OnInit {
 
   readonly icone = ICONE_TIPO;
   readonly haQuanto = haQuanto;
+  readonly dias = DIAS_LIXEIRA;
+  readonly restantes = diasRestantes;
 
   ngOnInit(): void {
     this.trash.carregar().catch((e) => {

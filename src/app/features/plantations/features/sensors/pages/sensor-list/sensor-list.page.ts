@@ -5,18 +5,9 @@ import { Auth } from '@angular/fire/auth';
 import { Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
 import { firstValueFrom } from 'rxjs';
 import { PlantationService } from '../../../../services/plantation.service';
-import { Sensor } from '../../models/sensor.model';
+import { Sensor, StatusSensor, statusSensor } from '../../models/sensor.model';
 import { TrashActionsService } from '../../../../../../core/trash/trash-actions.service';
 import { corLavoura, haQuanto } from '../../../../../../core/ui/paginas';
-
-/** Sem contato há mais que isto = "sem sinal" (mesmo critério dos avisos). */
-const HORAS_SEM_SINAL = 6;
-
-export interface StatusSensor {
-  tom: 'ok' | 'perigo' | 'neutro';
-  icone: string;
-  txt: string;
-}
 
 /** Sensores agrupados pela antena (central), com filtros e situação em texto claro. */
 @Component({
@@ -66,10 +57,7 @@ export class SensorListPage implements OnInit {
   }
 
   status(s: Sensor): StatusSensor {
-    if (!s.isActive) return { tom: 'neutro', icone: 'power_settings_new', txt: 'Desligado' };
-    if (Date.now() - s.lastInteraction.getTime() > HORAS_SEM_SINAL * 3600 * 1000)
-      return { tom: 'perigo', icone: 'signal_disconnected', txt: 'Sem sinal' };
-    return { tom: 'ok', icone: s.type === 'central' ? 'cell_tower' : 'check_circle', txt: 'Funcionando' };
+    return statusSensor(s);
   }
 
   precisa(s: Sensor): boolean {

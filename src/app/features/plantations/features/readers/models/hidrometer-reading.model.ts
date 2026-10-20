@@ -5,6 +5,9 @@
  */
 export type HidrometerReadingSource = 'image' | 'python-server';
 
+/** Por que a foto foi tirada: rotina (1x/h) ou no início/fim de uma regagem. */
+export type HidrometerReadingEvent = 'periodico' | 'inicio_irrigacao' | 'fim_irrigacao';
+
 export interface HidrometerReading {
     id: string;
     userId: string;
@@ -26,6 +29,13 @@ export interface HidrometerReading {
     alert: boolean;
     /** de onde a leitura veio: função de imagem (nuvem) ou servidor Python local */
     source: HidrometerReadingSource;
+    event: HidrometerReadingEvent;
+    /** mesma regagem = mesmo id nas fotos de início e de fim */
+    irrigationRunId: string | null;
+    /** só na foto do fim: litros gastos na regagem (fim − início) */
+    irrigationLiters: number | null;
+    /** só na foto do fim: duração da regagem em minutos */
+    irrigationMinutes: number | null;
     capturedAt: Date;
     createdAt: Date;
 }

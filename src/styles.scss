@@ -1499,6 +1499,31 @@ router-outlet + * {
 .fato b {
   font-size: 1.05rem;
 }
+/* Sistema de irrigação (linha com ícone, texto e ações) */
+.sistema {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--superficie);
+}
+.sistema > div {
+  min-width: 0;
+}
+.sistema > .ic {
+  font-size: 1.8rem;
+  color: #2b7fb0;
+}
+html[data-tema='escuro'] .sistema > .ic {
+  color: #6cb6e6;
+}
+.sensor-linha {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
 .passo {
   display: flex;
   align-items: center;
