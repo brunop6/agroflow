@@ -16,6 +16,7 @@ import { IrrigationTemporalStorageService } from '../../../irrigation-control/se
 import { PlotAreaService } from '../../services/plot-area.service';
 import { Sensor, statusSensor } from '../../../sensors/models/sensor.model';
 import { TrashActionsService } from '../../../../../../core/trash/trash-actions.service';
+import { corLavoura } from '../../../../../../core/ui/paginas';
 
 interface OverviewPoint {
   id: string;
@@ -53,6 +54,7 @@ export class PlantationOverviewPage implements OnInit {
   readonly isGeneratingReport = signal(false);
   readonly sensors = signal<Sensor[]>([]);
   readonly status = statusSensor;
+  readonly cor = corLavoura;
 
   readonly irrigations = computed(() => {
     const plantationId = this.plantationId();

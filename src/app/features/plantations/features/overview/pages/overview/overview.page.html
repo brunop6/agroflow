@@ -1,14 +1,6 @@
 <section class="dashboard-page app-form-shell" aria-labelledby="plantation-overview-title">
   <div class="container stack-lg">
-    <header class="stack-sm">
-      <h1 id="plantation-overview-title">Overview da plantação</h1>
-
-      @if (plantation(); as plantation) {
-        <p class="text-muted">
-          {{ plantation.name }} · {{ plantation.boundaryPoints.length }} vertices de area mapeada
-        </p>
-      }
-    </header>
+    <h1 id="plantation-overview-title" class="sr-only">Overview da plantação</h1>
 
     @if (errorMessage(); as error) {
       <div class="alert alert-error" role="alert">
@@ -16,11 +8,11 @@
       </div>
     }
 
+    <!-- Mesmo espaçamento da barra lateral: botões alinham com "Nova lavoura"
+         e os cards alinham com o card da lavoura. -->
+    <div class="overview-topo">
     <div class="cluster">
       @if (plantationId(); as plantationId) {
-        <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'edit']">
-          Editar plantação
-        </a>
         <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'irrigations']">
           Sistemas de irrigação
         </a>
@@ -40,8 +32,8 @@
       </div>
     } @else if (plantation(); as plantation) {
       <div class="overview-grid">
-        <article class="panel stack-md">
-          <h2>Mapa consolidado</h2>
+        <article class="card pilha-sm card-lav" [style.--c]="cor(plantation.id)">
+          <h3 class="titulo-lav"><span class="ic" aria-hidden="true">map</span> Mapa consolidado</h3>
 
           <app-overview-map
             [plantationBoundary]="plantationBoundary()"
@@ -50,8 +42,7 @@
             [temporalExtractionPoints]="temporalExtractionPoints()"
           />
 
-          <section class="overview-legend stack-sm" aria-labelledby="overview-map-legend-title">
-            <h3 id="overview-map-legend-title">Legenda de camadas</h3>
+          <section class="overview-legend" aria-label="Legenda de camadas">
             <ul class="overview-legend__list">
               <li><span class="overview-legend__dot overview-legend__dot--plantation" aria-hidden="true"></span> Área da plantação</li>
               <li><span class="overview-legend__dot overview-legend__dot--irrigation" aria-hidden="true"></span> Cobertura de irrigação</li>
@@ -61,43 +52,22 @@
           </section>
         </article>
 
-        <article class="panel stack-md">
-          <h2>Parametros agronomicos</h2>
+        <article class="card pilha-sm card-lav" [style.--c]="cor(plantation.id)">
+          <h3 class="titulo-lav"><span class="ic" aria-hidden="true">tune</span> Parâmetros agronômicos</h3>
 
-          <div class="overview-params-grid">
-            <div class="surface-card stack-2xs">
-              <h3>Nome</h3>
-              <p>{{ plantation.name }}</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Kc base</h3>
-              <p>{{ plantation.baseKc }}</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Altura maxima</h3>
-              <p>{{ plantation.maxHeight }} m</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Umidade minima</h3>
-              <p>{{ plantation.minMoisture }}%</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Umidade maxima</h3>
-              <p>{{ plantation.maxMoisture }}%</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Atualizado em</h3>
-              <p>{{ plantation.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
-            </div>
+          <div class="fatos overview-fatos">
+            <div class="fato"><small>Nome</small><b>{{ plantation.name }}</b></div>
+            <div class="fato"><small>Fator da cultura (Kc)</small><b>{{ plantation.baseKc }}</b></div>
+            <div class="fato"><small>Altura máxima</small><b>{{ plantation.maxHeight }} m</b></div>
+            <div class="fato"><small>Umidade ideal</small><b>{{ plantation.minMoisture }}% a {{ plantation.maxMoisture }}%</b></div>
+            <div class="fato"><small>Atualizado em</small><b>{{ plantation.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</b></div>
           </div>
         </article>
-
       </div>
+    }
+    </div>
+
+    @if (!isLoading()) { @if (plantation(); as plantation) {
 
       <section class="card pilha">
         <div class="secao-titulo">
@@ -147,6 +117,6 @@
           <span class="ic" aria-hidden="true">arrow_forward</span> Ver todos os sensores
         </a>
       </section>
-    }
+    } }
   </div>
 </section>

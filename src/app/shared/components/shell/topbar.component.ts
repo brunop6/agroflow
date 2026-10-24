@@ -6,11 +6,12 @@ import { Aviso, NotificationsService } from '../../../core/notifications/notific
 import { TAMANHOS_TEXTO, ThemeService } from '../../../core/ui/theme.service';
 import { ToastService } from '../../../core/ui/toast.service';
 import { ShellStateService } from './shell-state.service';
+import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
 
 /** Barra de cima: nome/ícone da tela, situação geral, tema, avisos (sino) e menu do perfil. */
 @Component({
   selector: 'app-topbar',
-  imports: [RouterLink],
+  imports: [RouterLink, UserAvatarComponent],
   templateUrl: './topbar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

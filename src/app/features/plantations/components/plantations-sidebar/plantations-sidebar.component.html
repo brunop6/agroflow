@@ -8,12 +8,19 @@
     <p class="mudo">Nenhuma lavoura cadastrada ainda.</p>
   } @else {
     @for (plantation of plantations(); track plantation.id) {
-      <a class="item-lav" [style.--c]="cor(plantation.id)" [routerLink]="['/plantations', plantation.id, 'overview']"
-        routerLinkActive="ativo" ariaCurrentWhenActive="page">
-        <span class="selo-lav grande" aria-hidden="true">🌱</span>
-        <strong>{{ plantation.name }}</strong>
-        <span class="mudo pequeno">Umidade ideal {{ plantation.minMoisture }}% a {{ plantation.maxMoisture }}%</span>
-      </a>
+      <div class="item-lav-caixa">
+        <a class="item-lav" [style.--c]="cor(plantation.id)" [routerLink]="['/plantations', plantation.id, 'overview']"
+          routerLinkActive="ativo" ariaCurrentWhenActive="page">
+          <span class="selo-lav grande" aria-hidden="true">🌱</span>
+          <strong>{{ plantation.name }}</strong>
+          <span class="mudo pequeno">Umidade ideal {{ plantation.minMoisture }}% a {{ plantation.maxMoisture }}%</span>
+          <span class="mudo pequeno">{{ plantation.boundaryPoints.length }} vértices de área mapeada</span>
+        </a>
+        <a class="btn btn-icone item-lav-editar" [routerLink]="['/plantations', plantation.id, 'edit']"
+          [attr.aria-label]="'Editar ' + plantation.name" title="Editar lavoura">
+          <span class="ic" aria-hidden="true">edit</span>
+        </a>
+      </div>
     }
   }
 </nav>

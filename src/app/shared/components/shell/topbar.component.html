@@ -49,9 +49,7 @@
     <div style="position: relative">
       <button class="btn btn-texto" type="button" (click)="alternar('perfil', $event)" aria-label="Seu perfil"
         [attr.aria-expanded]="popup() === 'perfil'" style="gap: 0.5rem; padding: 0.2rem 0.4rem">
-        <span class="avatar">
-          @if (auth.currentUserData()?.avatarUrl; as url) { <img [src]="url" alt="" /> } @else { {{ nome().charAt(0).toUpperCase() }} }
-        </span>
+        <app-user-avatar [url]="auth.currentUserData()?.avatarUrl" [nome]="nome()" />
         <span class="txt" style="max-width: 8rem; overflow: hidden; text-overflow: ellipsis">{{ nome() }}</span>
       </button>
       @if (popup() === 'perfil') {

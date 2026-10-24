@@ -1,29 +1,6 @@
 <section class="card pilha">
-  <div class="card-titulo"><span class="ic" aria-hidden="true">contrast</span><h2>Aparência</h2></div>
-  <div class="opcoes" role="radiogroup" aria-label="Tema">
-    @for (t of temas; track t[0]) {
-      <button class="opcao" [class.ativo]="tema.escolha() === t[0]" type="button" role="radio"
-        [attr.aria-checked]="tema.escolha() === t[0]" (click)="tema.definirTema(t[0])">
-        <span class="ic" aria-hidden="true">{{ t[1] }}</span><strong>{{ t[2] }}</strong><span class="desc">{{ t[3] }}</span>
-      </button>
-    }
-  </div>
-
-  <span class="rotulo"><span class="ic" aria-hidden="true">format_size</span> Tamanho do texto</span>
-  <div class="opcoes" role="radiogroup" aria-label="Tamanho do texto">
-    @for (t of tamanhos; track t[0]) {
-      <button class="opcao" [class.ativo]="tema.escala() === t[0]" type="button" role="radio"
-        [attr.aria-checked]="tema.escala() === t[0]" (click)="tema.definirTexto(t[0])">
-        <span class="amostra-texto" [style.font-size.rem]="1.15 * t[0]">Aa</span><strong>{{ t[1] }}</strong><span class="desc">{{ descTexto(t[0]) }}</span>
-      </button>
-    }
-  </div>
-  <p class="mudo pequeno">Também dá para mudar pelo menu do seu nome, no canto de cima (A- / A+). Fica guardado neste aparelho.</p>
-</section>
-
-<section class="card pilha">
   <div class="card-titulo"><span class="ic" aria-hidden="true">person</span><h2>Sua conta</h2></div>
-  <p class="mudo">Nome, sobrenome e foto ficam no seu perfil.</p>
+  <p class="mudo">Nome, foto, senha, aparência e tamanho do texto ficam no seu perfil.</p>
   <div class="linha-botoes">
     <a class="btn btn-contorno" routerLink="/profile"><span class="ic" aria-hidden="true">person</span> Abrir meu perfil</a>
     <a class="btn btn-texto" routerLink="/trash"><span class="ic" aria-hidden="true">delete</span> Ver a lixeira</a>

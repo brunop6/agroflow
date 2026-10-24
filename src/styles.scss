@@ -1436,7 +1436,21 @@ router-outlet + * {
   text-decoration: none;
 }
 .item-lav .selo-lav {
-  grid-row: span 2;
+  grid-row: span 3;
+}
+/* Ícone de editar fica sobre o card, fora do link (não se aninha <a> em <a>). */
+.item-lav-caixa {
+  position: relative;
+}
+.item-lav-caixa .item-lav {
+  padding-right: 3.25rem;
+}
+.item-lav-editar {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 2.4rem;
+  min-height: 2.4rem;
 }
 .item-lav strong {
   font-size: 1.05rem;

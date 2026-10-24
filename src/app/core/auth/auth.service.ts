@@ -182,6 +182,12 @@ export class AuthService {
     }
 
     return from(updatePromise).pipe(
+      // Recarrega os dados para a barra de cima mostrar o nome e a foto novos na hora.
+      switchMap(() => this.getUserData(uid)),
+      tap((userData) => {
+        if (userData) this.currentUserData.set(userData);
+      }),
+      map(() => undefined),
       catchError((error) => {
         console.error('Erro ao atualizar perfil:', error);
         throw error;

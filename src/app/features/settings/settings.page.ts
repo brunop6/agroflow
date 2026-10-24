@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AssistantService } from '../../shared/components/assistant-widget/assistant.service';
-import { TAMANHOS_TEXTO, TemaEscolha, ThemeService } from '../../core/ui/theme.service';
 import { InstallGuideComponent } from './install-guide/install-guide.component';
 
-/** Ajuda e ajustes: aparência, tamanho do texto, instalação dos aparelhos e o que significa cada palavra. */
+/** Ajuda: assistente, instalação dos aparelhos e o que significa cada palavra. Aparência fica no perfil. */
 @Component({
   selector: 'app-settings-page',
   imports: [RouterLink, InstallGuideComponent],
@@ -12,15 +11,7 @@ import { InstallGuideComponent } from './install-guide/install-guide.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
-  readonly tema = inject(ThemeService);
   private readonly assistant = inject(AssistantService);
-
-  readonly temas: ReadonlyArray<[TemaEscolha, string, string, string]> = [
-    ['claro', 'light_mode', 'Claro', 'Fundo claro, bom para usar de dia.'],
-    ['escuro', 'dark_mode', 'Escuro', 'Fundo escuro, cansa menos a vista à noite.'],
-    ['auto', 'brightness_auto', 'Automático', 'Segue o que está configurado no aparelho.'],
-  ];
-  readonly tamanhos = TAMANHOS_TEXTO;
 
   readonly termos: ReadonlyArray<[string, string, string]> = [
     ['water_drop', 'Milímetro (mm) de água', '1 mm é 1 litro de água em cada metro quadrado. Em 1 hectare, 1 mm = 10 mil litros.'],
@@ -34,10 +25,6 @@ export class SettingsPage {
     ['visibility', 'Leitura duvidosa', 'Quando a câmera não tem certeza dos números. Vale conferir o relógio no local.'],
     ['delete', 'Lixeira', 'O que você exclui vai para lá e pode ser restaurado por até 30 dias. Depois disso (ou se você esvaziar), some de vez.'],
   ];
-
-  descTexto(v: number): string {
-    return v === 1 ? 'Tamanho padrão' : v < 1 ? 'Cabe mais coisa na tela' : 'Mais fácil de ler';
-  }
 
   abrirAssistente(): void {
     this.assistant.open();
