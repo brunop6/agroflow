@@ -7,6 +7,7 @@
 | `receiveSensorData` | us-central1 | ingestão de telemetria de umidade (legado) |
 | `receiveHidrometerReading` | us-central1 | recebe a **leitura já pronta** (JSON) do servidor Python local e grava |
 | `receiveHidrometerImage` | southamerica-east1 | recebe a **foto JPEG** do ESP32-CAM, **roda a IA aqui** (`onnxruntime-node` + `jpeg-js`) e grava. Não precisa de servidor Python. |
+| `getWeatherData` | southamerica-east1 | callable autenticado; `{ lat, lon, exclude? }` → resposta do OpenWeather One Call 3.0 (`metric`, `pt_br`). Secret `OPENWEATHER_API_KEY`. Padrão CSR, ver [`../CLAUDE.md`](../CLAUDE.md). |
 
 `hidrometer.ts` concentra as duas de hidrômetro. O modelo e a configuração ficam
 em [`assets/`](assets/): `digitnet_hidrometro.onnx`, `regions.json`, `meta.json`

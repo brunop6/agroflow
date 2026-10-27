@@ -1,9 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
+import { Functions, httpsCallable } from '@angular/fire/functions';
+import { Observable, catchError, forkJoin, from, map, of, tap } from 'rxjs';
 import {
   DailyForecast,
   ExtractedRainData,
+  GetWeatherDataPayload,
   LocationInterface,
   WeatherInterface,
   WeatherPointRequest,
@@ -21,8 +22,11 @@ const INITIAL_STATE: WeatherState = {
   providedIn: 'root',
 })
 export class WeatherService {
-  private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://api-6wadomprwa-uc.a.run.app';
+  private readonly functions = inject(Functions);
+  private readonly callGetWeatherData = httpsCallable<GetWeatherDataPayload, WeatherInterface>(
+    this.functions,
+    'getWeatherData'
+  );
 
   private readonly weatherStateSignal = signal<WeatherState>(INITIAL_STATE);
   readonly weatherState = this.weatherStateSignal.asReadonly();
@@ -46,10 +50,7 @@ export class WeatherService {
    * @see https://openweathermap.org/api/one-call-api
    */
   getWeatherData(lat: number, lon: number): Observable<WeatherInterface> {
-    const params = this.buildWeatherParams(lat, lon);
-
-    return this.http
-      .get<WeatherInterface>(`${this.apiUrl}/getWeatherData`, { params })
+    return this.requestWeather(lat, lon)
       .pipe(
         tap((weatherData) => {
             if (weatherData && Array.isArray(weatherData.daily)) {
@@ -73,10 +74,9 @@ export class WeatherService {
     }
 
     const requests = points.map((point, index) => {
-      const params = this.buildWeatherParams(point.lat, point.lon);
       const pointId = point.id ?? `point-${index + 1}`;
 
-      return this.http.get<WeatherInterface>(`${this.apiUrl}/getWeatherData`, { params }).pipe(
+      return this.requestWeather(point.lat, point.lon).pipe(
         map((weatherData) => {
           if (weatherData && Array.isArray(weatherData.daily)) {
             weatherData.daily.forEach((day) => {
@@ -153,10 +153,13 @@ export class WeatherService {
     );
   }
 
-  private buildWeatherParams(lat: number, lon: number): HttpParams {
-    return new HttpParams()
-      .set('lat', lat.toString())
-      .set('lon', lon.toString())
-      .set('exclude', 'current,minutely,hourly');
+  private requestWeather(lat: number, lon: number): Observable<WeatherInterface> {
+    return from(this.callGetWeatherData(this.buildWeatherPayload(lat, lon))).pipe(
+      map((result) => result.data)
+    );
+  }
+
+  private buildWeatherPayload(lat: number, lon: number): GetWeatherDataPayload {
+    return { lat, lon, exclude: 'current,minutely,hourly' };
   }
 }
