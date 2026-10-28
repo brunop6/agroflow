@@ -3,10 +3,10 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Auth } from '@angular/fire/auth';
 import { Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
-import { Functions, httpsCallable } from '@angular/fire/functions';
 import { EMPTY, forkJoin } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 import { PlantationService } from '../../../../services/plantation.service';
+import { PlantationReportService } from '../../../../services/plantation-report.service';
 import { Plantation } from '../../../../models/plantation.model';
 import { PlantationIrrigationService } from '../../../irrigations/services/plantation-irrigation.service';
 import { PlantationIrrigation } from '../../../../models/irrigation.model';
@@ -37,15 +37,11 @@ export class PlantationOverviewPage implements OnInit {
   private readonly plantationService = inject(PlantationService);
   private readonly plantationIrrigationService = inject(PlantationIrrigationService);
   private readonly temporalStorageService = inject(IrrigationTemporalStorageService);
-  private readonly functions = inject(Functions);
   private readonly firestore = inject(Firestore);
   private readonly auth = inject(Auth);
   private readonly plotArea = inject(PlotAreaService);
   private readonly trash = inject(TrashActionsService);
-  private readonly callGenerateReport = httpsCallable<
-    { plantationId: string },
-    { fileName: string; pdfBase64: string }
-  >(this.functions, 'generatePlantationReport');
+  private readonly report = inject(PlantationReportService);
 
   readonly plantationId = signal<string | null>(null);
   readonly plantation = signal<Plantation | null>(null);
@@ -144,20 +140,11 @@ export class PlantationOverviewPage implements OnInit {
     if (!plantationId || this.isGeneratingReport()) return;
 
     this.isGeneratingReport.set(true);
+    this.errorMessage.set(null);
     try {
-      const res = await this.callGenerateReport({ plantationId });
-      const { fileName, pdfBase64 } = res.data;
-      const bytes = Uint8Array.from(atob(pdfBase64), (c) => c.charCodeAt(0));
-      const blob = new Blob([bytes], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      link.click();
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Erro ao gerar relatório PDF:', error);
-      this.errorMessage.set('Não foi possível gerar o relatório em PDF agora.');
+      await this.report.download(plantationId);
+    } catch (error: any) {
+      this.errorMessage.set(error.message);
     } finally {
       this.isGeneratingReport.set(false);
     }

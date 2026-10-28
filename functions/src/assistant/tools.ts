@@ -167,8 +167,9 @@ export const criarSolicitacaoAtendimento = ai.defineTool(
     {
         name: "criarSolicitacaoAtendimento",
         description:
-            "Registra um pedido de atendimento humano quando o usuário pede explicitamente para " +
-            "falar com uma pessoa, ou quando você não conseguiu ajudar após tentar.",
+            "Registra um pedido de atendimento humano. Use quando o usuário pedir explicitamente para " +
+            "falar com uma pessoa, ou quando ele respondeu sim depois que você ofereceu o atendimento. " +
+            "Nunca use sem uma dessas duas confirmações.",
         inputSchema: z.object({
             subject: z.string().describe("resumo curto do assunto"),
             description: z.string().describe("detalhes da conversa/solicitação"),
@@ -204,9 +205,9 @@ export const linkDaPagina = ai.defineTool(
     {
         name: "linkDaPagina",
         description:
-            "Retorna a rota (link) da página do AgroFlow mais relacionada a uma intenção do usuário, " +
-            "para você sugerir 'clique aqui para ir em <página>'. Chame sempre que a pergunta tiver a " +
-            "ver com alguma tela específica do sistema.",
+            "Retorna a rota (link) da página do AgroFlow mais relacionada a uma intenção do usuário. " +
+            "Use quando o usuário pedir uma tela, ou quando ele precisar agir numa tela para resolver " +
+            "o que perguntou (nesse caso, ofereça o link numa frase curta).",
         inputSchema: z.object({
             intencao: z.string().describe("o que o usuário quer fazer, em poucas palavras"),
         }),

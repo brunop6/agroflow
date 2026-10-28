@@ -18,6 +18,14 @@ export const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 // "-latest" evita ter que atualizar o nome do modelo manualmente com o tempo.
 export const ASSISTANT_MODEL = googleAI.model("gemini-flash-latest");
 
+// Reservas, em ordem, para quando o principal estiver sobrecarregado (503) ou
+// sem cota (429) -- acontece em picos de uso do Gemini (ver flow.ts).
+// (gemini-2.5-flash foi descontinuado: a API devolve 404 e indica o 3.8.)
+export const FALLBACK_MODELS = [
+    googleAI.model("gemini-3.8-flash"),
+    googleAI.model("gemini-flash-lite-latest"),
+];
+
 export const ai = genkit({
     plugins: [googleAI()],
     model: ASSISTANT_MODEL,

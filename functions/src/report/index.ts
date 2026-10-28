@@ -9,7 +9,10 @@ import { getPlantationById, getSensors, getIrrigationHistory, forecastForSensor 
 import { buildPlantationReportPdf, SensorForecastSection } from "./pdf";
 
 export const generatePlantationReport = onCall(
-    { region: "southamerica-east1" },
+    // 512MiB/60s: a previsão de cada sensor pode carregar o modelo ONNX
+    // (onnxruntime-node), que não cabe nos 256MiB padrão -- mesmo motivo do
+    // receiveHidrometerImage.
+    { region: "southamerica-east1", memory: "512MiB", timeoutSeconds: 60, invoker: "public" },
     async (request) => {
         const uid = request.auth?.uid;
         if (!uid) throw new HttpsError("unauthenticated", "Faça login novamente.");

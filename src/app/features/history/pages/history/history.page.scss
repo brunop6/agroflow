@@ -83,11 +83,14 @@
   color: var(--color-text-secondary);
 }
 
+// Linhas compartilhadas (rótulo / campo / dica) via subgrid: os botões ficam
+// na linha dos campos, e não na base do bloco (que termina na dica).
 .history-toolbar {
   display: grid;
-  gap: 1rem;
+  column-gap: 1rem;
+  row-gap: 0.55rem;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
-  align-items: end;
+  grid-template-rows: auto auto auto;
   padding: 1rem 1.25rem;
   border-radius: 1.1rem;
   background: var(--color-surface);
@@ -96,7 +99,17 @@
 
 .history-toolbar__block {
   display: grid;
-  gap: 0.55rem;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0.55rem;
+  align-items: center;
+}
+
+.history-toolbar__actions {
+  grid-row: 2;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
 .history-toolbar__label {
@@ -131,6 +144,13 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 14px 30px rgba(15, 118, 110, 0.22);
+}
+
+.history-toolbar__button--outline {
+  background: transparent;
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  box-shadow: none;
 }
 
 .history-toolbar__button:disabled {
@@ -306,6 +326,23 @@
   .history-toolbar,
   .history-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .history-toolbar {
+    grid-template-rows: none;
+  }
+
+  .history-toolbar__block,
+  .history-toolbar__actions {
+    grid-row: auto;
+  }
+
+  .history-toolbar__block {
+    grid-template-rows: none;
+  }
+
+  .history-toolbar__actions {
+    flex-wrap: wrap;
   }
 
   .history-toolbar__date-grid {
