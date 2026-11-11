@@ -11,7 +11,11 @@ import * as admin from "firebase-admin";
  *  2. o sensor ganha `lastInteraction` ("Último sinal" no app) e `lastPercentage`;
  *  3. a central também ganha `lastInteraction` (ela está viva: acabou de enviar).
  */
-export const onSensorDataCreated = onDocumentCreated("sensor_data/{dataId}", async (event) => {
+// A região TEM que ser a mesma do banco Firestore (southamerica-east1, ver firebase.json):
+// sem ela a função ia para us-central1 e o gatilho não disparava.
+export const onSensorDataCreated = onDocumentCreated(
+    { document: "sensor_data/{dataId}", region: "southamerica-east1" },
+    async (event) => {
     const snap = event.data;
     if (!snap) return;
     const v = snap.data();
@@ -52,4 +56,5 @@ export const onSensorDataCreated = onDocumentCreated("sensor_data/{dataId}", asy
         const central = await centralRef.get();
         if (central.exists) await centralRef.update({ lastInteraction: arrivedAt });
     }
-});
+    }
+);
