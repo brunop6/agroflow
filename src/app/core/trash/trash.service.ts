@@ -189,7 +189,9 @@ export class TrashService {
 
       // Caso a Cloud Function ainda não tenha passado hoje: apaga os vencidos daqui mesmo
       for (const x of vencidos) {
-        await this.excluirDeVez(x).catch((e) => console.error('Erro ao apagar item vencido da lixeira:', e));
+        await this.excluirDeVez(x).catch((e) =>
+          console.error(`Erro ao apagar item vencido da lixeira (${x.tipo} "${x.nome}", id ${x.id}):`, e)
+        );
       }
       return lista;
     } finally {
