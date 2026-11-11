@@ -13,6 +13,10 @@ export interface Sensor {
     isActive: boolean;
     userId: string;
     lastInteraction: Date;
+    /** Última umidade recebida (0-100), gravada pela Cloud Function onSensorDataCreated. */
+    lastPercentage?: number | null;
+    /** Hora da última leitura de umidade. */
+    lastReadingAt?: Date | null;
     createdAt: Date;
     updatedAt: Date;
 }

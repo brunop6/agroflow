@@ -9,12 +9,28 @@ import { Sensor, StatusSensor, statusSensor } from '../../models/sensor.model';
 import { TrashActionsService } from '../../../../../../core/trash/trash-actions.service';
 import { corLavoura, haQuanto } from '../../../../../../core/ui/paginas';
 
+export interface UmidadeSensor {
+  pct: number;
+  tom: 'ok' | 'alerta' | 'info' | 'neutro';
+  txt: string;
+  min: number | null;
+  max: number | null;
+}
+
 /** Sensores agrupados pela antena (central), com filtros e situação em texto claro. */
 @Component({
   selector: 'app-sensor-list',
   standalone: true,
   imports: [RouterLink, NgTemplateOutlet],
   templateUrl: './sensor-list.page.html',
+  styles: `
+    .umidade { display: grid; gap: 0.35rem; }
+    .umidade-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .umidade-num { font-size: 1.9rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .umidade-trilho { position: relative; height: 0.6rem; border-radius: 999px; background: var(--neutro-bg); overflow: hidden; }
+    .umidade-ideal { position: absolute; inset-block: 0; background: var(--ok-bg); }
+    .umidade-valor { position: absolute; inset-block: 0; left: 0; border-radius: 999px; background: currentColor; }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SensorListPage implements OnInit {
@@ -68,6 +84,18 @@ export class SensorListPage implements OnInit {
     return (this.filtro() === 'todos' || this.precisa(s)) && (!this.lavouraId() || s.plantationId === this.lavouraId());
   }
 
+  /** Última umidade do sensor comparada com a faixa ideal da lavoura dele. */
+  umidade(s: Sensor): UmidadeSensor | null {
+    if (s.lastPercentage == null) return null;
+    const pct = Math.max(0, Math.min(100, Math.round(s.lastPercentage)));
+    const lav = this.plantations().find((p) => p.id === s.plantationId);
+    if (!lav) return { pct, tom: 'neutro', txt: 'Sem lavoura para comparar', min: null, max: null };
+    const { minMoisture: min, maxMoisture: max } = lav;
+    if (pct < min) return { pct, tom: 'alerta', txt: `Abaixo do ideal (${min}% a ${max}%)`, min, max };
+    if (pct > max) return { pct, tom: 'info', txt: `Acima do ideal (${min}% a ${max}%)`, min, max };
+    return { pct, tom: 'ok', txt: `Na faixa ideal (${min}% a ${max}%)`, min, max };
+  }
+
   getPlantationName(plantationId: string | null): string | null {
     if (!plantationId) return null;
     return this.plantations().find((p) => p.id === plantationId)?.name ?? null;
@@ -107,6 +135,8 @@ export class SensorListPage implements OnInit {
             isActive: data['isActive'] ?? true,
             userId: data['userId'] || '',
             lastInteraction: data['lastInteraction']?.toDate() || new Date(0),
+            lastPercentage: typeof data['lastPercentage'] === 'number' ? data['lastPercentage'] : null,
+            lastReadingAt: data['lastReadingAt']?.toDate() || null,
             createdAt: data['createdAt']?.toDate() || new Date(),
             updatedAt: data['updatedAt']?.toDate() || new Date(),
           } as Sensor;
