@@ -140,6 +140,9 @@ export class AssistantService {
     private friendlyError(err: any): string {
         const code = err?.code as string | undefined;
         if (code?.includes('unauthenticated')) return 'Faça login para conversar com o assistente.';
+        if (code?.includes('unavailable')) {
+            return 'O assistente está sobrecarregado agora. Tente de novo em alguns instantes.';
+        }
         if (code?.includes('resource-exhausted')) {
             return 'Muitas perguntas em pouco tempo. Aguarde um instante e tente de novo.';
         }

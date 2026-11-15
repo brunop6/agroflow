@@ -93,6 +93,27 @@
       </div>
     </div>
     <span [class]="'status tom-' + st.tom" style="justify-self: start"><span class="ic" aria-hidden="true">{{ st.icone }}</span>{{ st.txt }}</span>
+    @let um = umidade(s);
+    @if (um) {
+      <div class="umidade">
+        <div class="umidade-topo">
+          <span><span class="mudo pequeno">Umidade da terra</span><br /><span class="umidade-num">{{ um.pct }}%</span></span>
+          <span [class]="'status tom-' + um.tom">{{ um.txt }}</span>
+        </div>
+        <div class="umidade-trilho" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="um.pct"
+             [attr.aria-label]="'Umidade da terra ' + um.pct + '%'">
+          @if (um.min !== null && um.max !== null) {
+            <div class="umidade-ideal" [style.left.%]="um.min" [style.width.%]="um.max - um.min"></div>
+          }
+          <div [class]="'umidade-valor tom-' + um.tom" [style.width.%]="um.pct" style="background-color: currentColor"></div>
+        </div>
+        @if (s.lastReadingAt) {
+          <span class="mudo pequeno">Medida {{ haQuanto(s.lastReadingAt) }}</span>
+        }
+      </div>
+    } @else if (s.isActive) {
+      <span class="mudo pequeno"><span class="ic" aria-hidden="true">water_drop</span> Ainda sem leitura de umidade</span>
+    }
     @if (st.tom === 'perigo') {
       <div class="aviso tom-perigo">
         <span class="ic" aria-hidden="true">build</span>

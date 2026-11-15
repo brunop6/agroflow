@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { PlantationService } from '../../../plantations/services/plantation.service';
+import { PlantationReportService } from '../../../plantations/services/plantation-report.service';
 import { PlantationIrrigationService } from '../../../plantations/features/irrigations/services/plantation-irrigation.service';
 import { Plantation } from '../../../plantations/models/plantation.model';
 import { PlantationIrrigation } from '../../../plantations/models/irrigation.model';
@@ -27,6 +28,7 @@ export class HistoryPage implements OnInit {
   private readonly dataService = inject(HistoryDataService);
   private readonly aggregationService = inject(HistoryAggregationService);
   private readonly plantationIrrigationService = inject(PlantationIrrigationService);
+  private readonly report = inject(PlantationReportService);
 
   availablePlantations = this.plantationService.plantations;
   readonly plantationsArray = computed(() => this.availablePlantations());
@@ -42,6 +44,7 @@ export class HistoryPage implements OnInit {
   });
   readonly aggregationLevel = signal<AggregationLevel>('daily');
   errorMessage = signal<string | null>(null);
+  readonly isGeneratingReport = signal(false);
 
   readonly isOverviewView = computed(() => this.activeView() === 'overview');
   readonly isObjectiveView = computed(() => this.activeView() === 'objective');
@@ -149,6 +152,24 @@ export class HistoryPage implements OnInit {
       this.errorMessage.set(error instanceof Error ? error.message : 'Erro ao carregar o histórico.');
     } finally {
       this.isLoadingHistory.set(false);
+    }
+  }
+
+  /** Baixa o relatório PDF de cada lavoura selecionada (um arquivo por lavoura). */
+  async downloadReports(): Promise<void> {
+    const plantations = this.selectedPlantations();
+    if (!plantations.length || this.isGeneratingReport()) return;
+
+    this.isGeneratingReport.set(true);
+    this.errorMessage.set(null);
+    try {
+      for (const plantation of plantations) {
+        await this.report.download(plantation.id);
+      }
+    } catch (error: any) {
+      this.errorMessage.set(error.message);
+    } finally {
+      this.isGeneratingReport.set(false);
     }
   }
 

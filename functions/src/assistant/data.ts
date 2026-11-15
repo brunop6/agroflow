@@ -166,13 +166,13 @@ export async function getIrrigationHistory(
     plantationId?: string,
     max = 10
 ): Promise<IrrigationHistoryEntry[]> {
-    const snap = await db()
-        .collection("users")
-        .doc(uid)
-        .collection("history")
-        .orderBy("date", "desc")
-        .limit(50)
-        .get();
+    const col = db().collection("users").doc(uid).collection("history");
+    // Com plantationId, filtra na própria query (sem orderBy, pra não exigir
+    // índice composto) e ordena aqui -- antes pegava os 50 mais recentes de
+    // todas as lavouras e filtrava depois, e uma lavoura podia ficar sem nada.
+    const snap = plantationId
+        ? await col.where("plantationId", "==", plantationId).get()
+        : await col.orderBy("date", "desc").limit(50).get();
     const all = snap.docs.map((d) => {
         const v = d.data();
         return {
@@ -181,8 +181,8 @@ export async function getIrrigationHistory(
             data: Array.isArray(v.data) ? v.data : [],
         };
     });
-    const filtered = plantationId ? all.filter((h) => h.plantationId === plantationId) : all;
-    return filtered.slice(0, max);
+    all.sort((a, b) => b.date.getTime() - a.date.getTime());
+    return all.slice(0, max);
 }
 
 // ---------------------------------------------------------------------------

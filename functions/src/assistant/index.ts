@@ -14,6 +14,12 @@ export const agroflowAssistant = onCallGenkit(
     {
         secrets: [GEMINI_API_KEY],
         region: "southamerica-east1",
+        // a tool previsaoUmidade pode carregar o modelo ONNX (não cabe em 256MiB)
+        memory: "512MiB",
+        timeoutSeconds: 60,
+        // callable precisa ser invocável por allUsers no Cloud Run (o login é
+        // checado dentro do código); sem isso o Google barra com 403 sem CORS.
+        invoker: "public",
         // exige login; o app já manda o token do Firebase Auth automaticamente
         // via httpsCallable do @angular/fire quando o usuário está autenticado.
         enforceAppCheck: false,
@@ -26,7 +32,7 @@ export const agroflowAssistant = onCallGenkit(
  * dashboard/irrigation-control que só precisa dos números, não de texto.
  */
 export const moistureForecast = onCall(
-    { region: "southamerica-east1" },
+    { region: "southamerica-east1", memory: "512MiB", invoker: "public" },
     async (request) => {
         const uid = request.auth?.uid;
         if (!uid) throw new HttpsError("unauthenticated", "Faça login novamente.");
