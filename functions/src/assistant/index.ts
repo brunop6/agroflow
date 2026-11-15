@@ -1,60 +1,73 @@
-import { onCallGenkit, onCall, HttpsError } from "firebase-functions/v2/https";
-import { GEMINI_API_KEY } from "./genkit";
-import { assistantChat } from "./flow";
-import { forecastForSensor } from "./data";
+import { defineSecret } from "firebase-functions/params";
+import { onCallGenkit } from "firebase-functions/v2/https";
+import { HidrometerReadingRepository } from "../hidrometer/repositories/hidrometerReading.repository";
+import { HidrometerHistoryService } from "../hidrometer/services/hidrometerHistory.service";
+import { IrrigationHistoryRepository } from "../irrigation/repositories/irrigationHistory.repository";
+import { IrrigationHistoryService } from "../irrigation/services/irrigationHistory.service";
+import { SoilForecastModelRepository } from "../moisture/repositories/soilForecastModel.repository";
+import { MoistureForecastService } from "../moisture/services/moistureForecast.service";
+import { StatisticalForecastService } from "../moisture/services/statisticalForecast.service";
+import { TrainedForecastService } from "../moisture/services/trainedForecast.service";
+import { PlantationRepository } from "../plantations/repositories/plantation.repository";
+import { PlantationService } from "../plantations/services/plantation.service";
+import { SensorDataRepository } from "../sensors/repositories/sensorData.repository";
+import { SensorRepository } from "../sensors/repositories/sensor.repository";
+import { SensorService } from "../sensors/services/sensor.service";
+import { DEFAULT_REGION } from "../shared/constants";
+import { AssistantController } from "./controllers/assistant.controller";
+import { AssistantToolsController } from "./controllers/assistantTools.controller";
+import { ai, ASSISTANT_MODEL, FALLBACK_MODELS } from "./genkit";
+import { AssistantInputSchema, AssistantOutputSchema } from "./models/assistant.models";
+import { DevReportRepository } from "./repositories/devReport.repository";
+import { GeminiRepository } from "./repositories/gemini.repository";
+import { SupportTicketRepository } from "./repositories/supportTicket.repository";
+import { AssistantService } from "./services/assistant.service";
+import { PageLinkService } from "./services/pageLink.service";
+import { SupportService } from "./services/support.service";
 
-export { GEMINI_API_KEY };
+const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
-/**
- * agroflowAssistant -- callable do chat do agente.
- * onCallGenkit já verifica o token do Firebase Auth do chamador e injeta o
- * resultado em `context.auth` dentro do flow (ver flow.ts).
- */
+const plantationService = new PlantationService(new PlantationRepository());
+const sensorService = new SensorService(new SensorRepository(), new SensorDataRepository());
+const statisticalForecastService = new StatisticalForecastService();
+
+const tools = new AssistantToolsController(
+    plantationService,
+    sensorService,
+    new MoistureForecastService(
+        sensorService,
+        plantationService,
+        statisticalForecastService,
+        new TrainedForecastService(new SoilForecastModelRepository(), statisticalForecastService)
+    ),
+    new HidrometerHistoryService(new HidrometerReadingRepository()),
+    new IrrigationHistoryService(new IrrigationHistoryRepository()),
+    new SupportService(new DevReportRepository(), new SupportTicketRepository()),
+    new PageLinkService()
+).createTools(ai);
+
+const assistantController = new AssistantController(
+    new AssistantService(new GeminiRepository(ai, ASSISTANT_MODEL, FALLBACK_MODELS), tools)
+);
+
+const assistantChat = ai.defineFlow(
+    { name: "assistantChat", inputSchema: AssistantInputSchema, outputSchema: AssistantOutputSchema },
+    (input, { context }) => assistantController.chat(input, context)
+);
+
+// invoker "public": o login é checado no código; sem isso o Cloud Run barra com 403 sem CORS.
 export const agroflowAssistant = onCallGenkit(
     {
         secrets: [GEMINI_API_KEY],
-        region: "southamerica-east1",
-        // a tool previsaoUmidade pode carregar o modelo ONNX (não cabe em 256MiB)
-        memory: "512MiB",
-        timeoutSeconds: 60,
-        // callable precisa ser invocável por allUsers no Cloud Run (o login é
-        // checado dentro do código); sem isso o Google barra com 403 sem CORS.
+        region: DEFAULT_REGION,
         invoker: "public",
-        // exige login; o app já manda o token do Firebase Auth automaticamente
-        // via httpsCallable do @angular/fire quando o usuário está autenticado.
         enforceAppCheck: false,
+        memory: "512MiB",
+        cpu: 1,
+        concurrency: 20,
+        minInstances: 0,
+        maxInstances: 10,
+        timeoutSeconds: 60,
     },
     assistantChat
-);
-
-/**
- * moistureForecast -- previsão de umidade "crua" (sem LLM), pro card do
- * dashboard/irrigation-control que só precisa dos números, não de texto.
- */
-export const moistureForecast = onCall(
-    { region: "southamerica-east1", memory: "512MiB", invoker: "public" },
-    async (request) => {
-        const uid = request.auth?.uid;
-        if (!uid) throw new HttpsError("unauthenticated", "Faça login novamente.");
-
-        const sensorId = request.data?.sensorId;
-        if (!sensorId || typeof sensorId !== "string") {
-            throw new HttpsError("invalid-argument", "sensorId é obrigatório.");
-        }
-
-        const r = await forecastForSensor(uid, sensorId);
-        return {
-            status: r.status,
-            lastValue: r.lastValue,
-            lastAt: r.lastAt?.toISOString() ?? null,
-            sampleCount: r.sampleCount,
-            trendPerHour: r.trendPerHour,
-            hoursToThreshold: r.hoursToThreshold,
-            etaAt: r.etaAt?.toISOString() ?? null,
-            message: r.message,
-            sensorName: r.sensorName,
-            plantationId: r.plantationId,
-            model: r.model,
-        };
-    }
 );

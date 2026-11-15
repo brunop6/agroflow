@@ -3,31 +3,16 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { Auth } from '@angular/fire/auth';
 import { Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
-import { Functions, httpsCallable } from '@angular/fire/functions';
+import { ForecastResult, MoistureForecastService } from '../../../core/moisture';
 
 interface SensorOption {
     id: string;
     name: string;
 }
 
-interface ForecastResult {
-    status: 'caindo' | 'subindo' | 'estavel' | 'sem_dados';
-    lastValue: number | null;
-    lastAt: string | null;
-    sampleCount: number;
-    trendPerHour: number | null;
-    hoursToThreshold: number | null;
-    etaAt: string | null;
-    message: string;
-    sensorName: string;
-    plantationId: string | null;
-    model: 'fase1_estatistico' | 'fase2_treinado';
-}
-
 /**
- * Card de previsão de curto prazo de umidade do solo (Fase 1: extrapolação
- * estatística sobre as últimas leituras reais -- ver
- * agroflow/functions/src/assistant/forecast.ts).
+ * Card de previsão de curto prazo de umidade do solo (ver
+ * agroflow/functions/src/moisture/).
  */
 @Component({
     selector: 'app-moisture-forecast-card',
@@ -39,11 +24,7 @@ interface ForecastResult {
 export class MoistureForecastCardComponent implements OnInit {
     private readonly auth = inject(Auth);
     private readonly firestore = inject(Firestore);
-    private readonly functions = inject(Functions);
-    private readonly callForecast = httpsCallable<{ sensorId: string }, ForecastResult>(
-        this.functions,
-        'moistureForecast'
-    );
+    private readonly moistureForecastService = inject(MoistureForecastService);
 
     sensors = signal<SensorOption[]>([]);
     selectedSensorId = signal<string>('');
@@ -92,8 +73,7 @@ export class MoistureForecastCardComponent implements OnInit {
         this.isLoading.set(true);
         this.errorMessage.set(null);
         try {
-            const res = await this.callForecast({ sensorId });
-            this.result.set(res.data);
+            this.result.set(await this.moistureForecastService.getForecast(sensorId));
         } catch (err) {
             console.error('Erro na previsão de umidade:', err);
             this.errorMessage.set('Não foi possível calcular a previsão agora.');

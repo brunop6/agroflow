@@ -6,6 +6,7 @@ admin.initializeApp();
 
 setGlobalOptions({ maxInstances: 10 });
 
+// Legado fora do padrão CSR (depende do setGlobalOptions acima); migrar só quando for pedido.
 export const receiveSensorData = onRequest(async (req, res): Promise<any> => {
     if (req.method !== 'POST') {
         return res.status(405).send('Método não permitido');
@@ -32,21 +33,10 @@ export const receiveSensorData = onRequest(async (req, res): Promise<any> => {
     }
 });
 
-// Hidrômetro: foto -> IA na própria Cloud Function (receiveHidrometerImage)
-// e leitura já pronta vinda do servidor Python (receiveHidrometerReading).
+export { agroflowAssistant } from "./assistant";
 export { receiveHidrometerImage, receiveHidrometerReading } from "./hidrometer";
-
-// Agente de IA (Genkit + Gemini) e previsão de curto prazo de umidade do solo.
-export { agroflowAssistant, moistureForecast } from "./assistant";
-
-// Relatório em PDF de uma plantação (umidade + irrigação).
+export { moistureForecast } from "./moisture";
 export { generatePlantationReport } from "./report";
-
-// Leitura nova da central em sensor_data -> sentAt + "Último sinal" do sensor e da central.
-export { onSensorDataCreated } from "./sensorData";
-
-// Lixeira: apaga de vez o que está lá há mais de 30 dias (roda 1x por dia).
+export { onSensorDataCreated } from "./sensors";
 export { purgeTrash } from "./trash";
-
-// Previsão do tempo (OpenWeather One Call 3.0) — primeiro módulo no padrão CSR.
 export { getWeatherData } from "./weather";

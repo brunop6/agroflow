@@ -2,14 +2,22 @@
 
 ## Funções
 
-| função | região | o que faz |
-|---|---|---|
-| `receiveSensorData` | us-central1 | ingestão de telemetria de umidade (legado) |
-| `receiveHidrometerReading` | us-central1 | recebe a **leitura já pronta** (JSON) do servidor Python local e grava |
-| `receiveHidrometerImage` | southamerica-east1 | recebe a **foto JPEG** do ESP32-CAM, **roda a IA aqui** (`onnxruntime-node` + `jpeg-js`) e grava. Não precisa de servidor Python. |
-| `getWeatherData` | southamerica-east1 | callable autenticado; `{ lat, lon, exclude? }` → resposta do OpenWeather One Call 3.0 (`metric`, `pt_br`). Secret `OPENWEATHER_API_KEY`. Padrão CSR, ver [`../CLAUDE.md`](../CLAUDE.md). |
+O código segue o padrão Controller-Service-Repository, um módulo por contexto em
+`src/<modulo>/`. Regras e mapa de contextos em [`../CLAUDE.md`](../CLAUDE.md).
 
-`hidrometer.ts` concentra as duas de hidrômetro. O modelo e a configuração ficam
+| função | módulo | tipo | região | o que faz |
+|---|---|---|---|---|
+| `receiveSensorData` | `index.ts` (legado) | onRequest | us-central1 | ingestão de telemetria de umidade (legado, fora do padrão) |
+| `receiveHidrometerReading` | `hidrometer/` | onRequest | us-central1 | recebe a **leitura já pronta** (JSON) do servidor Python local e grava |
+| `receiveHidrometerImage` | `hidrometer/` | onRequest | southamerica-east1 | recebe a **foto JPEG** do ESP32-CAM, **roda a IA aqui** (`onnxruntime-node` + `jpeg-js`) e grava. Não precisa de servidor Python. |
+| `onSensorDataCreated` | `sensors/` | Firestore trigger | southamerica-east1 | leitura nova em `sensor_data` → `sentAt` + "último sinal" do sensor e da central |
+| `moistureForecast` | `moisture/` | callable | southamerica-east1 | previsão de curto prazo da umidade (Fase 2 ONNX com fallback para a Fase 1 estatística) |
+| `generatePlantationReport` | `report/` | callable | southamerica-east1 | PDF da lavoura (dados, previsão por sensor, histórico de irrigação) em base64 |
+| `agroflowAssistant` | `assistant/` | callable (Genkit) | southamerica-east1 | chat do assistente com Gemini e tools sobre os dados do usuário. Secret `GEMINI_API_KEY`. |
+| `purgeTrash` | `trash/` | agendada (03:00 BRT) | southamerica-east1 | apaga de vez o que está na lixeira há mais de 30 dias |
+| `getWeatherData` | `weather/` | callable | southamerica-east1 | `{ lat, lon, exclude? }` → OpenWeather One Call 3.0 (`metric`, `pt_br`). Secret `OPENWEATHER_API_KEY`. |
+
+`src/hidrometer/` concentra as duas de hidrômetro. O modelo e a configuração ficam
 em [`assets/`](assets/): `digitnet_hidrometro.onnx`, `regions.json`, `meta.json`
 (cópias de `agroflow_AIHidrometro/export/hidrometro_ia/`). Eles vão junto no
 deploy (não estão no `ignore` do `firebase.json`).

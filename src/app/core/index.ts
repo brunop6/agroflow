@@ -11,3 +11,6 @@ export * from './irrigation';
 
 // Weather exports
 export * from './weather';
+
+// Moisture forecast exports
+export * from './moisture';

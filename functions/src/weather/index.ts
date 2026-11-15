@@ -14,6 +14,7 @@ const weatherController = new WeatherController(
 export const getWeatherData = onCall(
     {
         region: DEFAULT_REGION,
+        invoker: "public",
         secrets: [OPENWEATHER_API_KEY],
         memory: "256MiB",
         cpu: 1,
