@@ -3,11 +3,10 @@
 ## Funções
 
 O código segue o padrão Controller-Service-Repository, um módulo por contexto em
-`src/<modulo>/`. Regras e mapa de contextos em [`../CLAUDE.md`](../CLAUDE.md).
+`src/<modulo>/`.
 
 | função | módulo | tipo | região | o que faz |
 |---|---|---|---|---|
-| `receiveSensorData` | `index.ts` (legado) | onRequest | us-central1 | ingestão de telemetria de umidade (legado, fora do padrão) |
 | `receiveHidrometerReading` | `hidrometer/` | onRequest | us-central1 | recebe a **leitura já pronta** (JSON) do servidor Python local e grava |
 | `receiveHidrometerImage` | `hidrometer/` | onRequest | southamerica-east1 | recebe a **foto JPEG** do ESP32-CAM, **roda a IA aqui** (`onnxruntime-node` + `jpeg-js`) e grava. Não precisa de servidor Python. |
 | `onSensorDataCreated` | `sensors/` | Firestore trigger | southamerica-east1 | leitura nova em `sensor_data` → `sentAt` + "último sinal" do sensor e da central |
