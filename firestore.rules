@@ -287,6 +287,13 @@ service cloud.firestore {
       ]);
     }
 
+    function isValidHistoryData(value) {
+      return value is list
+        && value.size() > 0
+        && value.size() <= 100
+        && isValidHistoryDataEntry(value[0]);
+    }
+
     function isValidHistoryCreate(userId) {
       return hasRequiredHistoryCreateFields()
         && hasOnlyAllowedHistoryCreateFields()
@@ -294,17 +301,16 @@ service cloud.firestore {
         && request.resource.data.plantationId is string
         && request.resource.data.plantationId.size() > 0
         && request.resource.data.date is timestamp
-        && request.resource.data.data is list
-        && request.resource.data.data.size() > 0
-        && request.resource.data.data.size() <= 100
-        && isValidHistoryDataEntry(request.resource.data.data[0])
+        && isValidHistoryData(request.resource.data.data)
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.resource.data.createdAt;
     }
 
+    // Reexecutar o cálculo no mesmo dia regrava "data" do registro daquele dia.
     function hasOnlyAllowedHistoryUpdateFields() {
       return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'data',
         'updatedAt'
       ]);
     }
@@ -314,7 +320,7 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.plantationId == resource.data.plantationId
         && request.resource.data.date == resource.data.date
-        && request.resource.data.data == resource.data.data
+        && isValidHistoryData(request.resource.data.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt > resource.data.updatedAt;

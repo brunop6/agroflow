@@ -1,98 +1,172 @@
 erDiagram
+
   USERS {
-    avatarUrl       string
-    email           string      UK
-    phone           string
+    id              string      PK  "users/{uid} - uid do Firebase Auth"
+    email           string      UK  "imutável"
     firstName       string
     lastName        string
+    avatarUrl       string          "https ou vazio"
     createdAt       timestamp
     updatedAt       timestamp
   }
 
   PLANTATIONS {
-    baseKc double
-    boundaryPoints geopoint[]
-    createdAt timestamp
-    maxHeight double
-    maxMoisture int64
-    minMoisture int64
-    name string
-    updatedAt timestamp
+    id              string      PK  "users/{uid}/plantations/{id}"
+    name            string          "3-120 caracteres"
+    boundaryPoints  LatLon[]        "polígono, min 3 pontos; LatLon = map lat, lon"
+    baseKc          double
+    maxHeight       double
+    minMoisture     int64           "0-100"
+    maxMoisture     int64           "0-100, >= minMoisture"
+    deletedAt       timestamp       "opcional; lixeira, ausente = ativo"
+    createdAt       timestamp
+    updatedAt       timestamp
+  }
+
+  IRRIGATIONS {
+    id              string      PK  "users/{uid}/plantations/{plantationId}/irrigations/{id}"
+    irrigationType  string          "enum: Gotejamento, Pivô central, Chuva..."
+    coveragePoints  LatLon[]        "polígono, min 3 pontos"
+    flowRate        double          "L/h, > 0"
+    deletedAt       timestamp       "opcional; lixeira, ausente = ativo"
+    createdAt       timestamp
+    updatedAt       timestamp
+  }
+
+  HISTORY {
+    id              string      PK  "users/{uid}/history/{id}"
+    uid             string      FK  "users"
+    plantationId    string      FK  "plantations"
+    date            timestamp       "1 registro por lavoura por dia"
+    data            map[]           "{ irrigationId, irrigationNeeds, effectiveRain }"
+    createdAt       timestamp
+    updatedAt       timestamp
   }
 
   SENSORS {
-    MACAddress      string      UK  "ID único do sensor"
-    type            boolean         "central ou periferico"
-    name            string          "Nome amigável"
-    plantationId    string      FK  "Nullable para centrais"
-    parentCentralId string      FK  "Se for periférico, ID da central"
-    position        geopoint[]      "Nullable para centrais"
-    isActive        boolean         "Status do sensor"
-    userId          string      FK  "Dono do sensor"
-    lastInteraction timestamp
+    id              string      PK  "sensor/{macAddress normalizado}"
+    macAddress      string      UK
+    name            string
+    type            boolean         "true = central, false = periférico"
+    plantationId    string      FK  "null para centrais"
+    parentCentralId string      FK  "sensor central; null para centrais"
+    position        LatLon[]        "vazio para centrais"
+    isActive        boolean
+    userId          string      FK  "dono"
+    lastInteraction timestamp       "atualizado pela Cloud Function"
+    lastPercentage  double          "última umidade (Cloud Function)"
+    lastReadingAt   timestamp       "última leitura (Cloud Function)"
+    deletedAt       timestamp       "opcional; lixeira, ausente = ativo"
     createdAt       timestamp
     updatedAt       timestamp
   }
 
   SENSORS_DATA {
-    sensorId        string      FK  "ID do sensor periférico"
-    centralId       string      FK  "ID do sensor central que enviou"
-    percentage      char            "0-100%"
-    battery         number          "Nível da bateria"
-    valveState      boolean         "Estado atual da válvula"
-    sentAt          timestamp       "Timestamp do sensor"
-    wasReceived     boolean         "Confirmação de recebimento"
-    receivedAt      timestamp       "Timestamp do recebimento"
+    id              string      PK  "sensor_data/{id} - inserido pelo hardware"
+    sensorId        string      FK  "sensor periférico"
+    centralId       string      FK  "sensor central que retransmitiu"
+    percentage      string          "0-100; backend aceita string ou number"
+    battery         int64           "nível da bateria"
+    valveState      boolean         "estado da válvula"
+    timestamp       int64           "unix (s) do sensor"
+    wasReceived     boolean         "confirmação de recebimento"
+    receivedAt      timestamp       "hora do recebimento"
+    sentAt          timestamp       "normalizado pela Cloud Function"
   }
 
-  COMMANDS {
-    sensorId        string      FK "Sensor de destino"
-    userId          string      FK "Quem enviou o comando"
-    commandType     string          "open_valve, close_valve, etc"
-    duration        number          "Duração em segundos"
-    status          string          "pending, sent, executed, failed"
-    sentAt          timestamp
-    executedAt      timestamp
+  ESP32_READERS {
+    id                    string      PK  "esp32_reader/{IP com . e : trocados por _}"
+    ipAddress             string      UK  "imutável"
+    name                  string
+    readerId              string      UK  "slug enviado no header X-Reader-Id"
+    deviceKey             string      UK  "segredo do firmware (X-Reader-Key)"
+    macAddress            string          "informativo"
+    plantationId          string      FK  "opcional"
+    irrigationId          string      FK  "opcional"
+    intervalMinutes       int64           "padrão 60"
+    aiServerUrl           string          "informativo"
+    isActive              boolean
+    userId                string      FK  "dono"
+    lastReading           string          "telemetria (Cloud Function)"
+    lastReadingValue      double          "m3"
+    lastReadingConfidence double
+    lastReadingAt         timestamp
+    lastConsumption       double
+    lastIrrigationLiters  double
+    lastIrrigationMinutes int64
+    lastIrrigationAt      timestamp
+    deletedAt             timestamp       "opcional; lixeira, ausente = ativo"
+    createdAt             timestamp
+    updatedAt             timestamp
+  }
+
+  HIDROMETER_READINGS {
+    id                       string      PK  "hidrometer_reading/{id}"
+    userId                   string      FK  "dono do leitor"
+    readerId                 string      FK  "esp32_reader.readerId (slug)"
+    readerIp                 string
+    readerMac                string
+    plantationId             string      FK  "copiado do leitor"
+    irrigationId             string      FK  "copiado do leitor"
+    centralId                string      FK  "sensor central que retransmitiu"
+    reading                  string          "ex.: 01234,5"
+    readingValue             double          "m3"
+    digits                   int64[]
+    confidences              double[]
+    confidence               double          "menor confiança"
+    alert                    boolean         "confiança abaixo do limiar"
+    source                   string          "image | python-server"
+    event                    string          "periodico | inicio_irrigacao | fim_irrigacao"
+    irrigationRunId          string          "liga início e fim da regagem"
+    irrigationLiters         double          "só no fim da regagem"
+    irrigationMinutes        int64           "só no fim da regagem"
+    irrigationStartReadingId string      FK  "leitura de início (só no fim)"
+    capturedAt               timestamp
+    createdAt                timestamp
+  }
+
+  DEV_REPORTS {
+    id              string      PK  "dev_report/{id}"
+    userId          string      FK
+    description     string
+    context         string          "nullable"
+    severity        string          "baixa | media | alta"
+    status          string          "aberto, ... (triagem admin)"
+    source          string          "agente_ia"
     createdAt       timestamp
+    updatedAt       timestamp       "na triagem"
   }
 
-  IRRIGATIONS {
-    plantationId string FK
-    irrigationType string
-    coveragePoints geopoint[]
-    flowRate double
-    status string
-    createdAt timestamp
-    updatedAt timestamp
+  SUPPORT_TICKETS {
+    id              string      PK  "support_ticket/{id}"
+    userId          string      FK
+    subject         string
+    description     string
+    status          string          "aguardando_humano, ... (triagem admin)"
+    source          string          "agente_ia"
+    createdAt       timestamp
+    updatedAt       timestamp       "na triagem"
   }
 
-  HISTORY {
-    uid string FK
-    plantationId string FK
-    data[] {
-      irrigationId string
-      irrigationNeeds double
-      effectiveRain double
-    }
-    date timestamp
-    createdAt timestamp
-    updatedAt timestamp
-  }
+  USERS ||--o{ PLANTATIONS : "possui (subcoleção)"
+  USERS ||--o{ HISTORY : "possui (subcoleção)"
+  USERS ||--o{ SENSORS : "cadastra"
+  USERS ||--o{ ESP32_READERS : "cadastra"
+  USERS ||--o{ HIDROMETER_READINGS : "consulta"
+  USERS ||--o{ DEV_REPORTS : "abre via agente IA"
+  USERS ||--o{ SUPPORT_TICKETS : "abre via agente IA"
 
-  USERS ||--o{ PLANTATIONS : has	
-  PLANTATIONS ||--o{ IRRIGATIONS : has
-  HISTORY ||--o{ PLANTATIONS : summarizes
-  USERS ||--o{ HISTORY : has
-  %% Relacionamentos
-  USERS ||--o{ PLANTATIONS : "has"
-  USERS ||--o{ SENSORS : "register"
-  USERS ||--o{ HISTORY : "consultation"
-  USERS ||--o{ COMMANDS : "send"
-  
-  PLANTATIONS ||--o{ SENSORS : "monitored"
-  PLANTATIONS ||--o{ HISTORY : "history"
-  
-  SENSORS ||--o{ SENSORS_DATA : "generates"
-  SENSORS ||--o{ COMMANDS : "receive"
-  
-  SENSORS_DATA }o--|| SENSORS : "sent"
+  PLANTATIONS ||--o{ IRRIGATIONS : "possui (subcoleção)"
+  PLANTATIONS ||--o{ HISTORY : "registra"
+  IRRIGATIONS }o--o{ HISTORY : "referenciada em data[]"
+
+  PLANTATIONS |o--o{ SENSORS : "monitorada por"
+  SENSORS |o--o{ SENSORS : "central de (parentCentralId)"
+  SENSORS ||--o{ SENSORS_DATA : "gera (periférico)"
+  SENSORS ||--o{ SENSORS_DATA : "retransmite (central)"
+
+  PLANTATIONS |o--o{ ESP32_READERS : "monitorada por"
+  IRRIGATIONS |o--o{ ESP32_READERS : "consumo medido por"
+  ESP32_READERS ||--o{ HIDROMETER_READINGS : "gera"
+  SENSORS |o--o{ HIDROMETER_READINGS : "retransmite (central)"
+  HIDROMETER_READINGS |o--o| HIDROMETER_READINGS : "início/fim da regagem"

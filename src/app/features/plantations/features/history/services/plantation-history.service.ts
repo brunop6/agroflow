@@ -32,24 +32,20 @@ export class PlantationHistoryService {
       switchMap((existingDocId) => {
         const historyCollection = collection(this.firestore, 'users', uid, 'history');
         const now = Timestamp.now();
-        const dataToSave = {
-          uid,
-          plantationId: input.plantationId,
-          date: Timestamp.fromDate(input.date),
-          data: input.data,
-          updatedAt: now,
-        };
 
         if (existingDocId) {
-          // Atualizar documento existente
+          // Registro do dia já existe: só os dados mudam (uid, lavoura e data são imutáveis nas regras)
           const docRef = doc(this.firestore, 'users', uid, 'history', existingDocId);
-          return from(updateDoc(docRef, dataToSave)).pipe(map(() => existingDocId));
+          return from(updateDoc(docRef, { data: input.data, updatedAt: now })).pipe(map(() => existingDocId));
         } else {
-          // Criar novo documento
           return from(
             addDoc(historyCollection, {
-              ...dataToSave,
+              uid,
+              plantationId: input.plantationId,
+              date: Timestamp.fromDate(input.date),
+              data: input.data,
               createdAt: now,
+              updatedAt: now,
             })
           ).pipe(map((docRef) => docRef.id));
         }

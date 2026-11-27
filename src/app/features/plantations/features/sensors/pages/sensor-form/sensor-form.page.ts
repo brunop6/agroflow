@@ -296,7 +296,6 @@ export class SensorFormPage implements OnInit, OnDestroy {
       }] : []),
       isActive: formValue.isActive,
       userId: user.uid,
-      lastInteraction: now,
       updatedAt: now,
     };
 
@@ -309,9 +308,11 @@ export class SensorFormPage implements OnInit, OnDestroy {
         await updateDoc(sensorDocRef, updatePayload);
         console.log('Sensor atualizado com sucesso');
       } else {
-        // Para CREATE - adiciona createdAt
+        // Para CREATE - adiciona createdAt. lastInteraction só nasce aqui: na edição
+        // ele é do hardware (Cloud Function), senão editar esconderia o "sem sinal".
         const createPayload = {
           ...basePayload,
+          lastInteraction: now,
           createdAt: now
         };
         await setDoc(sensorDocRef, createPayload);
