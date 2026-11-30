@@ -1,17 +1,21 @@
-@if (isAuthenticated()) {
+@if (mostrarCasca()) {
   <app-sidebar />
   <div class="fundo-menu" [class.aberto]="shell.menuAberto()" (click)="shell.menuAberto.set(false)"></div>
-  <div class="principal">
+}
+<!-- um único router-outlet: se ele mudasse de bloco no login, a página aberta seria recriada -->
+<div [class.principal]="mostrarCasca()">
+  @if (mostrarCasca()) {
     <app-topbar />
-    <main class="conteudo" id="conteudo">
-      <router-outlet />
-    </main>
+  }
+  <!-- role em vez de <main>: a tela de sign-in já tem o próprio <main> -->
+  <div [class.conteudo]="mostrarCasca()" [attr.role]="mostrarCasca() ? 'main' : null" id="conteudo">
+    <router-outlet />
   </div>
+</div>
+@if (mostrarCasca()) {
   @defer (on idle) {
     <app-assistant-widget />
   }
-} @else {
-  <router-outlet />
 }
 <app-toasts />
 <app-confirm-dialog />

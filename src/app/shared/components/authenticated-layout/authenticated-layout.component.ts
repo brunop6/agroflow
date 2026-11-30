@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, untracked } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { NotificationsService } from '../../../core/notifications/notifications.service';
@@ -14,6 +14,9 @@ import { TopbarComponent } from '../shell/topbar.component';
 /** Atualiza avisos sozinho a cada 5 min (leituras novas, sensores sem sinal). */
 const ATUALIZAR_MS = 5 * 60 * 1000;
 
+/** Telas de entrada: nunca mostram a casca (sidebar, barra de cima, assistente). */
+const ROTAS_DE_ENTRADA = ['/sign-in', '/sign-up'];
+
 @Component({
   selector: 'app-authenticated-layout',
   imports: [RouterOutlet, SidebarComponent, TopbarComponent, AssistantWidgetComponent, ToastsComponent, ConfirmDialogComponent],
@@ -27,6 +30,10 @@ export class AuthenticatedLayoutComponent {
   readonly shell = inject(ShellStateService);
 
   readonly isAuthenticated = this.authService.isAuthenticated;
+  // o login acontece com a tela de entrada ainda aberta; a casca só aparece depois que ela sai
+  readonly mostrarCasca = computed(
+    () => this.isAuthenticated() && !ROTAS_DE_ENTRADA.includes(this.shell.url().split(/[?#;]/)[0]),
+  );
 
   constructor() {
     inject(ThemeService); // aplica tema e tamanho do texto já na abertura
