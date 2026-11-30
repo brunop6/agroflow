@@ -1,15 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Auth } from '@angular/fire/auth';
+import { Firestore, collection, getDocs, query, where } from '@angular/fire/firestore';
 import { EMPTY, forkJoin } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 import { PlantationService } from '../../../../services/plantation.service';
+import { PlantationReportService } from '../../../../services/plantation-report.service';
 import { Plantation } from '../../../../models/plantation.model';
 import { PlantationIrrigationService } from '../../../irrigations/services/plantation-irrigation.service';
 import { PlantationIrrigation } from '../../../../models/irrigation.model';
 import { MapCoordinate } from '../../../../../../shared/components/map/map.models';
 import { OverviewMapComponent } from '../../components/overview-map/overview-map.component';
 import { IrrigationTemporalStorageService } from '../../../irrigation-control/services/irrigation-temporal-storage.service';
+import { PlotAreaService } from '../../services/plot-area.service';
+import { Sensor, statusSensor } from '../../../sensors/models/sensor.model';
+import { TrashActionsService } from '../../../../../../core/trash/trash-actions.service';
+import { corLavoura } from '../../../../../../core/ui/paginas';
 
 interface OverviewPoint {
   id: string;
@@ -30,11 +37,20 @@ export class PlantationOverviewPage implements OnInit {
   private readonly plantationService = inject(PlantationService);
   private readonly plantationIrrigationService = inject(PlantationIrrigationService);
   private readonly temporalStorageService = inject(IrrigationTemporalStorageService);
+  private readonly firestore = inject(Firestore);
+  private readonly auth = inject(Auth);
+  private readonly plotArea = inject(PlotAreaService);
+  private readonly trash = inject(TrashActionsService);
+  private readonly report = inject(PlantationReportService);
 
   readonly plantationId = signal<string | null>(null);
   readonly plantation = signal<Plantation | null>(null);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly isGeneratingReport = signal(false);
+  readonly sensors = signal<Sensor[]>([]);
+  readonly status = statusSensor;
+  readonly cor = corLavoura;
 
   readonly irrigations = computed(() => {
     const plantationId = this.plantationId();
@@ -43,17 +59,6 @@ export class PlantationOverviewPage implements OnInit {
     }
 
     return this.plantationIrrigationService.getCachedIrrigations(plantationId);
-  });
-
-  readonly irrigationTypeSummary = computed(() => {
-    const countByType = new Map<string, number>();
-
-    for (const irrigation of this.irrigations()) {
-      const currentCount = countByType.get(irrigation.irrigationType) ?? 0;
-      countByType.set(irrigation.irrigationType, currentCount + 1);
-    }
-
-    return Array.from(countByType.entries()).map(([type, count]) => ({ type, count }));
   });
 
   readonly plantationBoundary = computed<MapCoordinate[]>(() => {
@@ -71,8 +76,11 @@ export class PlantationOverviewPage implements OnInit {
     )
   );
 
-  // Placeholder tipado para futura integração de sensores persistidos.
-  readonly sensorPoints = signal<OverviewPoint[]>([]);
+  readonly sensorPoints = computed<OverviewPoint[]>(() =>
+    this.sensors()
+      .filter((s) => s.position.length > 0)
+      .map((s) => ({ id: s.id, lat: s.position[0].lat, lon: s.position[0].lon, label: `${s.name}: ${statusSensor(s).txt}` }))
+  );
   readonly temporalExtractionPoints = signal<OverviewPoint[]>([]);
 
   ngOnInit(): void {
@@ -91,6 +99,7 @@ export class PlantationOverviewPage implements OnInit {
           this.plantationId.set(plantationId);
           this.plantation.set(null);
           this.temporalExtractionPoints.set([]);
+          this.sensors.set([]);
           this.errorMessage.set(null);
           this.isLoading.set(true);
 
@@ -116,6 +125,7 @@ export class PlantationOverviewPage implements OnInit {
           this.plantation.set(result.plantation);
           this.temporalExtractionPoints.set(this.loadTemporalPoints(result.plantation.id));
           this.isLoading.set(false);
+          this.loadSensors(result.plantation.id);
         },
         error: (error: unknown) => {
           console.error('Erro ao carregar overview da plantação:', error);
@@ -125,12 +135,73 @@ export class PlantationOverviewPage implements OnInit {
       });
   }
 
-  trackIrrigationById(_: number, irrigation: PlantationIrrigation): string {
-    return irrigation.id;
+  async downloadReport(): Promise<void> {
+    const plantationId = this.plantationId();
+    if (!plantationId || this.isGeneratingReport()) return;
+
+    this.isGeneratingReport.set(true);
+    this.errorMessage.set(null);
+    try {
+      await this.report.download(plantationId);
+    } catch (error: any) {
+      this.errorMessage.set(error.message);
+    } finally {
+      this.isGeneratingReport.set(false);
+    }
   }
 
-  trackIrrigationType(_: number, item: { type: string; count: number }): string {
-    return item.type;
+  /** Área molhada pelo sistema, em hectares. */
+  areaHa(irrigation: PlantationIrrigation): number {
+    return this.plotArea.calculatePolygonAreaSquareMeters(irrigation.coveragePoints) / 10000;
+  }
+
+  /** Vai para a lixeira (dá para desfazer). */
+  deleteIrrigation(irrigation: PlantationIrrigation): void {
+    const plantationId = this.plantationId();
+    if (!plantationId) return;
+    this.trash.excluir('irrigacao', irrigation.id, irrigation.irrigationType, {
+      plantationId,
+      consequencias: [{ icone: 'history', texto: 'O histórico de irrigação deste sistema é mantido.' }],
+      depois: () => this.plantationIrrigationService.loadPlantationIrrigations(plantationId).subscribe(),
+    });
+  }
+
+  /** Mesma coleção e conversão da tela de Sensores (só os periféricos ficam numa lavoura). */
+  private async loadSensors(plantationId: string): Promise<void> {
+    const uid = this.auth.currentUser?.uid;
+    if (!uid) return;
+    try {
+      const snap = await getDocs(
+        query(collection(this.firestore, 'sensor'), where('userId', '==', uid), where('plantationId', '==', plantationId))
+      );
+      if (this.plantationId() !== plantationId) return;
+      const sensors = snap.docs
+        .filter((d) => !d.data()['deletedAt'])
+        .map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            name: data['name'] || '',
+            macAddress: data['macAddress'] || '',
+            type: data['type'] === true ? 'central' : 'periferico',
+            plantationId: data['plantationId'] || null,
+            parentCentralId: data['parentCentralId'] || null,
+            position: data['position'] || [],
+            isActive: data['isActive'] ?? true,
+            userId: data['userId'] || '',
+            lastInteraction: data['lastInteraction']?.toDate() || new Date(0),
+            createdAt: data['createdAt']?.toDate() || new Date(),
+            updatedAt: data['updatedAt']?.toDate() || new Date(),
+          } as Sensor;
+        });
+      this.sensors.set(sensors.sort((a, b) => a.name.localeCompare(b.name)));
+    } catch (error) {
+      console.error('Erro ao carregar sensores da lavoura:', error);
+    }
+  }
+
+  trackIrrigationById(_: number, irrigation: PlantationIrrigation): string {
+    return irrigation.id;
   }
 
   private loadTemporalPoints(plantationId: string): OverviewPoint[] {

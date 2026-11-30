@@ -1,0 +1,74 @@
+@let p = shell.pagina();
+@let escuro = tema.efetivo() === 'escuro';
+@let avisos = notif.avisosSino();
+<header class="topbar">
+  <button class="btn btn-icone so-movel" type="button" (click)="shell.menuAberto.set(true)" aria-label="Abrir menu">
+    <span class="ic" aria-hidden="true">menu</span>
+  </button>
+
+  <div class="topbar-titulo">
+    <span class="topbar-icone"><span class="ic cheio" aria-hidden="true">{{ p.icone }}</span></span>
+    <div style="min-width: 0"><h1>{{ p.titulo }}</h1><p>{{ p.sub }}</p></div>
+  </div>
+
+  <div class="topbar-acoes">
+    <span [class]="'status-sistema ' + status().tom" [title]="status().txt">
+      <span class="ic" aria-hidden="true">{{ status().icone }}</span><span class="txt">{{ status().txt }}</span>
+    </span>
+
+    <button class="btn btn-icone" type="button" (click)="tema.alternarTema()"
+      [attr.aria-label]="escuro ? 'Usar tema claro' : 'Usar tema escuro'" [title]="escuro ? 'Tema claro' : 'Tema escuro'">
+      <span class="ic" aria-hidden="true">{{ escuro ? 'light_mode' : 'dark_mode' }}</span>
+    </button>
+
+    <div class="sino">
+      <button class="btn btn-icone" type="button" (click)="alternar('sino', $event)"
+        [attr.aria-label]="'Avisos (' + avisos.length + ')'" [attr.aria-expanded]="popup() === 'sino'" title="Avisos">
+        <span class="ic" aria-hidden="true">notifications</span>
+        @if (avisos.length) { <span class="bolinha">{{ avisos.length }}</span> }
+      </button>
+      @if (popup() === 'sino') {
+        <div class="menu-flutuante" role="menu">
+          <h3>Avisos</h3>
+          @for (a of avisos; track a.id) {
+            <button class="menu-item" type="button" role="menuitem" (click)="abrirAviso(a)">
+              <span [class]="'status tom-' + a.tom" style="padding: 0.35rem"><span class="ic" aria-hidden="true">{{ a.icone }}</span></span>
+              <span><b>{{ a.titulo }}</b><br /><span class="mudo pequeno">{{ a.texto }}</span></span>
+            </button>
+          } @empty {
+            <p class="mudo" style="padding: 0.6rem">
+              @if (notif.carregando() && !notif.carregado()) { Verificando… } @else {
+                Nenhum aviso agora. <span class="ic" aria-hidden="true">sentiment_satisfied</span>
+              }
+            </p>
+          }
+        </div>
+      }
+    </div>
+
+    <div style="position: relative">
+      <button class="btn btn-texto" type="button" (click)="alternar('perfil', $event)" aria-label="Seu perfil"
+        [attr.aria-expanded]="popup() === 'perfil'" style="gap: 0.5rem; padding: 0.2rem 0.4rem">
+        <app-user-avatar [url]="auth.currentUserData()?.avatarUrl" [nome]="nome()" />
+        <span class="txt" style="max-width: 8rem; overflow: hidden; text-overflow: ellipsis">{{ nome() }}</span>
+      </button>
+      @if (popup() === 'perfil') {
+        <div class="menu-flutuante" style="width: 16rem">
+          <div class="menu-texto">
+            <span><span class="ic" aria-hidden="true">format_size</span> Tamanho do texto</span>
+            <div class="controle">
+              <button class="btn btn-texto" type="button" (click)="tema.passoTexto(-1); $event.stopPropagation()"
+                aria-label="Diminuir o texto" title="Diminuir o texto" [disabled]="tema.indiceTexto() === 0">A-</button>
+              <b aria-live="polite">{{ tema.nomeTexto() }}</b>
+              <button class="btn btn-texto" type="button" (click)="tema.passoTexto(1); $event.stopPropagation()"
+                aria-label="Aumentar o texto" title="Aumentar o texto" [disabled]="tema.indiceTexto() === ultimoTexto">A+</button>
+            </div>
+          </div>
+          <a class="menu-item" routerLink="/profile" (click)="popup.set(null)"><span class="ic" aria-hidden="true">person</span> Seu perfil</a>
+          <a class="menu-item" routerLink="/settings" (click)="popup.set(null)"><span class="ic" aria-hidden="true">settings</span> Ajuda e ajustes</a>
+          <button class="menu-item" type="button" (click)="sair()"><span class="ic" aria-hidden="true">logout</span> Sair</button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

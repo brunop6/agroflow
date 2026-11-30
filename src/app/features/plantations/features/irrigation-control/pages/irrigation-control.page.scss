@@ -2,7 +2,7 @@
   padding: var(--spacing-sm);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--superficie);
 }
 
 .location-search input {
@@ -11,7 +11,7 @@
   padding: 0.625rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-strong);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--superficie);
 }
 
 .location-search__results {
@@ -28,7 +28,7 @@
   padding: 0.625rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--superficie);
   cursor: pointer;
 }
 
@@ -56,14 +56,14 @@
   padding: 0.625rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-strong);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--superficie);
 }
 
 .map-status {
   padding: var(--spacing-sm);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--superficie);
 }
 
 .weather-results {
@@ -85,7 +85,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--superficie);
 }
 
 .totals-grid {
@@ -98,7 +98,7 @@
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--superficie);
 }
 
 .totals-grid h3 {
@@ -163,7 +163,7 @@ th {
   font-weight: 700;
   line-height: 1;
   color: var(--color-primary);
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--superficie);
   cursor: pointer;
 }
 
@@ -188,7 +188,7 @@ th {
   padding: var(--spacing-md);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--superficie);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
 }
 
@@ -209,7 +209,7 @@ th {
   height: 2rem;
   border-radius: 999px;
   border: 1px solid var(--color-border-strong);
-  background: #fff;
+  background: var(--superficie);
   color: var(--color-primary);
   font-size: 1rem;
   line-height: 1;

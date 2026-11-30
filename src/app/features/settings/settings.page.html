@@ -1,0 +1,27 @@
+<section class="card pilha">
+  <div class="card-titulo"><span class="ic" aria-hidden="true">person</span><h2>Sua conta</h2></div>
+  <p class="mudo">Nome, foto, senha, aparência e tamanho do texto ficam no seu perfil.</p>
+  <div class="linha-botoes">
+    <a class="btn btn-contorno" routerLink="/profile"><span class="ic" aria-hidden="true">person</span> Abrir meu perfil</a>
+    <a class="btn btn-texto" routerLink="/trash"><span class="ic" aria-hidden="true">delete</span> Ver a lixeira</a>
+  </div>
+</section>
+
+<section class="card pilha">
+  <div class="card-titulo"><span class="ic" aria-hidden="true">forum</span><h2>Precisa de ajuda?</h2></div>
+  <p class="mudo">O assistente responde do seu jeito (por escrito ou falando), abre a tela certa e, se algo estiver com problema, chama a equipe.</p>
+  <button class="btn btn-primario" type="button" style="justify-self: start" (click)="abrirAssistente()">
+    <span class="ic" aria-hidden="true">forum</span> Falar com o assistente
+  </button>
+</section>
+
+<app-install-guide />
+
+<section class="card pilha">
+  <div class="card-titulo"><span class="ic" aria-hidden="true">menu_book</span><h2>O que significa cada palavra</h2></div>
+  <div class="glossario">
+    @for (t of termos; track t[1]) {
+      <div><span class="ic" aria-hidden="true">{{ t[0] }}</span><b>{{ t[1] }}</b><span class="mudo">{{ t[2] }}</span></div>
+    }
+  </div>
+</section>

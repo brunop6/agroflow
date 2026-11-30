@@ -1,0 +1,122 @@
+.dashboard-page {
+    padding: var(--spacing-md) 0;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--spacing-sm);
+}
+
+.reader-context {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.form-section__title {
+    margin: 0 0 var(--spacing-sm) 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-text-soft);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+// ── Cartões-resumo ───────────────────────────────────────────────────────────
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--spacing-sm);
+}
+
+.summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-md);
+    background: var(--superficie);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.summary-card--warning {
+    border-color: var(--color-warning);
+    background: rgba(165, 90, 43, 0.06);
+}
+
+.summary-card__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.summary-card__value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-main, var(--color-primary-strong));
+}
+
+// ── Tabela ───────────────────────────────────────────────────────────────────
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.sensors-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+        padding: 0.5rem 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid var(--color-border);
+        font-size: 0.875rem;
+    }
+
+    th {
+        font-weight: 700;
+        color: var(--color-text-soft);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr.is-alert td {
+        background: rgba(165, 90, 43, 0.05);
+    }
+}
+
+.mono-text {
+    font-family: monospace;
+    font-size: 0.8125rem;
+}
+
+.badge {
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.badge.online {
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--color-success);
+}
+
+.badge.offline {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--color-danger);
+}
+
+.chart-empty-hint {
+    margin-top: var(--spacing-sm);
+}

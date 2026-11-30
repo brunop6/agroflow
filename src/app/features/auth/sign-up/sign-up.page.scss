@@ -7,7 +7,7 @@
 }
 
 .auth-card {
-	background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 247, 242, 0.98) 100%);
+	background: var(--superficie);
 }
 
 .auth-card__hero {
@@ -19,7 +19,7 @@
 
 .auth-card__logo {
 	border-radius: 1rem;
-	background: rgba(255, 255, 255, 0.78);
+	background: var(--superficie);
 	box-shadow: var(--shadow-soft);
 }
 

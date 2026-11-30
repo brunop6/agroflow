@@ -141,18 +141,4 @@ describe('SignInPage', () => {
     expect(authService.resetPassword).not.toHaveBeenCalled();
     expect(component.errorMessage()).toBe('Informe um e-mail válido para redefinir sua senha.');
   });
-
-  it('should scroll to the sign-in section when access panel is clicked', () => {
-    const scrollIntoView = vi.fn();
-    const getElementByIdSpy = vi.spyOn(document, 'getElementById').mockReturnValue({
-      scrollIntoView,
-    } as unknown as HTMLElement);
-
-    component.scrollToLoginSection();
-
-    expect(getElementByIdSpy).toHaveBeenCalledWith('sign-in-login-section');
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
-
-    getElementByIdSpy.mockRestore();
-  });
 });

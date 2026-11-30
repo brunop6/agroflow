@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { FirebaseError } from '@angular/fire/app';
 import {
   Auth,
@@ -25,6 +25,11 @@ import { Observable, from, of, throwError } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { User, SignInData, SignUpData } from '../models/user.model';
 
+// Os 2 responsáveis pelo TCC -- mesma lista fixa usada em firestore.rules
+// (isAdmin()). Só controla UI aqui; a permissão real é sempre checada no
+// servidor pelas regras do Firestore/Cloud Functions.
+export const ADMIN_EMAILS = ['alvarogedioneribeiromoraes@gmail.com', 'peresbruno6@gmail.com'];
+
 @Injectable({
   providedIn: 'root',
 })
@@ -38,6 +43,7 @@ export class AuthService {
   currentUser$ = authState(this.auth);
   isAuthenticated = signal(false);
   currentUserData = signal<User | null>(null);
+  readonly isAdmin = computed(() => ADMIN_EMAILS.includes(this.currentUserData()?.email ?? ''));
 
   constructor() {
     this.googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -176,6 +182,12 @@ export class AuthService {
     }
 
     return from(updatePromise).pipe(
+      // Recarrega os dados para a barra de cima mostrar o nome e a foto novos na hora.
+      switchMap(() => this.getUserData(uid)),
+      tap((userData) => {
+        if (userData) this.currentUserData.set(userData);
+      }),
+      map(() => undefined),
       catchError((error) => {
         console.error('Erro ao atualizar perfil:', error);
         throw error;

@@ -26,7 +26,6 @@ export class SignUpPage {
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', Validators.required],
       farm: [''],
       region: [''],
       password: ['', [Validators.required, Validators.minLength(8)]],
@@ -111,7 +110,6 @@ export class SignUpPage {
       firstName: 'Nome',
       lastName: 'Sobrenome',
       email: 'E-mail',
-      phone: 'Telefone',
       password: 'Senha',
       terms: 'Termos de serviço',
     };

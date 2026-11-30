@@ -1,1 +1,22 @@
-/* Profile page styles will follow design system patterns */
+.perfil-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.perfil-avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.6rem;
+}
+
+.perfil-nome {
+  font-size: 1.15rem;
+}
+
+// O <input type="file"> fica escondido; o <label> com cara de botão abre a escolha.
+// Mostra o foco do teclado no botão visível.
+.linha-botoes:has(input[type='file']:focus-visible) label.btn {
+  outline: 3px solid rgba(42, 157, 143, 0.35);
+  outline-offset: 2px;
+}

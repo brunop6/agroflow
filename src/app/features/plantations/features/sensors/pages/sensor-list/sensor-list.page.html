@@ -1,0 +1,129 @@
+<div class="stats">
+  <div class="stat"><span class="ic" aria-hidden="true">check_circle</span><span class="rot">Funcionando bem</span><span class="num">{{ funcionando() }}</span></div>
+  <div class="stat"><span class="ic" aria-hidden="true">warning</span><span class="rot">Precisam de atenção</span><span class="num">{{ atencao() }}</span><span class="det">sem sinal ou desligados</span></div>
+  <div class="stat"><span class="ic" aria-hidden="true">cell_tower</span><span class="rot">Antenas</span><span class="num">{{ centrais().length }}</span><span class="det">recebem os dados e mandam para a internet</span></div>
+</div>
+
+<section class="card pilha">
+  <div class="secao-titulo">
+    <h3><span class="ic" aria-hidden="true">filter_list</span> Mostrar</h3>
+    <a class="btn btn-primario" routerLink="create"><span class="ic" aria-hidden="true">add</span> Adicionar sensor ou antena</a>
+  </div>
+  <div class="chips">
+    <button class="chip" [class.ativo]="filtro() === 'todos'" type="button" (click)="filtro.set('todos')">Todos</button>
+    <button class="chip" [class.ativo]="filtro() === 'atencao'" type="button" (click)="filtro.set('atencao')">
+      <span class="ic" aria-hidden="true">warning</span> Só os que precisam de atenção
+    </button>
+  </div>
+  @if (plantations().length) {
+    <div class="chips">
+      <button class="chip" [class.ativo]="!lavouraId()" type="button" (click)="lavouraId.set('')">Todas as lavouras</button>
+      @for (l of plantations(); track l.id) {
+        <button class="chip chip-lav" [class.ativo]="lavouraId() === l.id" [style.--c]="cor(l.id)" type="button" (click)="lavouraId.set(l.id)">
+          <span class="selo-lav" aria-hidden="true">🌱</span> {{ l.name }}
+        </button>
+      }
+    </div>
+  }
+</section>
+
+@if (isLoading() && !allSensors().length) {
+  <p class="mudo">Carregando sensores…</p>
+} @else if (!allSensors().length) {
+  <div class="card vazio">
+    <span class="ic" aria-hidden="true">sensors</span>
+    <h3>Nenhum sensor cadastrado</h3>
+    <p>Comece pela antena e depois cadastre os sensores de solo.</p>
+    <a class="btn btn-primario" routerLink="create"><span class="ic" aria-hidden="true">add</span> Adicionar antena</a>
+  </div>
+}
+
+@for (g of grupos(); track g.antena.id) {
+  @let st = status(g.antena);
+  <section class="pilha">
+    <div class="linha-botoes">
+      <span class="ic" aria-hidden="true" style="color: var(--sec-txt)">cell_tower</span>
+      <h2>{{ g.antena.name }}</h2>
+      <span [class]="'status tom-' + st.tom"><span class="ic" aria-hidden="true">{{ st.icone }}</span>{{ st.txt }}</span>
+      <span class="mudo">{{ g.total }} sensor(es) ligados nela</span>
+      <a class="btn btn-icone" [routerLink]="[g.antena.id, 'edit']" [attr.aria-label]="'Editar antena ' + g.antena.name" title="Editar antena"><span class="ic" aria-hidden="true">edit</span></a>
+      <button class="btn btn-icone" type="button" (click)="excluir(g.antena)" [attr.aria-label]="'Excluir antena ' + g.antena.name" title="Excluir antena"><span class="ic" aria-hidden="true">delete</span></button>
+    </div>
+    @if (g.sensores.length) {
+      <div class="grade-cards">
+        @for (s of g.sensores; track s.id) {
+          <ng-container *ngTemplateOutlet="cartao; context: { $implicit: s }" />
+        }
+      </div>
+    } @else {
+      <p class="mudo">Nenhum sensor para mostrar com esse filtro.</p>
+    }
+  </section>
+}
+
+@if (orfaos().length) {
+  <section class="pilha">
+    <div class="linha-botoes"><span class="ic" aria-hidden="true">help</span><h2>Sem antena</h2></div>
+    <div class="grade-cards">
+      @for (s of orfaos(); track s.id) {
+        <ng-container *ngTemplateOutlet="cartao; context: { $implicit: s }" />
+      }
+    </div>
+  </section>
+}
+
+<ng-template #cartao let-s>
+  @let st = status(s);
+  @let lav = getPlantationName(s.plantationId);
+  <article class="card pilha-sm">
+    <div class="secao-titulo" style="align-items: flex-start">
+      <div>
+        <h3>{{ s.name }}</h3>
+        <span class="mudo pequeno">
+          @if (lav) {
+            <span class="selo-lav" [style.--c]="cor(s.plantationId)" aria-hidden="true">🌱</span> Em {{ lav }}
+          } @else {
+            <span class="ic" aria-hidden="true">location_on</span> Fora das lavouras
+          }
+        </span>
+      </div>
+      <div>
+        <a class="btn btn-icone" [routerLink]="[s.id, 'edit']" [attr.aria-label]="'Editar ' + s.name" title="Editar"><span class="ic" aria-hidden="true">edit</span></a>
+        <button class="btn btn-icone" type="button" (click)="excluir(s)" [attr.aria-label]="'Excluir ' + s.name" title="Excluir"><span class="ic" aria-hidden="true">delete</span></button>
+      </div>
+    </div>
+    <span [class]="'status tom-' + st.tom" style="justify-self: start"><span class="ic" aria-hidden="true">{{ st.icone }}</span>{{ st.txt }}</span>
+    @let um = umidade(s);
+    @if (um) {
+      <div class="umidade">
+        <div class="umidade-topo">
+          <span><span class="mudo pequeno">Umidade da terra</span><br /><span class="umidade-num">{{ um.pct }}%</span></span>
+          <span [class]="'status tom-' + um.tom">{{ um.txt }}</span>
+        </div>
+        <div class="umidade-trilho" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="um.pct"
+             [attr.aria-label]="'Umidade da terra ' + um.pct + '%'">
+          @if (um.min !== null && um.max !== null) {
+            <div class="umidade-ideal" [style.left.%]="um.min" [style.width.%]="um.max - um.min"></div>
+          }
+          <div [class]="'umidade-valor tom-' + um.tom" [style.width.%]="um.pct" style="background-color: currentColor"></div>
+        </div>
+        @if (s.lastReadingAt) {
+          <span class="mudo pequeno">Medida {{ haQuanto(s.lastReadingAt) }}</span>
+        }
+      </div>
+    } @else if (s.isActive) {
+      <span class="mudo pequeno"><span class="ic" aria-hidden="true">water_drop</span> Ainda sem leitura de umidade</span>
+    }
+    @if (st.tom === 'perigo') {
+      <div class="aviso tom-perigo">
+        <span class="ic" aria-hidden="true">build</span>
+        <div>Não responde {{ haQuanto(s.lastInteraction) }}. Verifique a bateria e se ele está perto da antena.</div>
+      </div>
+    } @else if (st.tom === 'neutro') {
+      <p class="mudo">Desligado no cadastro. Edite para ligar de novo.</p>
+    } @else {
+      <span class="mudo pequeno"><span class="ic" aria-hidden="true">schedule</span> Último sinal: {{ haQuanto(s.lastInteraction) }}</span>
+    }
+    <span class="mudo pequeno" style="font-family: var(--font-mono)">Código {{ s.macAddress }}</span>
+  </article>
+</ng-template>

@@ -1,14 +1,6 @@
 <section class="dashboard-page app-form-shell" aria-labelledby="plantation-overview-title">
   <div class="container stack-lg">
-    <header class="stack-sm">
-      <h1 id="plantation-overview-title">Overview da plantação</h1>
-
-      @if (plantation(); as plantation) {
-        <p class="text-muted">
-          {{ plantation.name }} · {{ plantation.boundaryPoints.length }} vertices de área mapeada
-        </p>
-      }
-    </header>
+    <h1 id="plantation-overview-title" class="sr-only">Overview da plantação</h1>
 
     @if (errorMessage(); as error) {
       <div class="alert alert-error" role="alert">
@@ -16,17 +8,20 @@
       </div>
     }
 
+    <!-- Mesmo espaçamento da barra lateral: botões alinham com "Nova lavoura"
+         e os cards alinham com o card da lavoura. -->
+    <div class="overview-topo">
     <div class="cluster">
       @if (plantationId(); as plantationId) {
-        <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'edit']">
-          Editar plantação
-        </a>
         <a class="btn btn-outline" [routerLink]="['/plantations', plantationId, 'irrigations']">
           Sistemas de irrigação
         </a>
         <a class="btn btn-primary" [routerLink]="['/plantations', plantationId, 'irrigation-control']">
           Controle de irrigação
         </a>
+        <button class="btn btn-outline" type="button" (click)="downloadReport()" [disabled]="isGeneratingReport()">
+          {{ isGeneratingReport() ? 'Gerando PDF...' : 'Baixar relatório PDF' }}
+        </button>
       }
       <a class="btn btn-outline" [routerLink]="['/plantations', 'list']">Voltar para lista</a>
     </div>
@@ -37,8 +32,8 @@
       </div>
     } @else if (plantation(); as plantation) {
       <div class="overview-grid">
-        <article class="panel stack-md">
-          <h2>Mapa consolidado</h2>
+        <article class="card pilha-sm card-lav" [style.--c]="cor(plantation.id)">
+          <h3 class="titulo-lav"><span class="ic" aria-hidden="true">map</span> Mapa consolidado</h3>
 
           <app-overview-map
             [plantationBoundary]="plantationBoundary()"
@@ -47,84 +42,81 @@
             [temporalExtractionPoints]="temporalExtractionPoints()"
           />
 
-          <section class="overview-legend stack-sm" aria-labelledby="overview-map-legend-title">
-            <h3 id="overview-map-legend-title">Legenda de camadas</h3>
+          <section class="overview-legend" aria-label="Legenda de camadas">
             <ul class="overview-legend__list">
               <li><span class="overview-legend__dot overview-legend__dot--plantation" aria-hidden="true"></span> Área da plantação</li>
               <li><span class="overview-legend__dot overview-legend__dot--irrigation" aria-hidden="true"></span> Cobertura de irrigação</li>
               <li><span class="overview-legend__dot overview-legend__dot--sensor" aria-hidden="true"></span> Sensores</li>
-              <li><span class="overview-legend__dot overview-legend__dot--temporal" aria-hidden="true"></span> Pontos temporais</li>
+              <li><span class="overview-legend__dot overview-legend__dot--temporal" aria-hidden="true"></span> Pontos temporais (placeholder)</li>
             </ul>
           </section>
         </article>
 
-        <article class="panel stack-md">
-          <h2>Parâmetros agronômicos</h2>
+        <article class="card pilha-sm card-lav" [style.--c]="cor(plantation.id)">
+          <h3 class="titulo-lav"><span class="ic" aria-hidden="true">tune</span> Parâmetros agronômicos</h3>
 
-          <div class="overview-params-grid">
-            <div class="surface-card stack-2xs">
-              <h3>Nome</h3>
-              <p>{{ plantation.name }}</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Kc base</h3>
-              <p>{{ plantation.baseKc }}</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Altura máxima</h3>
-              <p>{{ plantation.maxHeight }} m</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Umidade mínima</h3>
-              <p>{{ plantation.minMoisture }}%</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Umidade máxima</h3>
-              <p>{{ plantation.maxMoisture }}%</p>
-            </div>
-
-            <div class="surface-card stack-2xs">
-              <h3>Atualizado em</h3>
-              <p>{{ plantation.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
-            </div>
+          <div class="fatos overview-fatos">
+            <div class="fato"><small>Nome</small><b>{{ plantation.name }}</b></div>
+            <div class="fato"><small>Fator da cultura (Kc)</small><b>{{ plantation.baseKc }}</b></div>
+            <div class="fato"><small>Altura máxima</small><b>{{ plantation.maxHeight }} m</b></div>
+            <div class="fato"><small>Umidade ideal</small><b>{{ plantation.minMoisture }}% a {{ plantation.maxMoisture }}%</b></div>
+            <div class="fato"><small>Atualizado em</small><b>{{ plantation.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</b></div>
           </div>
-        </article>
-
-        <article class="panel stack-md">
-          <h2>Tipos de irrigação presentes</h2>
-
-          @if (irrigationTypeSummary().length === 0) {
-            <p class="text-muted">Nenhum sistema de irrigação cadastrado.</p>
-          } @else {
-            <ul class="overview-irrigation-type-list">
-              @for (item of irrigationTypeSummary(); track trackIrrigationType($index, item)) {
-                <li>
-                  <span>{{ item.type }}</span>
-                  <strong>{{ item.count }}</strong>
-                </li>
-              }
-            </ul>
-          }
-
-          <h3>Sistemas mapeados</h3>
-          @if (irrigations().length === 0) {
-            <p class="text-muted">Sem coberturas de irrigação para exibir no mapa.</p>
-          } @else {
-            <ul class="overview-irrigation-list">
-              @for (irrigation of irrigations(); track trackIrrigationById($index, irrigation)) {
-                <li>
-                  <span>{{ irrigation.irrigationType }}</span>
-                  <span class="text-muted">{{ irrigation.coveragePoints.length }} vertices · {{ irrigation.flowRate }} L/h</span>
-                </li>
-              }
-            </ul>
-          }
         </article>
       </div>
     }
+    </div>
+
+    @if (!isLoading()) { @if (plantation(); as plantation) {
+
+      <section class="card pilha">
+        <div class="secao-titulo">
+          <h3><span class="ic" aria-hidden="true">shower</span> Sistemas de irrigação</h3>
+          <a class="btn btn-contorno btn-sm" [routerLink]="['/plantations', plantation.id, 'irrigations', 'create']">
+            <span class="ic" aria-hidden="true">add</span> Adicionar sistema
+          </a>
+        </div>
+        @for (irrigation of irrigations(); track trackIrrigationById($index, irrigation)) {
+          <div class="sistema">
+            <span class="ic cheio" aria-hidden="true">shower</span>
+            <div>
+              <b>{{ irrigation.irrigationType }}</b><br />
+              <span class="mudo pequeno">Molha {{ areaHa(irrigation) | number: '1.0-2' }} ha · joga {{ irrigation.flowRate | number: '1.0-0' }} litros por hora</span>
+            </div>
+            <div class="linha-botoes">
+              <a class="btn btn-icone" [routerLink]="['/plantations', plantation.id, 'irrigations', 'edit', irrigation.id]" [attr.aria-label]="'Editar ' + irrigation.irrigationType" title="Editar">
+                <span class="ic" aria-hidden="true">edit</span>
+              </a>
+              <button class="btn btn-icone" type="button" (click)="deleteIrrigation(irrigation)" [attr.aria-label]="'Excluir ' + irrigation.irrigationType" title="Excluir">
+                <span class="ic" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p class="mudo">Nenhum sistema cadastrado. Sem ele não dá para calcular quanto regar.</p>
+        }
+      </section>
+
+      <section class="card pilha-sm">
+        <div class="secao-titulo">
+          <h3><span class="ic" aria-hidden="true">sensors</span> Sensores nesta lavoura</h3>
+          <a class="btn btn-contorno btn-sm" [routerLink]="['/plantations', 'sensors', 'create']" [queryParams]="{ lavoura: plantation.id }">
+            <span class="ic" aria-hidden="true">add</span> Adicionar sensor
+          </a>
+        </div>
+        @for (sensor of sensors(); track sensor.id) {
+          @let st = status(sensor);
+          <div class="secao-titulo sensor-linha">
+            <span><span class="ic" aria-hidden="true">{{ sensor.type === 'central' ? 'cell_tower' : 'sensors' }}</span> {{ sensor.name }}</span>
+            <span [class]="'status tom-' + st.tom"><span class="ic" aria-hidden="true">{{ st.icone }}</span>{{ st.txt }}</span>
+          </div>
+        } @empty {
+          <p class="mudo">Nenhum sensor instalado aqui.</p>
+        }
+        <a class="btn btn-texto btn-sm" style="justify-self: start" [routerLink]="['/plantations', 'sensors']">
+          <span class="ic" aria-hidden="true">arrow_forward</span> Ver todos os sensores
+        </a>
+      </section>
+    } }
   </div>
 </section>

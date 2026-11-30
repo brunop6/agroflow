@@ -60,6 +60,15 @@
       <button type="button" class="history-toolbar__button" (click)="loadHistoricalData()" [disabled]="isLoading()">
         Carregar dados
       </button>
+      <button
+        type="button"
+        class="history-toolbar__button history-toolbar__button--outline"
+        (click)="downloadReports()"
+        [disabled]="isGeneratingReport() || selectedPlantationCount() === 0"
+        [title]="selectedPlantationCount() === 0 ? 'Selecione uma lavoura ao lado' : 'Baixar relatório PDF das lavouras selecionadas'"
+      >
+        {{ isGeneratingReport() ? 'Gerando PDF...' : 'Baixar relatório' }}
+      </button>
     </div>
   </section>
 

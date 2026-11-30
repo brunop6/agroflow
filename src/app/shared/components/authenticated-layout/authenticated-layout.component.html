@@ -1,10 +1,17 @@
 @if (isAuthenticated()) {
-  <div class="authenticated-layout">
-    <app-authenticated-header />
-    <main class="authenticated-layout__main">
+  <app-sidebar />
+  <div class="fundo-menu" [class.aberto]="shell.menuAberto()" (click)="shell.menuAberto.set(false)"></div>
+  <div class="principal">
+    <app-topbar />
+    <main class="conteudo" id="conteudo">
       <router-outlet />
     </main>
   </div>
+  @defer (on idle) {
+    <app-assistant-widget />
+  }
 } @else {
   <router-outlet />
 }
+<app-toasts />
+<app-confirm-dialog />

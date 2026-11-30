@@ -22,6 +22,9 @@ import {
   PlantationIrrigationTotals,
 } from '../../../models/irrigation.model';
 import { PlantationService } from '../../../services/plantation.service';
+import { corLavoura } from '../../../../../core/ui/paginas';
+import { NotificationsService } from '../../../../../core/notifications/notifications.service';
+import { ToastService } from '../../../../../core/ui/toast.service';
 import { PlotAreaService } from '../../overview/services/plot-area.service';
 import { PlantationIrrigationService } from '../../irrigations/services/plantation-irrigation.service';
 import { IrrigationTemporalStorageService } from '../services/irrigation-temporal-storage.service';
@@ -52,6 +55,11 @@ interface UnitInfoModalContent {
 export class IrrigationControlPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly plantationService = inject(PlantationService);
+  /** lavouras para trocar de lavoura sem sair da tela */
+  readonly plantations = this.plantationService.plantations;
+  readonly cor = corLavoura;
+  private readonly notifications = inject(NotificationsService);
+  private readonly toast = inject(ToastService);
   private readonly plantationIrrigationService = inject(PlantationIrrigationService);
   private readonly plotAreaService = inject(PlotAreaService);
   private readonly irrigationService = inject(IrrigationService);
@@ -481,7 +489,9 @@ export class IrrigationControlPage implements OnInit {
       .pipe(finalize(() => this.isSavingHistory.set(false)))
       .subscribe({
         next: () => {
-          this.feedbackMessage.set('Calculo concluido e historico salvo com sucesso.');
+          this.feedbackMessage.set('Cálculo concluído e histórico salvo com sucesso.');
+          this.toast.mostrar('Pronto! O cálculo de hoje foi salvo no histórico.');
+          this.notifications.carregar().catch(() => {});
         },
         error: (error: unknown) => {
           console.error('Erro ao salvar historico de irrigação:', error);

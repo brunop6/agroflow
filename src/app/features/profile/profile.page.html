@@ -1,8 +1,103 @@
-<section class="dashboard-page app-form-shell" aria-labelledby="profile-title">
-  <div class="container stack-lg">
-    <h1 id="profile-title">Perfil do usuário</h1>
-    <div class="panel stack-md">
-      <p class="text-muted">Página de perfil será implementada em breve.</p>
+<h1 class="sr-only">Seu perfil</h1>
+
+<section class="card pilha">
+  <div class="card-titulo"><span class="ic" aria-hidden="true">person</span><h2>Seus dados</h2></div>
+
+  @if (usuario(); as u) {
+    <div class="perfil-cabecalho">
+      <app-user-avatar class="perfil-avatar" [url]="foto()" [nome]="u.firstName" />
+      <div class="pilha-sm">
+        <strong class="perfil-nome">{{ nomeCompleto() }}</strong>
+        <span class="mudo">{{ u.email }}</span>
+        <span class="mudo pequeno">Conta criada em {{ u.createdAt | date: 'dd/MM/yyyy' }}</span>
+      </div>
     </div>
+
+    <form class="pilha" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="perfil-nome">Nome</label>
+          <input id="perfil-nome" type="text" formControlName="firstName" autocomplete="given-name"
+            [attr.aria-invalid]="form.controls.firstName.invalid && form.controls.firstName.touched" />
+          @if (form.controls.firstName.invalid && form.controls.firstName.touched) {
+            <span class="campo-erro"><span class="ic" aria-hidden="true">error</span> Escreva seu nome.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="perfil-sobrenome">Sobrenome</label>
+          <input id="perfil-sobrenome" type="text" formControlName="lastName" autocomplete="family-name"
+            [attr.aria-invalid]="form.controls.lastName.invalid && form.controls.lastName.touched" />
+          @if (form.controls.lastName.invalid && form.controls.lastName.touched) {
+            <span class="campo-erro"><span class="ic" aria-hidden="true">error</span> Escreva seu sobrenome.</span>
+          }
+        </div>
+      </div>
+
+      <div class="campo">
+        <span class="rotulo">Foto</span>
+        <div class="linha-botoes">
+          <label class="btn btn-contorno btn-sm" for="perfil-foto">
+            <span class="ic" aria-hidden="true">photo_camera</span> {{ u.avatarUrl ? 'Trocar foto' : 'Escolher foto' }}
+          </label>
+          <input id="perfil-foto" class="sr-only" type="file" accept="image/*" (change)="escolherFoto($event)" />
+          @if (fotoArquivo()) {
+            <span class="mudo pequeno">Foto nova escolhida. Clique em "Salvar" para guardar.</span>
+            <button class="btn btn-texto btn-sm" type="button" (click)="cancelarFoto()">Cancelar</button>
+          }
+        </div>
+        @if (erroFoto(); as erro) {
+          <span class="campo-erro"><span class="ic" aria-hidden="true">error</span> {{ erro }}</span>
+        }
+      </div>
+
+      <button class="btn btn-primario" type="submit" style="justify-self: start"
+        [disabled]="salvando() || (form.pristine && !fotoArquivo())">
+        <span class="ic" aria-hidden="true">save</span> {{ salvando() ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </form>
+  } @else {
+    <p class="mudo">Carregando seus dados…</p>
+  }
+</section>
+
+<section class="card pilha">
+  <div class="card-titulo"><span class="ic" aria-hidden="true">lock</span><h2>Senha e acesso</h2></div>
+  @if (temGoogle()) {
+    <p class="mudo">Você pode entrar com sua conta Google.</p>
+  }
+  @if (temSenha()) {
+    <p class="mudo">Para trocar a senha, mandamos um link para o seu e-mail.</p>
+    <button class="btn btn-contorno" type="button" style="justify-self: start" (click)="trocarSenha()" [disabled]="enviandoSenha()">
+      <span class="ic" aria-hidden="true">mail</span> {{ enviandoSenha() ? 'Enviando…' : 'Enviar e-mail para trocar a senha' }}
+    </button>
+  }
+  <div class="linha-botoes">
+    <a class="btn btn-texto" routerLink="/trash"><span class="ic" aria-hidden="true">delete</span> Ver a lixeira</a>
+    <button class="btn btn-perigo-contorno" type="button" (click)="sair()">
+      <span class="ic" aria-hidden="true">logout</span> Sair da conta
+    </button>
   </div>
+</section>
+
+<section class="card pilha">
+  <div class="card-titulo"><span class="ic" aria-hidden="true">contrast</span><h2>Aparência</h2></div>
+  <div class="opcoes" role="radiogroup" aria-label="Tema">
+    @for (t of temas; track t[0]) {
+      <button class="opcao" [class.ativo]="tema.escolha() === t[0]" type="button" role="radio"
+        [attr.aria-checked]="tema.escolha() === t[0]" (click)="tema.definirTema(t[0])">
+        <span class="ic" aria-hidden="true">{{ t[1] }}</span><strong>{{ t[2] }}</strong><span class="desc">{{ t[3] }}</span>
+      </button>
+    }
+  </div>
+
+  <span class="rotulo"><span class="ic" aria-hidden="true">format_size</span> Tamanho do texto</span>
+  <div class="opcoes" role="radiogroup" aria-label="Tamanho do texto">
+    @for (t of tamanhos; track t[0]) {
+      <button class="opcao" [class.ativo]="tema.escala() === t[0]" type="button" role="radio"
+        [attr.aria-checked]="tema.escala() === t[0]" (click)="tema.definirTexto(t[0])">
+        <span class="amostra-texto" [style.font-size.rem]="1.15 * t[0]">Aa</span><strong>{{ t[1] }}</strong><span class="desc">{{ descTexto(t[0]) }}</span>
+      </button>
+    }
+  </div>
+  <p class="mudo pequeno">Também dá para mudar pelo menu do seu nome, no canto de cima (A- / A+). Fica guardado neste aparelho.</p>
 </section>

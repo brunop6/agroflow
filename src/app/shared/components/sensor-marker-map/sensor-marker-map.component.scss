@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.coord-map__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-secondary-soft, rgba(42, 157, 143, 0.08));
+  border-radius: var(--radius-md);
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted, #555);
+}
+
+.coord-map__hint-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.coord-map__canvas {
+  width: 100%;
+  height: clamp(18rem, 44vh, 30rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-card);
+  cursor: crosshair;
+}

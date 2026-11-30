@@ -63,7 +63,8 @@ export class PlantationService {
 
     return from(getDocs(queryDocs)).pipe(
       map((snapshot) => {
-        const plantations: Plantation[] = snapshot.docs.map((doc) => {
+        // itens na lixeira (deletedAt) não aparecem nas telas
+        const plantations: Plantation[] = snapshot.docs.filter((doc) => !doc.data()['deletedAt']).map((doc) => {
           const data = doc.data();
           return {
             ...data,
@@ -97,7 +98,7 @@ export class PlantationService {
 
     return from(getDoc(plantationDoc)).pipe(
       map((docSnapshot) => {
-        if (!docSnapshot.exists()) {
+        if (!docSnapshot.exists() || docSnapshot.data()['deletedAt']) {
           return null;
         }
 

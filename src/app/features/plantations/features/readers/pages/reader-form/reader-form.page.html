@@ -1,0 +1,228 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="reader-title">
+    <div class="container stack-lg">
+
+        <header class="stack-sm">
+            <div class="sensor-form-header">
+                <div>
+                    <span class="eyebrow">Configuração de Hardware</span>
+                    <h1 id="reader-title">
+                        {{ isEditMode() ? 'Editar Leitor ESP32' : 'Cadastrar Leitor ESP32-CAM' }}
+                    </h1>
+                    <p class="text-muted">
+                        Na <strong>nuvem</strong> o ESP32-CAM posta a foto direto na Cloud Function e
+                        se autentica com <strong>ID do leitor + chave</strong>. No modo
+                        <strong>local</strong> (servidor Python) vale o <strong>IP fixo</strong>.
+                        Só leitores cadastrados e ativos são processados.
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">
+            <p>{{ errorMessage() }}</p>
+        </div>
+        }
+
+        @if (isEditMode() && current(); as r) {
+        <div class="alert alert-info reader-telemetry">
+            <strong>Última leitura:</strong>
+            @if (r.lastReadingAt) {
+            {{ r.lastReading }} m³
+            @if (r.lastReadingConfidence != null) {
+            <span class="text-muted">(confiança {{ r.lastReadingConfidence | percent:'1.0-0' }})</span>
+            }
+            <span class="text-muted">— {{ r.lastReadingAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            @if (r.lastConsumption != null) {
+            <br /><span class="text-muted">Consumo desde a anterior: {{ r.lastConsumption | number:'1.0-3' }} m³</span>
+            }
+            } @else {
+            <span class="text-muted">nenhuma leitura recebida ainda</span>
+            }
+            <br />
+            <a [routerLink]="['/plantations', 'readers', 'history']" [queryParams]="{ reader: r.id }">
+                Ver histórico completo de leituras →
+            </a>
+        </div>
+        }
+
+        @if (isEditMode() && current(); as r) {
+        <div class="panel stack-md device-creds">
+            @if (justCreated()) {
+            <div class="alert alert-success">
+                Leitor criado. <strong>Copie a chave abaixo</strong> e coloque no firmware
+                (<code>READER_KEY</code>) — ela não é mostrada em texto puro em nenhum outro lugar.
+            </div>
+            }
+            <h3 class="form-section__title">Credenciais para o firmware</h3>
+            <p class="text-muted hint-text">
+                O leitor manda as fotos para a <strong>central</strong> (rede "AgroFlow_Rede_Interna"), e a central envia
+                para a nuvem. <code>READER_ID</code> e <code>READER_KEY</code> vão no firmware do ESP32-CAM; a URL abaixo
+                vai no firmware da central (<code>HIDRO_FUNCTION_URL</code>).
+            </p>
+
+            <div class="form-group">
+                <label>HIDRO_FUNCTION_URL — Cloud Function (firmware da central)</label>
+                <div class="copy-row">
+                    <input class="form-control mono-input" readonly [value]="imageFnUrl" />
+                    <button type="button" class="btn btn-outline btn-sm" (click)="copy('url')">
+                        {{ copied() === 'url' ? 'copiado!' : 'copiar' }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>READER_ID — <code>X-Reader-Id</code></label>
+                <div class="copy-row">
+                    <input class="form-control mono-input" readonly
+                        [value]="r.readerId || '(defina o ID do leitor abaixo e salve)'" />
+                    <button type="button" class="btn btn-outline btn-sm" (click)="copy('id')"
+                        [disabled]="!r.readerId">
+                        {{ copied() === 'id' ? 'copiado!' : 'copiar' }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>READER_KEY — <code>X-Reader-Key</code> (secreta)</label>
+                <div class="copy-row">
+                    <input class="form-control mono-input" readonly [value]="r.deviceKey" />
+                    <button type="button" class="btn btn-outline btn-sm" (click)="copy('key')">
+                        {{ copied() === 'key' ? 'copiado!' : 'copiar' }}
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="regenerateKey()"
+                        [disabled]="isLoading()">
+                        regenerar
+                    </button>
+                </div>
+                <small class="text-muted hint-text">
+                    Regenerar invalida o ESP32 atual até você regravar o firmware.
+                </small>
+            </div>
+        </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="panel stack-lg" novalidate>
+
+            <div class="form-section">
+                <h3 class="form-section__title">Identificação</h3>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="reader-ip">IP fixo na rede local *</label>
+                        <input id="reader-ip" type="text" formControlName="ipAddress"
+                            placeholder="192.168.0.55" inputmode="decimal"
+                            [class.is-invalid]="form.get('ipAddress')?.invalid && form.get('ipAddress')?.touched"
+                            class="form-control mono-input" />
+                        @if (getFieldError('ipAddress')) {
+                        <span class="form-error">{{ getFieldError('ipAddress') }}</span>
+                        }
+                        <small class="text-muted hint-text">
+                            {{ isEditMode()
+                                ? 'O IP não pode ser alterado (é a chave do leitor).'
+                                : 'Reserve esse IP no roteador para o ESP32 não trocar de endereço.' }}
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reader-name">Nome amigável *</label>
+                        <input id="reader-name" type="text" formControlName="name"
+                            placeholder="Ex: Hidrômetro — Casa de Bombas"
+                            [class.is-invalid]="form.get('name')?.invalid && form.get('name')?.touched"
+                            class="form-control" />
+                        @if (getFieldError('name')) {
+                        <span class="form-error">{{ getFieldError('name') }}</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="reader-id">ID do leitor (header X-Reader-Id) *</label>
+                        <input id="reader-id" type="text" formControlName="readerId"
+                            placeholder="hidrometro-01" class="form-control mono-input"
+                            [class.is-invalid]="form.get('readerId')?.invalid && form.get('readerId')?.touched" />
+                        @if (getFieldError('readerId')) {
+                        <span class="form-error">{{ getFieldError('readerId') }}</span>
+                        }
+                        <small class="text-muted hint-text">
+                            Identifica o leitor na nuvem. Único por conta. Deve bater com
+                            <code>READER_ID</code> no firmware.
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="reader-mac">MAC do ESP32</label>
+                        <input id="reader-mac" type="text" formControlName="macAddress"
+                            placeholder="AA:BB:CC:DD:EE:FF" class="form-control mono-input" />
+                        <small class="text-muted hint-text">Opcional, só informativo.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section__title">Vínculo e operação</h3>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="reader-plantation">Área de plantio</label>
+                        <select id="reader-plantation" formControlName="plantationId" class="form-control">
+                            <option value="">— Não vinculado —</option>
+                            @for (p of plantations(); track p.id) {
+                            <option [value]="p.id">{{ p.name }}</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reader-irrigation">Sistema de irrigação medido</label>
+                        <select id="reader-irrigation" formControlName="irrigationId" class="form-control"
+                            [attr.disabled]="!form.get('plantationId')?.value ? '' : null">
+                            <option value="">— Nenhum —</option>
+                            @for (i of irrigations(); track i.id) {
+                            <option [value]="i.id">{{ i.irrigationType }} ({{ i.flowRate }} L/h)</option>
+                            }
+                        </select>
+                        <small class="text-muted hint-text">
+                            Usado para cruzar o consumo medido com o volume calculado.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="reader-interval">Intervalo de captura (min) *</label>
+                        <input id="reader-interval" type="number" min="5" max="1440" step="5"
+                            formControlName="intervalMinutes"
+                            [class.is-invalid]="form.get('intervalMinutes')?.invalid && form.get('intervalMinutes')?.touched"
+                            class="form-control" />
+                        @if (getFieldError('intervalMinutes')) {
+                        <span class="form-error">{{ getFieldError('intervalMinutes') }}</span>
+                        }
+                        <small class="text-muted hint-text">Deve bater com LEITURA_INTERVALO_S do firmware (60 min = padrão).</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="reader-server">URL do servidor de IA</label>
+                        <input id="reader-server" type="text" formControlName="aiServerUrl"
+                            placeholder="http://192.168.0.100:5000/leitura" class="form-control mono-input" />
+                        <small class="text-muted hint-text">Opcional, só para referência.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" formControlName="isActive" />
+                    <span>Leitor ativo (se desmarcado, o servidor rejeita as imagens dele)</span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit" [disabled]="form.invalid || isLoading()"
+                    [attr.aria-busy]="isLoading()">
+                    {{ isLoading() ? 'Salvando...' : 'Salvar leitor' }}
+                </button>
+                <button class="btn btn-ghost" type="button" (click)="cancel()" [disabled]="isLoading()">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</section>

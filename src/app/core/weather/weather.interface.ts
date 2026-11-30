@@ -82,6 +82,12 @@ export interface WeatherState {
   weatherData: WeatherInterface | null;
 }
 
+export interface GetWeatherDataPayload {
+  lat: number;
+  lon: number;
+  exclude?: string;
+}
+
 export interface WeatherPointRequest {
   id?: string;
   lat: number;

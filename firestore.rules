@@ -10,6 +10,15 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Os 2 responsáveis pelo TCC -- únicos usuários reais do projeto hoje.
+    // Lista fixa (não há coleção de admins): simples e autodocumentado.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email in [
+        'alvarogedioneribeiromoraes@gmail.com',
+        'peresbruno6@gmail.com'
+      ];
+    }
+
     function isValidName(value) {
       return value is string && value.size() >= 1 && value.size() <= 80;
     }
@@ -141,12 +150,21 @@ service cloud.firestore {
         'maxHeight',
         'minMoisture',
         'maxMoisture',
-        'updatedAt'
+        'updatedAt',
+        'deletedAt'
       ]);
+    }
+
+    // Lixeira: "deletedAt" marca o item como excluído (dá para restaurar).
+    // Ausente = item ativo; presente = timestamp de quando foi para a lixeira.
+    function isValidDeletedAt() {
+      return !('deletedAt' in request.resource.data)
+        || request.resource.data.deletedAt is timestamp;
     }
 
     function isValidPlantationUpdate() {
       return hasOnlyAllowedPlantationUpdateFields()
+        && isValidDeletedAt()
         && request.resource.data.createdAt == resource.data.createdAt
         && isValidPlantationName(request.resource.data.name)
         && isValidBoundaryPoints(request.resource.data.boundaryPoints)
@@ -221,12 +239,14 @@ service cloud.firestore {
         'irrigationType',
         'coveragePoints',
         'flowRate',
-        'updatedAt'
+        'updatedAt',
+        'deletedAt'
       ]);
     }
 
     function isValidIrrigationUpdate() {
       return hasOnlyAllowedIrrigationUpdateFields()
+        && isValidDeletedAt()
         && request.resource.data.createdAt == resource.data.createdAt
         && isValidIrrigationType(request.resource.data.irrigationType)
         && isValidCoveragePoints(request.resource.data.coveragePoints)
@@ -267,6 +287,13 @@ service cloud.firestore {
       ]);
     }
 
+    function isValidHistoryData(value) {
+      return value is list
+        && value.size() > 0
+        && value.size() <= 100
+        && isValidHistoryDataEntry(value[0]);
+    }
+
     function isValidHistoryCreate(userId) {
       return hasRequiredHistoryCreateFields()
         && hasOnlyAllowedHistoryCreateFields()
@@ -274,17 +301,16 @@ service cloud.firestore {
         && request.resource.data.plantationId is string
         && request.resource.data.plantationId.size() > 0
         && request.resource.data.date is timestamp
-        && request.resource.data.data is list
-        && request.resource.data.data.size() > 0
-        && request.resource.data.data.size() <= 100
-        && isValidHistoryDataEntry(request.resource.data.data[0])
+        && isValidHistoryData(request.resource.data.data)
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.resource.data.createdAt;
     }
 
+    // Reexecutar o cálculo no mesmo dia regrava "data" do registro daquele dia.
     function hasOnlyAllowedHistoryUpdateFields() {
       return request.resource.data.diff(resource.data).changedKeys().hasOnly([
+        'data',
         'updatedAt'
       ]);
     }
@@ -294,7 +320,7 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.plantationId == resource.data.plantationId
         && request.resource.data.date == resource.data.date
-        && request.resource.data.data == resource.data.data
+        && isValidHistoryData(request.resource.data.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt > resource.data.updatedAt;
@@ -332,10 +358,92 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
     }
+     
+    match /sensor/{sensorMAC} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId) 
+                    && !exists(/databases/$(database)/documents/sensor/$(sensorMAC));
+      allow update: if isOwner(resource.data.userId) 
+                    && isOwner(request.resource.data.userId);
+      // "Excluir para sempre" na Lixeira (excluir normal só marca deletedAt via update)
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    match /sensor_data/{dataId} {
+      allow create: if
+        get(/databases/$(database)/documents/sensor/$(request.resource.data.sensorId)).data.parentCentralId == request.resource.data.centralId;
+      allow read: if request.auth != null &&
+        get(/databases/$(database)/documents/sensor/$(resource.data.sensorId)).data.userId == request.auth.uid;
+    }
+
+    // ----------------------------------------------------------------
+    // Leitores ESP32-CAM de hidrômetro
+    // id do documento = IP do dispositivo "sanitizado" (192_168_0_55)
+    // ----------------------------------------------------------------
+    function isValidReaderCreate() {
+      return request.resource.data.userId == request.auth.uid
+        && request.resource.data.ipAddress is string
+        && request.resource.data.ipAddress.size() >= 7
+        && isValidName(request.resource.data.name)
+        && request.resource.data.isActive is bool
+        && request.resource.data.readerId is string
+        && request.resource.data.readerId.size() >= 2
+        && request.resource.data.deviceKey is string
+        && request.resource.data.deviceKey.size() >= 16;
+    }
+
+    match /esp32_reader/{readerId} {
+      // dono lê o próprio doc (inclui deviceKey, que ele precisa p/ gravar no firmware)
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId)
+                    && isValidReaderCreate()
+                    && !exists(/databases/$(database)/documents/esp32_reader/$(readerId));
+      // IP e createdAt são imutáveis; deviceKey pode ser regenerado pelo dono
+      allow update: if isOwner(resource.data.userId)
+                    && isOwner(request.resource.data.userId)
+                    && request.resource.data.ipAddress == resource.data.ipAddress
+                    && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    // Leituras de hidrômetro: SÓ a Cloud Function (Admin SDK) grava; cliente só lê as suas.
+    match /hidrometer_reading/{readingId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create, update, delete: if false;
+    }
+
+    match /commands/{cmdId} {
+      allow read, update: if request.auth != null;
+      allow create: if isOwner(request.resource.data.userId);
+    }
+
+    // Chamados abertos pelo agente de IA (Cloud Function, Admin SDK) para a
+    // equipe de dev revisar. Cliente não cria/edita direto (só o agente, via
+    // a tool criarChamadoDev) -- evita usuário forjar chamados fora do fluxo.
+    // O dono só pode ler os seus, para acompanhar o status.
+    // Admin (os 2 devs) lista/lê tudo para a tela de admin, e pode atualizar
+    // só o status/nota de triagem -- nunca os campos de origem do chamado.
+    function isValidAdminTriageUpdate() {
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+    }
+
+    match /dev_report/{reportId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if false;
+      allow update: if isAdmin() && isValidAdminTriageUpdate();
+      allow delete: if false;
+    }
+
+    // Pedidos de atendimento humano abertos pelo agente. Mesmo raciocínio.
+    match /support_ticket/{ticketId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if false;
+      allow update: if isAdmin() && isValidAdminTriageUpdate();
+      allow delete: if false;
+    }
 
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }
-

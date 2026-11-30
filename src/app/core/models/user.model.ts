@@ -12,7 +12,6 @@ export interface SignUpData {
   lastName: string;
   email: string;
   password: string;
-  phone?: string;
   farm?: string;
   region?: string;
   avatar?: File;

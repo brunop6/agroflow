@@ -1,0 +1,215 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="sensor-title">
+    <div class="container stack-lg">
+
+        <header class="stack-sm">
+            <div class="sensor-form-header">
+                <div>
+                    <span class="eyebrow">Configuração de Hardware</span>
+                    <h1 id="sensor-title">{{ isEditMode() ? 'Editar Sensor IoT' : 'Vincular Novo Sensor' }}</h1>
+                    <p class="text-muted">
+                        Associe um identificador físico LoRaWAN para coletar telemetria em tempo real.
+                    </p>
+                </div>
+                <div class="sensor-count-badge">Meus Sensores: {{ sensorCount() }}</div>
+            </div>
+        </header>
+
+        @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">
+            <p>{{ errorMessage() }}</p>
+        </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="panel stack-lg" novalidate>
+
+            <!-- Tipo e identificação -->
+            <div class="form-section">
+                <h3 class="form-section__title">Identificação</h3>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="sensor-type">Tipo de Dispositivo</label>
+                        <select id="sensor-type" formControlName="type" class="form-control">
+                            <option value="central">Central — coleta e repassa dados</option>
+                            <option value="periferico">Periférico — coleta dados no solo</option>
+                        </select>
+                        <small class="text-muted hint-text">Define o papel do equipamento na rede</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sensor-mac">Endereço MAC / ID do Dispositivo</label>
+                        <input id="sensor-mac" type="text" formControlName="macAddress"
+                            placeholder="Ex: 24DCC3A1B2C3"
+                            [attr.disabled]="isEditMode() ? '' : null"
+                            [class.is-invalid]="form.get('macAddress')?.invalid && form.get('macAddress')?.touched"
+                            class="form-control" />
+                        @if (getFieldError('macAddress')) {
+                        <span class="form-error">{{ getFieldError('macAddress') }}</span>
+                        }
+                        @if (isEditMode()) {
+                        <small class="text-muted hint-text">O MAC Address não pode ser alterado após a criação.</small>
+                        } @else {
+                        <small class="text-muted hint-text">É o "ID" que a placa mostra: central no portal 192.168.4.1
+                            (rede AgroFlow_Rede_Interna), sensor na aba "Sensores" desse portal. Pode colar com ou sem ":".</small>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sensor-name">Nome amigável</label>
+                    <input id="sensor-name" type="text" formControlName="name"
+                        placeholder="Ex: Sensor de Solo — Zona Norte"
+                        [class.is-invalid]="form.get('name')?.invalid && form.get('name')?.touched"
+                        class="form-control" />
+                    @if (getFieldError('name')) {
+                    <span class="form-error">{{ getFieldError('name') }}</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Campos específicos para Periférico -->
+            @if (isPeripheral()) {
+            <div class="form-section peripheral-fields stack-md">
+                <h3 class="form-section__title">Configurações do Periférico</h3>
+
+                <div class="form-grid-2">
+                    <!-- Central Pai -->
+                    <div class="form-group">
+                        <label for="parent-central-id">Central de Comunicação Pai</label>
+                        <select id="parent-central-id" formControlName="parentCentralId"
+                            [class.is-invalid]="form.get('parentCentralId')?.invalid && form.get('parentCentralId')?.touched"
+                            class="form-control">
+                            <option value="" disabled>Selecione uma central...</option>
+                            @for (central of centralSensors(); track central.id) {
+                            <option [value]="central.id">{{ central.name }} ({{ central.macAddress }})</option>
+                            }
+                        </select>
+                        @if (getFieldError('parentCentralId')) {
+                        <span class="form-error">{{ getFieldError('parentCentralId') }}</span>
+                        }
+                        @if (centralSensors().length === 0) {
+                        <small class="text-warning hint-text">Nenhum sensor central encontrado. Cadastre uma central
+                            primeiro.</small>
+                        }
+                    </div>
+
+                    <!-- Plantação Associada -->
+                    <div class="form-group">
+                        <label for="plantation-id">Área de Plantio Relacionada</label>
+                        <select id="plantation-id" formControlName="plantationId"
+                            [class.is-invalid]="form.get('plantationId')?.invalid && form.get('plantationId')?.touched"
+                            class="form-control">
+                            <option value="" disabled>Selecione uma plantação...</option>
+                            @for (plantation of availablePlantations(); track plantation.id) {
+                            <option [value]="plantation.id">{{ plantation.name }}</option>
+                            }
+                        </select>
+                        @if (getFieldError('plantationId')) {
+                        <span class="form-error">{{ getFieldError('plantationId') }}</span>
+                        }
+                        @if (availablePlantations().length === 0) {
+                        <small class="text-warning hint-text">Nenhuma plantação encontrada. Cadastre uma plantação
+                            primeiro.</small>
+                        }
+                    </div>
+                </div>
+
+                <!-- Seção de Coordenadas + Mapa -->
+                <div class="coords-section">
+                    <div class="coords-section__header">
+                        <h4 class="coords-section__title">Localização no Campo</h4>
+                        @if (mapCoordinate()) {
+                        <span class="coords-section__preview">
+                            {{ mapCoordinate()!.lat | number:'1.6-6' }},
+                            {{ mapCoordinate()!.lon | number:'1.6-6' }}
+                        </span>
+                        }
+                    </div>
+
+                    <div class="coords-inputs">
+                        <div class="form-group">
+                            <label for="sensor-lat">Latitude</label>
+                            <input id="sensor-lat" type="number" step="any" formControlName="positionLat"
+                                placeholder="-23.550520"
+                                [class.is-invalid]="form.get('positionLat')?.invalid && form.get('positionLat')?.touched"
+                                class="form-control mono-input" />
+                            @if (getFieldError('positionLat')) {
+                            <span class="form-error">{{ getFieldError('positionLat') }}</span>
+                            }
+                        </div>
+                        <div class="form-group">
+                            <label for="sensor-lon">Longitude</label>
+                            <input id="sensor-lon" type="number" step="any" formControlName="positionLon"
+                                placeholder="-46.633308"
+                                [class.is-invalid]="form.get('positionLon')?.invalid && form.get('positionLon')?.touched"
+                                class="form-control mono-input" />
+                            @if (getFieldError('positionLon')) {
+                            <span class="form-error">{{ getFieldError('positionLon') }}</span>
+                            }
+                        </div>
+                    </div>
+
+                    @if ((form.get('positionLat')?.invalid || form.get('positionLon')?.invalid) &&
+                    (form.get('positionLat')?.touched || form.get('positionLon')?.touched)) {
+                    <small class="text-error hint-text">
+                        Ambas as coordenadas são obrigatórias. Use valores negativos para Sul e Oeste.
+                    </small>
+                    }
+
+                    <!-- Mapa interativo -->
+                    <app-sensor-marker-map
+                        [coordinate]="mapCoordinate()"
+                        (coordinateChanged)="onMapCoordinateSelected($event)"
+                    />
+                </div>
+            </div>
+            }
+
+            <!-- Status Operacional -->
+            <div class="checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" formControlName="isActive" />
+                    <span>Manter sensor ativo imediatamente</span>
+                </label>
+            </div>
+
+            <!-- Botões de ação -->
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit" [disabled]="form.invalid || isLoading()"
+                    [attr.aria-busy]="isLoading()">
+                    {{ isLoading() ? 'Salvando...' : 'Salvar Configuração' }}
+                </button>
+                <button class="btn btn-ghost" type="button" (click)="cancel()" [disabled]="isLoading()">
+                    Cancelar
+                </button>
+            </div>
+
+            @if (form.invalid && form.touched) {
+            <div class="alert alert-info validation-summary">
+                <strong>Campos pendentes:</strong>
+                <ul>
+                    @if (form.get('name')?.invalid && form.get('name')?.touched) {
+                    <li>Nome do sensor é obrigatório</li>
+                    }
+                    @if (form.get('macAddress')?.invalid && form.get('macAddress')?.touched) {
+                    <li>MAC Address é obrigatório</li>
+                    }
+                    @if (isPeripheral()) {
+                    @if (form.get('parentCentralId')?.invalid && form.get('parentCentralId')?.touched) {
+                    <li>Central pai é obrigatória</li>
+                    }
+                    @if (form.get('plantationId')?.invalid && form.get('plantationId')?.touched) {
+                    <li>Plantação é obrigatória</li>
+                    }
+                    @if (form.get('positionLat')?.invalid && form.get('positionLat')?.touched) {
+                    <li>Latitude é obrigatória</li>
+                    }
+                    @if (form.get('positionLon')?.invalid && form.get('positionLon')?.touched) {
+                    <li>Longitude é obrigatória</li>
+                    }
+                    }
+                </ul>
+            </div>
+            }
+        </form>
+    </div>
+</section>

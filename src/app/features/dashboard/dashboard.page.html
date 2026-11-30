@@ -1,18 +1,121 @@
-<section class="dashboard-page app-form-shell" aria-labelledby="dashboard-title">
-	<div class="container stack-lg">
-		<h1 id="dashboard-title">Dashboard</h1>
+@let tarefas = notif.avisos();
+@let lavouras = notif.lavouras();
+<section class="saudacao">
+  <h1>{{ saudacao }}{{ nome() ? ', ' + nome() : '' }}!</h1>
+  <p>
+    Hoje é {{ hoje }}.
+    @if (temUrgente()) { Comece pelos itens marcados como <b>urgente</b>. } @else { Nada urgente por enquanto. }
+  </p>
+</section>
 
-		<div class="panel stack-md">
-			<div>
-				<h2>Bem-vindo ao Agroflow!</h2>
-				<p class="text-muted">Você está logado e pronto para gerenciar suas operações agrícolas.</p>
-			</div>
+<section class="pilha" aria-labelledby="t-hoje">
+  <div class="secao-titulo">
+    <h2 id="t-hoje"><span class="ic" aria-hidden="true">checklist</span> O que fazer hoje</h2>
+    <span class="mudo pequeno">Em ordem de importância</span>
+  </div>
+  @if (!notif.carregado()) {
+    <p class="mudo">Verificando suas lavouras, sensores e medidores…</p>
+  } @else if (tarefas.length) {
+    <div class="tarefas">
+      @for (t of tarefas; track t.id) {
+        <article class="tarefa" [class]="'tarefa tom-' + t.tom + '-borda'">
+          <div class="tarefa-icone" [class]="'tarefa-icone tom-' + t.tom"><span class="ic cheio" aria-hidden="true">{{ t.icone }}</span></div>
+          <div>
+            @if (t.prioridade === 1) { <span class="urgente">Urgente</span> }
+            <h3>{{ t.titulo }}</h3>
+            <p>{{ t.texto }}</p>
+          </div>
+          @if (t.acao) {
+            <button class="btn" [class.btn-primario]="t.prioridade === 1" [class.btn-contorno]="t.prioridade !== 1" type="button" (click)="executar(t)">
+              {{ t.acao.rotulo }} <span class="ic" aria-hidden="true">arrow_forward</span>
+            </button>
+          }
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="card vazio">
+      <span class="ic" aria-hidden="true">task_alt</span>
+      <h3>Tudo em dia!</h3>
+      <p>Não há nada pendente agora.</p>
+    </div>
+  }
+</section>
 
-			<a class="btn btn-outline" routerLink="/plantations">Selecionar area de plantio no mapa</a>
+<section class="pilha" aria-labelledby="t-lav">
+  <div class="secao-titulo">
+    <h2 id="t-lav"><span class="ic" aria-hidden="true">grass</span> Suas lavouras agora</h2>
+    <a class="btn btn-contorno btn-sm" routerLink="/plantations/create"><span class="ic" aria-hidden="true">add</span> Nova lavoura</a>
+  </div>
+  @if (lavouras.length) {
+    <div class="grade-cards">
+      @for (r of lavouras; track r.lavoura.id) {
+        @let l = r.lavoura;
+        <article class="card pilha-sm card-lav" [style.--c]="cor(l.id)">
+          <div class="secao-titulo">
+            <h3 class="titulo-lav"><span class="selo-lav grande" aria-hidden="true">🌱</span>{{ l.name }}</h3>
+            @if (r.sensoresSemSinal) {
+              <span class="status tom-perigo"><span class="ic" aria-hidden="true">signal_disconnected</span> {{ r.sensoresSemSinal }} sem sinal</span>
+            } @else if (r.sensores) {
+              <span class="status tom-ok"><span class="ic" aria-hidden="true">sensors</span> {{ r.sensores }} {{ r.sensores === 1 ? 'sensor' : 'sensores' }}</span>
+            } @else {
+              <span class="status tom-neutro">Sem sensor</span>
+            }
+          </div>
+          @if (r.clima; as c) {
+            <div class="clima">
+              <span title="Como vai estar o céu"><span class="ic" aria-hidden="true">{{ ICONE_CEU[c.ceu] }}</span> {{ TXT_CEU[c.ceu] }}</span>
+              <span title="Temperatura máxima e mínima"><span class="ic" aria-hidden="true">thermostat</span> {{ c.max.toFixed(0) }}° / {{ c.min.toFixed(0) }}°</span>
+              <span title="Chuva prevista no dia"><span class="ic" aria-hidden="true">rainy</span> {{ c.chuvaMm ? c.chuvaMm.toFixed(1).replace('.', ',') + ' mm' : 'Sem chuva' }}</span>
+              <span title="Vento"><span class="ic" aria-hidden="true">air</span> Vento {{ vento(c.vento) }}</span>
+            </div>
+          } @else {
+            <span class="mudo pequeno">Sem previsão do tempo agora.</span>
+          }
+          <div class="fatos" style="margin-top: 0.4rem">
+            <div class="fato"><small>Umidade ideal</small><b>{{ l.minMoisture }}% a {{ l.maxMoisture }}%</b></div>
+            <div class="fato"><small>Sistemas de irrigação</small><b>{{ r.sistemas || 'Nenhum' }}</b></div>
+          </div>
+          <p style="margin-top: 0.4rem">
+            <span class="ic" aria-hidden="true">shower</span>
+            @if (r.calculadoHoje) { <b>Irrigação de hoje já calculada</b> } @else { <span class="mudo">Irrigação de hoje ainda não calculada</span> }
+          </p>
+          <div class="linha-botoes" style="margin-top: 0.4rem">
+            <a class="btn btn-contorno btn-sm" [routerLink]="['/plantations', l.id, 'overview']"><span class="ic" aria-hidden="true">map</span> Ver no mapa</a>
+            <a class="btn btn-texto btn-sm" [routerLink]="['/plantations', l.id, 'irrigation-control']"><span class="ic" aria-hidden="true">calculate</span> Quanto regar</a>
+          </div>
+        </article>
+      }
+    </div>
+  } @else if (notif.carregado()) {
+    <div class="card vazio">
+      <span class="ic" aria-hidden="true">grass</span>
+      <h3>Nenhuma lavoura ainda</h3>
+      <p>Cadastre sua primeira lavoura desenhando a área no mapa.</p>
+      <a class="btn btn-primario" routerLink="/plantations/create"><span class="ic" aria-hidden="true">add</span> Cadastrar lavoura</a>
+    </div>
+  }
+</section>
 
-			<button class="btn btn-primary" (click)="logout()" type="button">
-				Sair
-			</button>
-		</div>
-	</div>
+<app-moisture-forecast-card />
+
+<section class="stats" aria-label="Resumo rápido">
+  <div class="stat">
+    <span class="ic" aria-hidden="true">sensors</span>
+    <span class="rot">Sensores de solo funcionando</span>
+    <span class="num">{{ soloFuncionando() }} de {{ solo().length }}</span>
+    <a class="btn btn-texto btn-sm" style="justify-self: start" routerLink="/plantations/sensors">Ver sensores <span class="ic" aria-hidden="true">arrow_forward</span></a>
+  </div>
+  <div class="stat">
+    <span class="ic" aria-hidden="true">water_drop</span>
+    <span class="rot">Água gasta nos últimos 7 dias</span>
+    <span class="num">{{ gasto7() == null ? '—' : fmtLitros(gasto7()!) }}</span>
+    <a class="btn btn-texto btn-sm" style="justify-self: start" routerLink="/plantations/readers">Ver consumo <span class="ic" aria-hidden="true">arrow_forward</span></a>
+  </div>
+  <div class="stat">
+    <span class="ic" aria-hidden="true">calculate</span>
+    <span class="rot">Irrigação de hoje calculada</span>
+    <span class="num">{{ calculadas() }} de {{ lavouras.length }} lavouras</span>
+    <a class="btn btn-texto btn-sm" style="justify-self: start" routerLink="/history">Ver histórico <span class="ic" aria-hidden="true">arrow_forward</span></a>
+  </div>
 </section>

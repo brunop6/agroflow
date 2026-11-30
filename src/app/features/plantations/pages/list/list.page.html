@@ -1,40 +1,33 @@
-<section class="dashboard-page app-form-shell" aria-labelledby="plantations-title">
-  <div class="container stack-lg">
-    <header class="stack-sm">
-      <h1 id="plantations-title">Minhas plantações</h1>
-      <p class="text-muted">Gerencie suas áreas de cultivo e configurações de irrigação.</p>
-    </header>
+<div class="secao-titulo">
+  <p class="mudo">Escolha uma lavoura para ver o mapa, os sistemas de irrigação e os sensores.</p>
+</div>
 
-    <div class="panel stack-md">
-      <button class="btn btn-primary" (click)="goToCreate()">+ Criar nova plantação</button>
-
-      @if (isLoading()) {
-        <p class="text-muted">Carregando plantações...</p>
-      } @else if (plantations().length === 0) {
-        <div class="alert stack-sm">
-          <p>Nenhuma plantação cadastrada ainda.</p>
-          <button class="btn btn-outline" (click)="goToCreate()">Criar primeira plantação</button>
-        </div>
-      } @else {
-        <div class="plantations-grid">
-          @for (plantation of plantations(); track plantation.id) {
-            <div class="plantation-card">
-              <button class="plantation-card__main-link" type="button" (click)="goToOverview(plantation)">
-                {{ plantation.name }}
-              </button>
-              <p class="text-muted">{{ plantation.boundaryPoints.length }} vértices</p>
-              <p class="text-muted">Kc: {{ plantation.baseKc }}</p>
-              <p class="text-muted">Umidade: {{ plantation.minMoisture }}% - {{ plantation.maxMoisture }}%</p>
-              <div class="plantation-card__actions">
-                <button class="btn btn-primary" (click)="goToOverview(plantation)">Overview</button>
-                <button class="btn btn-outline" (click)="goToEdit(plantation)">Editar</button>
-                <button class="btn btn-outline" (click)="goToIrrigation(plantation)">Irrigação</button>
-                <button class="btn btn-alert" (click)="deletePlantation(plantation.id)">Deletar</button>
-              </div>
-            </div>
-          }
-        </div>
-      }
-    </div>
+@if (isLoading() && plantations().length === 0) {
+  <p class="mudo">Carregando lavouras…</p>
+} @else if (plantations().length === 0) {
+  <div class="card vazio">
+    <span class="ic" aria-hidden="true">grass</span>
+    <h3>Nenhuma lavoura cadastrada</h3>
+    <p>Uma lavoura é uma área plantada. Você desenha o contorno dela no mapa.</p>
+    <button class="btn btn-primario" type="button" (click)="goToCreate()"><span class="ic" aria-hidden="true">add</span> Cadastrar lavoura</button>
   </div>
-</section>
+} @else {
+  <div class="grade-cards">
+    @for (plantation of plantations(); track plantation.id) {
+      <article class="card pilha-sm card-lav" [style.--c]="cor(plantation.id)">
+        <h3 class="titulo-lav"><span class="selo-lav grande" aria-hidden="true">🌱</span>{{ plantation.name }}</h3>
+        <div class="fatos">
+          <div class="fato"><small>Umidade ideal</small><b>{{ plantation.minMoisture }}% a {{ plantation.maxMoisture }}%</b></div>
+          <div class="fato"><small>Fator da cultura (Kc)</small><b>{{ plantation.baseKc }}</b></div>
+          <div class="fato"><small>Cantos no mapa</small><b>{{ plantation.boundaryPoints.length }}</b></div>
+        </div>
+        <div class="linha-botoes" style="margin-top: 0.4rem">
+          <button class="btn btn-primario btn-sm" type="button" (click)="goToOverview(plantation)"><span class="ic" aria-hidden="true">map</span> Ver no mapa</button>
+          <button class="btn btn-contorno btn-sm" type="button" (click)="goToIrrigation(plantation)"><span class="ic" aria-hidden="true">shower</span> Irrigação</button>
+          <button class="btn btn-contorno btn-sm" type="button" (click)="goToEdit(plantation)"><span class="ic" aria-hidden="true">edit</span> Editar</button>
+          <button class="btn btn-perigo-contorno btn-sm" type="button" (click)="deletePlantation(plantation)"><span class="ic" aria-hidden="true">delete</span> Excluir</button>
+        </div>
+      </article>
+    }
+  </div>
+}

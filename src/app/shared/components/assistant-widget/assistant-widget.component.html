@@ -1,0 +1,104 @@
+@if (!assistant.isOpen()) {
+  <button class="fab-assistente" type="button" (click)="abrir()"
+    [attr.aria-label]="'Abrir assistente' + (temAviso() ? ' (há avisos)' : '')">
+    <span class="ic" aria-hidden="true">forum</span><span class="txt">Assistente</span>
+    @if (temAviso()) { <span class="pulso" title="Há avisos"></span> }
+  </button>
+}
+
+<aside class="painel-assistente" [class.aberto]="assistant.isOpen()" [class.expandido]="expandido()" aria-label="Assistente">
+  <header class="pa-topo">
+    <h2><span class="ic" aria-hidden="true">eco</span> Assistente Agroflow</h2>
+    <button class="btn btn-icone" type="button" (click)="expandido.set(!expandido())"
+      [attr.aria-label]="(expandido() ? 'Diminuir' : 'Aumentar') + ' painel'" [title]="expandido() ? 'Diminuir' : 'Aumentar'">
+      <span class="ic" aria-hidden="true">{{ expandido() ? 'close_fullscreen' : 'open_in_full' }}</span>
+    </button>
+    <button class="btn btn-icone" type="button" (click)="conversaNova()" aria-label="Começar conversa nova" title="Começar conversa nova">
+      <span class="ic" aria-hidden="true">add_comment</span>
+    </button>
+    <button class="btn btn-icone" type="button" (click)="fechar()" aria-label="Fechar assistente">
+      <span class="ic" aria-hidden="true">close</span>
+    </button>
+  </header>
+
+  @if (!alertaDispensado()) {
+    @if (chuva(); as c) {
+      <section class="pa-alerta" role="alert" style="background: var(--alerta-bg); color: var(--alerta-texto); border-color: rgba(154, 74, 18, 0.25)">
+        <header style="color: var(--alerta)"><span class="ic cheio" aria-hidden="true">thunderstorm</span> Antes de continuar</header>
+        <p><b>{{ c.titulo }}.</b> {{ c.texto }}</p>
+        <div class="linha-botoes">
+          @if (c.acao) {
+            <button class="btn btn-primario btn-sm" type="button" (click)="ir(c.acao.rota)">{{ c.acao.rotulo }}</button>
+          }
+          <button class="btn btn-texto btn-sm" type="button" (click)="alertaDispensado.set(true)">Agora não</button>
+        </div>
+      </section>
+    } @else if (urgentes().length) {
+      <section class="pa-alerta">
+        <header>
+          <span class="ic" aria-hidden="true">priority_high</span>
+          {{ urgentes().length }} {{ urgentes().length === 1 ? 'coisa urgente' : 'coisas urgentes' }} hoje
+        </header>
+        <p>
+          @for (u of urgentes(); track u.id; let ultimo = $last) { {{ u.titulo }}@if (!ultimo) { · } }
+        </p>
+        <div class="linha-botoes">
+          <button class="btn btn-contorno btn-sm" type="button" (click)="ir('/dashboard')">Ver no Início</button>
+          <button class="btn btn-texto btn-sm" type="button" (click)="alertaDispensado.set(true)">Agora não</button>
+        </div>
+      </section>
+    }
+  }
+
+  <div class="pa-msgs" #scrollArea aria-live="polite">
+    @for (msg of assistant.messages(); track $index) {
+      <div class="msg" [class.usuario]="msg.role === 'user'" [class.erro]="msg.error"><span class="msg-texto">{{ msg.text }}</span>
+        @if (msg.links?.length) {
+          <div class="msg-acoes">
+            @for (link of msg.links; track link.path) {
+              <button class="btn btn-contorno btn-sm" type="button" (click)="abrirLink(link)">
+                {{ link.label }} <span class="ic" aria-hidden="true">arrow_forward</span>
+              </button>
+            }
+          </div>
+        }
+        @if (msg.devReportId) {
+          <span class="msg-tag"><span class="ic" aria-hidden="true">build</span> Chamado registrado para a equipe: {{ msg.devReportId }}</span>
+        }
+        @if (msg.supportTicketId) {
+          <span class="msg-tag"><span class="ic" aria-hidden="true">support_agent</span> Atendimento solicitado: {{ msg.supportTicketId }}</span>
+        }
+      </div>
+    }
+    @if (assistant.isSending()) {
+      <div class="msg digitando" aria-label="Assistente digitando"><span></span><span></span><span></span></div>
+    }
+  </div>
+
+  @if (assistant.errorMessage()) {
+    <p class="campo-erro" style="padding: 0.4rem 1rem; background: var(--color-bg-offwhite)">
+      <span class="ic" aria-hidden="true">error</span> {{ assistant.errorMessage() }}
+    </p>
+  }
+
+  <div class="sugestoes" aria-label="Sugestões de perguntas" (wheel)="rolarSugestoes($event)">
+    @for (s of sugestoes; track s) {
+      <button class="chip" type="button" [disabled]="assistant.isSending()" (click)="enviar(s)">{{ s }}</button>
+    }
+  </div>
+
+  <form class="pa-entrada" (ngSubmit)="submit()">
+    <textarea #entrada [(ngModel)]="draft" name="mensagem" rows="1" placeholder="Escreva sua pergunta…"
+      aria-label="Mensagem para o assistente" (keydown)="onKeydown($event)" (input)="ajustarAltura()"
+      [disabled]="assistant.isSending()"></textarea>
+    @if (micSupported()) {
+      <button class="btn btn-icone" [class.ouvindo]="isListening()" type="button" (click)="toggleMic()"
+        [attr.aria-pressed]="isListening()" aria-label="Falar em vez de escrever" title="Falar">
+        <span class="ic" aria-hidden="true">mic</span>
+      </button>
+    }
+    <button class="btn btn-primario btn-icone" type="submit" aria-label="Enviar" [disabled]="!draft.trim() || assistant.isSending()">
+      <span class="ic" aria-hidden="true">send</span>
+    </button>
+  </form>
+</aside>

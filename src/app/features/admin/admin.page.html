@@ -1,0 +1,85 @@
+<section class="dashboard-page app-form-shell" aria-labelledby="admin-title">
+  <div class="container stack-lg">
+    <header class="stack-sm">
+      <h1 id="admin-title">Painel de admin</h1>
+      <p class="text-muted">Chamados abertos pelo agente de IA (bugs e pedidos de atendimento humano).</p>
+    </header>
+
+    @if (errorMessage(); as error) {
+      <div class="alert alert-error" role="alert">
+        <p>{{ error }}</p>
+      </div>
+    }
+
+    <div class="cluster">
+      <button class="btn btn-outline" type="button" (click)="refresh()" [disabled]="isLoading()">
+        Atualizar
+      </button>
+    </div>
+
+    <article class="panel stack-md">
+      <h2>Chamados de bug ({{ devReports().length }})</h2>
+
+      @if (devReports().length === 0) {
+        <p class="text-muted">Nenhum chamado de bug registrado.</p>
+      } @else {
+        <div class="admin-table">
+          @for (row of devReports(); track row.id) {
+            <div class="admin-table__row">
+              <div class="admin-table__main">
+                <div class="cluster admin-table__badges">
+                  <span class="badge" [class]="severityClass(row.severity)">{{ row.severity }}</span>
+                  <span class="badge" [class]="statusClass(row.status)">{{ row.status }}</span>
+                  <span class="text-muted">{{ row.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <p>{{ row.description }}</p>
+                @if (row.context) {
+                  <p class="text-muted">Contexto: {{ row.context }}</p>
+                }
+                <p class="text-muted">userId: {{ row.userId }}</p>
+              </div>
+              <div class="admin-table__actions">
+                <select [ngModel]="row.status" (ngModelChange)="setDevReportStatus(row, $event)">
+                  @for (status of devReportStatuses; track status) {
+                    <option [value]="status">{{ status }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel stack-md">
+      <h2>Pedidos de atendimento humano ({{ supportTickets().length }})</h2>
+
+      @if (supportTickets().length === 0) {
+        <p class="text-muted">Nenhum pedido de atendimento registrado.</p>
+      } @else {
+        <div class="admin-table">
+          @for (row of supportTickets(); track row.id) {
+            <div class="admin-table__row">
+              <div class="admin-table__main">
+                <div class="cluster admin-table__badges">
+                  <span class="badge" [class]="statusClass(row.status)">{{ row.status }}</span>
+                  <span class="text-muted">{{ row.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <p><strong>{{ row.subject }}</strong></p>
+                <p>{{ row.description }}</p>
+                <p class="text-muted">userId: {{ row.userId }}</p>
+              </div>
+              <div class="admin-table__actions">
+                <select [ngModel]="row.status" (ngModelChange)="setSupportTicketStatus(row, $event)">
+                  @for (status of supportTicketStatuses; track status) {
+                    <option [value]="status">{{ status }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+  </div>
+</section>

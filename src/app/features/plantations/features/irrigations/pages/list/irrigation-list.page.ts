@@ -7,12 +7,12 @@ import { PlantationIrrigationService } from '../../services/plantation-irrigatio
 import { Plantation } from '../../../../models/plantation.model';
 import { EMPTY, forkJoin } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
+import { TrashActionsService } from '../../../../../../core/trash/trash-actions.service';
 
 @Component({
   selector: 'app-irrigation-list-page',
   imports: [CommonModule],
   templateUrl: './irrigation-list.page.html',
-  styleUrl: './irrigation-list.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IrrigationListPage implements OnInit {
@@ -21,6 +21,7 @@ export class IrrigationListPage implements OnInit {
   private readonly plantationService = inject(PlantationService);
   private readonly plantationIrrigationService = inject(PlantationIrrigationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly trash = inject(TrashActionsService);
 
   readonly plantationId = signal<string | null>(null);
   readonly plantation = signal<Plantation | null>(null);
@@ -107,21 +108,19 @@ export class IrrigationListPage implements OnInit {
     this.router.navigate(['/plantations', plantationId, 'irrigations', 'edit', irrigationId]);
   }
 
+  /** Vai para a lixeira (dá para desfazer). */
   deleteIrrigation(irrigationId: string): void {
     const plantationId = this.plantationId();
     if (!plantationId) {
       return;
     }
+    const irrigation = this.irrigations().find((i) => i.id === irrigationId);
+    const recarregar = () => this.plantationIrrigationService.loadPlantationIrrigations(plantationId).subscribe();
 
-    if (!confirm('Tem certeza que deseja deletar este sistema de irrigação?')) {
-      return;
-    }
-
-    this.plantationIrrigationService.deleteIrrigation(plantationId, irrigationId).subscribe({
-      error: (error) => {
-        console.error('Erro ao deletar irrigação:', error);
-        this.errorMessage.set('Nao foi possivel deletar o sistema de irrigação.');
-      },
+    this.trash.excluir('irrigacao', irrigationId, irrigation?.irrigationType ?? 'Sistema de irrigação', {
+      plantationId,
+      consequencias: [{ icone: 'history', texto: 'O histórico de irrigação deste sistema é mantido.' }],
+      depois: recarregar,
     });
   }
 
